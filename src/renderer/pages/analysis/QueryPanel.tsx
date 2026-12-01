@@ -249,7 +249,8 @@ export function QueryPanel({
             <div className="flex items-center gap-2">
               <Button
                 size="sm"
-                className="rounded-md bg-accent font-normal text-accent-foreground enabled:hover:bg-accent/90"
+                variant="accent"
+                className="rounded-md font-normal"
                 disabled={busy || !sql.trim()}
                 onClick={() => void run()}
                 title={window.workbench.isMacOS ? '⌘ Enter' : 'Ctrl+Enter'}
@@ -304,7 +305,8 @@ export function QueryPanel({
                     </p>
                     <Button
                       size="sm"
-                      className="justify-self-end rounded-md bg-accent font-normal text-accent-foreground enabled:hover:bg-accent/90"
+                      variant="accent"
+                      className="justify-self-end rounded-md font-normal"
                       disabled={!canGenerateSQL || !prompt.trim() || busy}
                       onClick={() => void generate()}
                     >
@@ -348,7 +350,8 @@ export function QueryPanel({
                     </label>
                     <Button
                       size="sm"
-                      className="justify-self-end rounded-md bg-accent font-normal text-accent-foreground enabled:hover:bg-accent/90"
+                      variant="accent"
+                      className="justify-self-end rounded-md font-normal"
                       type="submit"
                       disabled={busy || !name.trim() || !sql.trim()}
                     >
