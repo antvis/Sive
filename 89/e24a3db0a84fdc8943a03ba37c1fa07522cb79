@@ -1,0 +1,30 @@
+tests/renderer/advisor/index.test.ts
+  s_795ea8f73aa42a::t_6ec21bf79253cb 78-85,166-169,174,192-219,232-235,249-252,258-261,271-274,282-285,296-305
+  s_795ea8f73aa42a::t_18e515a93eab4b 1-77,86-89,94-121,125-135,138,140-143,145-165,170-171,173,175-182,184-191,220-231,236-248,253-257,262-270,275-281,286-295,306-307
+  s_017781e6659992::t_ad04862fd347c8 90-91,93,122-124,136-137,139,144,172,183
+  s_017781e6659992::t_3e3c794550ddcf 92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "89e24a3db0a84fdc8943a03ba37c1fa07522cb79",
+  "prompts": {},
+  "sessions": {
+    "s_017781e6659992": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2322d-1d2f-7622-8242-4c21c202dfe2",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    },
+    "s_795ea8f73aa42a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2321b-f5cf-72a1-88c9-8dbd437c49b7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
