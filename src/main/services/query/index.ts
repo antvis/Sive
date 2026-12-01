@@ -85,12 +85,15 @@ export class QueryService {
   save(input: SavedQueryInput) {
     return this.database.write(() => {
       required(this.repositories.datasets.get(input.datasetId), i18n('errors.dataset.notFound'));
-      if (input.id)
-        required(this.repositories.queries.get(input.datasetId, input.id), i18n('errors.query.notFound'));
+      const existing = input.id
+        ? required(this.repositories.queries.get(input.datasetId, input.id), i18n('errors.query.notFound'))
+        : undefined;
+      const now = new Date().toISOString();
       return this.repositories.queries.save({
         ...input,
         id: input.id ?? randomUUID(),
-        updatedAt: new Date().toISOString(),
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
       });
     });
   }

@@ -33,6 +33,6 @@ export type QueryInput = z.infer<typeof queryInputSchema>;
 
 export type SavedQueryInput = z.infer<typeof savedQueryInputSchema>;
 
-export type SavedQuery = SavedQueryInput & { id: string; updatedAt: string };
+export type SavedQuery = SavedQueryInput & { id: string; createdAt: string; updatedAt: string };
 
 export type QueryResult = z.infer<typeof queryResultSchema>;

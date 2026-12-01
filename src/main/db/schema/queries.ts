@@ -1,15 +1,24 @@
-import { sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { sql } from 'drizzle-orm';
+import { index, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
-export const queries = sqliteTable('queries', {
-  id: text('id').primaryKey(),
+export const queries = sqliteTable(
+  'queries',
+  {
+    id: text('id').primaryKey(),
 
-  datasetId: text('dataset_id').notNull(),
+    datasetId: text('dataset_id').notNull(),
 
-  name: text('name').notNull(),
+    name: text('name').notNull(),
 
-  sql: text('sql').notNull(),
+    sql: text('sql').notNull(),
 
-  updatedAt: text('updated_at').notNull(),
+    createdAt: text('created_at').notNull(),
 
-  deletedAt: text('deleted_at'),
-});
+    updatedAt: text('updated_at').notNull(),
+
+    deletedAt: text('deleted_at'),
+  },
+  (table) => [
+    index('idx_queries_dataset').on(table.datasetId, table.deletedAt, sql`${table.updatedAt} DESC`, table.id),
+  ],
+);

@@ -11,7 +11,7 @@ export class QueryRepo {
       .select()
       .from(queries)
       .where(and(eq(queries.datasetId, datasetId), isNull(queries.deletedAt)))
-      .orderBy(desc(queries.updatedAt))
+      .orderBy(desc(queries.updatedAt), queries.id)
       .all();
   }
 
