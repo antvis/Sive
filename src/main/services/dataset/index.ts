@@ -430,7 +430,7 @@ export class DatasetService {
 
   remove(id: string) {
     this.database.write(() => {
-      this.repositories.queries.removeByDatasetId(id);
+      this.repositories.sqlCollections.removeByDatasetId(id);
       this.repositories.datasets.remove(id);
     });
   }

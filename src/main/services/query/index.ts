@@ -79,17 +79,20 @@ export class QueryService {
 
   list(datasetId: string) {
     required(this.repositories.datasets.get(datasetId), i18n('errors.dataset.notFound'));
-    return this.repositories.queries.list(datasetId);
+    return this.repositories.sqlCollections.list(datasetId);
   }
 
   save(input: SavedQueryInput) {
     return this.database.write(() => {
       required(this.repositories.datasets.get(input.datasetId), i18n('errors.dataset.notFound'));
       const existing = input.id
-        ? required(this.repositories.queries.get(input.datasetId, input.id), i18n('errors.query.notFound'))
+        ? required(
+            this.repositories.sqlCollections.get(input.datasetId, input.id),
+            i18n('errors.query.notFound'),
+          )
         : undefined;
       const now = new Date().toISOString();
-      return this.repositories.queries.save({
+      return this.repositories.sqlCollections.save({
         ...input,
         id: input.id ?? randomUUID(),
         createdAt: existing?.createdAt ?? now,
@@ -99,6 +102,6 @@ export class QueryService {
   }
 
   remove(datasetId: string, id: string) {
-    this.database.write(() => this.repositories.queries.remove(datasetId, id));
+    this.database.write(() => this.repositories.sqlCollections.remove(datasetId, id));
   }
 }

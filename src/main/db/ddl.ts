@@ -68,7 +68,7 @@ export const SchemaDDL = `
     deleted_at TEXT
   );
 
-  CREATE TABLE IF NOT EXISTS queries (
+  CREATE TABLE IF NOT EXISTS sql_collections (
     id TEXT PRIMARY KEY,
     dataset_id TEXT NOT NULL,
     name TEXT NOT NULL,
@@ -77,8 +77,8 @@ export const SchemaDDL = `
     updated_at TEXT NOT NULL,
     deleted_at TEXT
   );
-  CREATE INDEX IF NOT EXISTS idx_queries_dataset
-    ON queries (dataset_id, deleted_at, updated_at DESC, id);
+  CREATE INDEX IF NOT EXISTS idx_sql_collections_dataset
+    ON sql_collections (dataset_id, deleted_at, updated_at DESC, id);
 
   CREATE TABLE IF NOT EXISTS model_providers (
     id TEXT PRIMARY KEY,

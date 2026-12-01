@@ -1,36 +1,42 @@
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import type { SavedQuery } from '@shared/query';
-import { queries } from '../schema/queries';
+import { sqlCollections } from '../schema/sql-collections';
 import type { DBConnection } from './db-connection';
 
-export class QueryRepo {
+export class SqlCollectionRepo {
   constructor(private database: DBConnection) {}
 
   list(datasetId: string) {
     return this.database.connection
       .select()
-      .from(queries)
-      .where(and(eq(queries.datasetId, datasetId), isNull(queries.deletedAt)))
-      .orderBy(desc(queries.updatedAt), queries.id)
+      .from(sqlCollections)
+      .where(and(eq(sqlCollections.datasetId, datasetId), isNull(sqlCollections.deletedAt)))
+      .orderBy(desc(sqlCollections.updatedAt), sqlCollections.id)
       .all();
   }
 
   get(datasetId: string, id: string) {
     return this.database.connection
       .select()
-      .from(queries)
-      .where(and(eq(queries.datasetId, datasetId), eq(queries.id, id), isNull(queries.deletedAt)))
+      .from(sqlCollections)
+      .where(
+        and(
+          eq(sqlCollections.datasetId, datasetId),
+          eq(sqlCollections.id, id),
+          isNull(sqlCollections.deletedAt),
+        ),
+      )
       .get();
   }
 
   save(value: SavedQuery) {
     return this.database.connection
-      .insert(queries)
+      .insert(sqlCollections)
       .values(value)
       .onConflictDoUpdate({
-        target: queries.id,
+        target: sqlCollections.id,
         set: { name: value.name, sql: value.sql, updatedAt: value.updatedAt },
-        setWhere: isNull(queries.deletedAt),
+        setWhere: isNull(sqlCollections.deletedAt),
       })
       .returning()
       .get();
@@ -39,18 +45,24 @@ export class QueryRepo {
   remove(datasetId: string, id: string) {
     const now = new Date().toISOString();
     this.database.connection
-      .update(queries)
+      .update(sqlCollections)
       .set({ deletedAt: now, updatedAt: now })
-      .where(and(eq(queries.datasetId, datasetId), eq(queries.id, id), isNull(queries.deletedAt)))
+      .where(
+        and(
+          eq(sqlCollections.datasetId, datasetId),
+          eq(sqlCollections.id, id),
+          isNull(sqlCollections.deletedAt),
+        ),
+      )
       .run();
   }
 
   removeByDatasetId(datasetId: string) {
     const now = new Date().toISOString();
     this.database.connection
-      .update(queries)
+      .update(sqlCollections)
       .set({ deletedAt: now, updatedAt: now })
-      .where(and(eq(queries.datasetId, datasetId), isNull(queries.deletedAt)))
+      .where(and(eq(sqlCollections.datasetId, datasetId), isNull(sqlCollections.deletedAt)))
       .run();
   }
 }

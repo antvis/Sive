@@ -1,8 +1,8 @@
 import { sql } from 'drizzle-orm';
 import { index, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
-export const queries = sqliteTable(
-  'queries',
+export const sqlCollections = sqliteTable(
+  'sql_collections',
   {
     id: text('id').primaryKey(),
 
@@ -19,6 +19,11 @@ export const queries = sqliteTable(
     deletedAt: text('deleted_at'),
   },
   (table) => [
-    index('idx_queries_dataset').on(table.datasetId, table.deletedAt, sql`${table.updatedAt} DESC`, table.id),
+    index('idx_sql_collections_dataset').on(
+      table.datasetId,
+      table.deletedAt,
+      sql`${table.updatedAt} DESC`,
+      table.id,
+    ),
   ],
 );

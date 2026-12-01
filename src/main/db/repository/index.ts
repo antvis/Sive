@@ -5,7 +5,7 @@ import { MessageRepo } from './message-repo';
 import { ModelProviderRepo } from './model-provider-repo';
 import { SettingRepo } from './setting-repo';
 import { SnippetRepo } from './snippet-repo';
-import { QueryRepo } from './query-repo';
+import { SqlCollectionRepo } from './sql-collection-repo';
 
 export function createRepositories(database: DBConnection) {
   return {
@@ -15,7 +15,7 @@ export function createRepositories(database: DBConnection) {
     modelProviders: new ModelProviderRepo(database),
     settings: new SettingRepo(database),
     snippets: new SnippetRepo(database),
-    queries: new QueryRepo(database),
+    sqlCollections: new SqlCollectionRepo(database),
   };
 }
 
