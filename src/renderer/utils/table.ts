@@ -1,6 +1,6 @@
 import type { Profile } from '@antv/ava';
 import { i18n } from '../i18n';
-import { finiteNumber } from './number';
+import { numericValue } from './number';
 
 export function tableValue(value: unknown): string {
   if (value == null) return '—';
@@ -18,7 +18,7 @@ export function compareTableColumn(
   const direction = descending ? -1 : 1;
 
   if (column?.properties.logicalType === 'numeric') {
-    const [left, right] = [finiteNumber(a), finiteNumber(b)];
+    const [left, right] = [numericValue(a), numericValue(b)];
 
     if (!left || !right) return left ? -1 : right ? 1 : 0;
     return left.comparedTo(right)! * direction;

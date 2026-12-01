@@ -2,7 +2,7 @@ import type { ChartConfig } from '@antv/ava';
 import { z } from 'zod';
 import type { MessageKey } from '@shared/i18n';
 import type { QueryResult } from '@shared/query';
-import { finiteNumber } from './number';
+import { numericValue } from './number';
 
 type QueryColumn = QueryResult['schema'][number];
 type ChartField = QueryColumn & {
@@ -26,7 +26,7 @@ type ChartDefinition = {
 
 const isoDate = z.union([z.iso.date(), z.iso.datetime({ offset: true, local: true })]);
 
-function numericValue(value: unknown, column?: QueryColumn): number | null {
+function chartNumericValue(value: unknown, column?: QueryColumn): number | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   // DECIMAL and large integer results may arrive as strings. Text identifiers stay categorical.
   if (
@@ -36,7 +36,7 @@ function numericValue(value: unknown, column?: QueryColumn): number | null {
     ) &&
     !/^[+-]?0[bxo]/i.test(value.trim())
   ) {
-    const number = finiteNumber(value)?.toNumber();
+    const number = numericValue(value)?.toNumber();
     return number !== undefined && Number.isFinite(number) ? number : null;
   }
   return null;
@@ -63,7 +63,7 @@ export function queryChartFields(result: QueryResult): ChartFields {
     if (!values.length || !values.every(isDimension)) return [];
     const kind = values.every(isDate)
       ? 'date'
-      : values.every((value) => numericValue(value, column) !== null)
+      : values.every((value) => chartNumericValue(value, column) !== null)
         ? 'number'
         : 'category';
     return [
@@ -239,9 +239,9 @@ export function queryChartSpec(
   const xColumn = result.schema.find((column) => column.name === selection.x);
   const yColumn = result.schema.find((column) => column.name === selection.y);
   const points = result.data.flatMap((row, index) => {
-    const value = yColumn ? numericValue(row[yColumn.name], yColumn) : null;
+    const value = yColumn ? chartNumericValue(row[yColumn.name], yColumn) : null;
     const rawX = selection.x === null ? index + 1 : xColumn ? row[xColumn.name] : null;
-    const x = definition.axes.x.fields === 'measures' ? numericValue(rawX, xColumn) : rawX;
+    const x = definition.axes.x.fields === 'measures' ? chartNumericValue(rawX, xColumn) : rawX;
     return value !== null && isDimension(x) ? [{ x, value }] : [];
   });
   const skipped = result.data.length - points.length;
