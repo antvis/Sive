@@ -1,0 +1,21 @@
+src/renderer/pages/analysis/QueryPanel.tsx
+  s_ab35910b9135f9::t_ad19a225fac614 252-253,308-309,353-354
+src/renderer/components/ui/button.tsx
+  s_ab35910b9135f9::t_ad19a225fac614 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "806bbb82f4c788f95fa6a819445e60ad427d1c46",
+  "prompts": {},
+  "sessions": {
+    "s_ab35910b9135f9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22a4d-faf7-7c73-b2e5-a85acb5ed4c4",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
