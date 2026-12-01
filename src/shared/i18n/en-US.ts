@@ -53,7 +53,6 @@ export const enUS = {
   'query.modified': 'SQL changed. Run it again to update the results.',
   'query.empty': 'Query succeeded with no matching rows.',
   'query.placeholder': 'Run SQL to view results here',
-  'query.edit': 'Edit SQL',
   'analysis.actions.explore': 'Explore data',
   'analysis.actions.query': 'Query answer',
   'analysis.actions.refine': 'Refine approach',

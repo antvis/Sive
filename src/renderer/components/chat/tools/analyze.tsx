@@ -25,7 +25,7 @@ import { CollapsibleSection } from '../../ui/collapsible-section';
 import { Table } from '../../ui/table';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import { ToolCallView } from '../tool-call';
-import { ToolPreviewContext, QueryEditContext } from '../tool-preview';
+import { ToolPreviewContext } from '../tool-preview';
 import { AnalysisTraceView } from './analysis-trace-view';
 
 function cellText(value: unknown) {
@@ -295,7 +295,6 @@ export function AnalyzeTool({
 }) {
   const i18n = useI18n();
   const [originalPrecision, setOriginalPrecision] = useState(false);
-  const editQuery = useContext(QueryEditContext);
   const { analysis, trace, error } = getAnalysisDetails(i18n, call);
   const input = call.input;
   const inputQuery =
@@ -339,18 +338,11 @@ export function AnalyzeTool({
       label: 'SQL',
       icon: CodeXmlIcon,
       content: analysis?.sql ? (
-        <div className="min-w-0 space-y-2">
-          {editQuery && (
-            <Button size="sm" variant="ghost" onClick={() => editQuery(analysis.sql!)}>
-              {i18n('query.edit')}
-            </Button>
-          )}
-          <SqlCodeBlock
-            code={analysis.sql}
-            label={i18n('analysis.result.sqlTab')}
-            maxHeight={sidePanel ? undefined : 'var(--analysis-view-max-height)'}
-          />
-        </div>
+        <SqlCodeBlock
+          code={analysis.sql}
+          label={i18n('analysis.result.sqlTab')}
+          maxHeight={sidePanel ? undefined : 'var(--analysis-view-max-height)'}
+        />
       ) : null,
     },
     {

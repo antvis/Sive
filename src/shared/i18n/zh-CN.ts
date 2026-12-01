@@ -52,7 +52,6 @@ export const zhCN = {
   'query.modified': 'SQL 已修改，请重新运行。',
   'query.empty': '查询成功，没有匹配的数据。',
   'query.placeholder': '运行 SQL 后在此查看结果',
-  'query.edit': '编辑 SQL',
   'analysis.actions.explore': '探索数据',
   'analysis.actions.query': '查询答案',
   'analysis.actions.refine': '调整方案',

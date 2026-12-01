@@ -15,7 +15,6 @@ import type { DatasetDetail } from '../../types';
 import { errorMessage } from '../../utils';
 import { TableNavigator } from './TableNavigator';
 import { QueryPanel } from './QueryPanel';
-import type { QueryDraft } from './QueryPanel';
 
 function DataPreview({
   datasetId,
@@ -140,17 +139,8 @@ function DataPreview({
   );
 }
 
-export function DatasetPanel({
-  datasetId,
-  draft,
-  canGenerateSQL,
-}: {
-  datasetId: string;
-  draft?: QueryDraft;
-  canGenerateSQL: boolean;
-}) {
+export function DatasetPanel({ datasetId, canGenerateSQL }: { datasetId: string; canGenerateSQL: boolean }) {
   const i18n = useI18n();
-  const [tab, setTab] = useState('data');
   const [detail, setDetail] = useState<DatasetDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -163,13 +153,6 @@ export function DatasetPanel({
   const treeId = useId();
   const [fieldSearch, setFieldSearch] = useState('');
   const [pageSize, setPageSize] = useState<number>(DEFAULT_PREVIEW_PAGE_SIZE);
-
-  useEffect(() => {
-    if (draft) {
-      setTab('query');
-      setNavigation((current) => ({ ...current, open: false }));
-    }
-  }, [draft]);
 
   useEffect(() => {
     let live = true;
@@ -249,9 +232,8 @@ export function DatasetPanel({
   return (
     <Tabs
       ref={root}
-      value={tab}
-      onValueChange={(value) => {
-        setTab(value);
+      defaultValue="data"
+      onValueChange={() => {
         if (compact) setNavigation((current) => ({ ...current, open: false }));
       }}
       className="flex h-full min-h-0 min-w-0 flex-col"
@@ -339,12 +321,7 @@ export function DatasetPanel({
             forceMount
             className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden"
           >
-            <QueryPanel
-              detail={detail}
-              table={model?.name ?? 'data'}
-              draft={draft}
-              canGenerateSQL={canGenerateSQL}
-            />
+            <QueryPanel detail={detail} table={model?.name ?? 'data'} canGenerateSQL={canGenerateSQL} />
           </TabsContent>
           <TabsContent value="fields" className="min-h-0 flex-1 overflow-auto px-4 pt-1 pb-4">
             <Input

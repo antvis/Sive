@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
   EllipsisIcon,
@@ -27,8 +27,6 @@ import { useI18n } from '../../i18n';
 import { QueryResults } from './QueryResults';
 import { errorMessage } from '../../utils';
 
-export type QueryDraft = { sql: string };
-
 type QueryOperation = 'run' | 'generate' | 'save' | 'delete';
 
 const toolbarButtonClassName =
@@ -37,12 +35,10 @@ const toolbarButtonClassName =
 export function QueryPanel({
   detail,
   table,
-  draft,
   canGenerateSQL,
 }: {
   detail: DatasetDetail;
   table: string;
-  draft?: QueryDraft;
   canGenerateSQL: boolean;
 }) {
   const i18n = useI18n();
@@ -51,7 +47,7 @@ export function QueryPanel({
   const tableName =
     detail.sourceType === 'supabase' ? table.split('.').map(identifier).join('.') : identifier(table);
   const defaultSQL = `SELECT * FROM ${tableName} LIMIT 100;`;
-  const [sql, setSQL] = useState(draft?.sql ?? defaultSQL);
+  const [sql, setSQL] = useState(defaultSQL);
   const [name, setName] = useState('');
   const [selected, setSelected] = useState('');
   const [queries, setQueries] = useState<SavedQuery[]>([]);
@@ -61,7 +57,6 @@ export function QueryPanel({
   const [prompt, setPrompt] = useState('');
   const [activeAction, setActiveAction] = useState<'save' | 'generate' | null>(null);
   const pending = useRef(false);
-  const revision = useRef(0);
   const busy = operation !== null;
   const running = operation === 'run';
   const saving = operation === 'save';
@@ -90,26 +85,21 @@ export function QueryPanel({
     };
   }, [detail.id]);
 
-  const replaceDraft = useCallback((next: QueryDraft & Partial<Pick<SavedQuery, 'id' | 'name'>>) => {
-    revision.current += 1;
+  const replaceQuery = (next: Pick<SavedQuery, 'sql'> & Partial<Pick<SavedQuery, 'id' | 'name'>>) => {
     setSQL(next.sql);
     setSelected(next.id ?? '');
     setName(next.name ?? '');
     setResult(null);
     setError('');
     setActiveAction(null);
-  }, []);
-
-  useEffect(() => {
-    if (draft) replaceDraft(draft);
-  }, [draft, replaceDraft]);
+  };
 
   const beginOperation = (next: QueryOperation) => {
     // State updates are deferred; the ref also blocks repeated calls before a render.
-    if (pending.current) return null;
+    if (pending.current) return false;
     pending.current = true;
     setOperation(next);
-    return revision.current;
+    return true;
   };
 
   const endOperation = () => {
@@ -118,41 +108,34 @@ export function QueryPanel({
   };
 
   const run = async () => {
-    if (!sql.trim()) return;
-    const version = beginOperation('run');
-    if (version === null) return;
+    if (!sql.trim() || !beginOperation('run')) return;
     setError('');
     try {
       const next = await window.workbench.queryExecute({ datasetId: detail.id, sql });
-      if (version === revision.current) setResult(next);
+      setResult(next);
     } catch (cause) {
-      if (version === revision.current) setError(errorMessage(cause));
+      setError(errorMessage(cause));
     } finally {
       endOperation();
     }
   };
 
   const generate = async () => {
-    if (!canGenerateSQL || !prompt.trim()) return;
-    const version = beginOperation('generate');
-    if (version === null) return;
+    if (!canGenerateSQL || !prompt.trim() || !beginOperation('generate')) return;
     setError('');
     try {
       const generated = await window.workbench.queryGenerate({ datasetId: detail.id, prompt, table });
-      if (version !== revision.current) return;
-      replaceDraft({ sql: generated });
+      replaceQuery({ sql: generated });
       toast.success(i18n('query.generatedNotice'));
     } catch (cause) {
-      if (version === revision.current) setError(errorMessage(cause));
+      setError(errorMessage(cause));
     } finally {
       endOperation();
     }
   };
 
   const save = async () => {
-    if (!name.trim() || !sql.trim()) return;
-    const version = beginOperation('save');
-    if (version === null) return;
+    if (!name.trim() || !sql.trim() || !beginOperation('save')) return;
     try {
       const saved = await window.workbench.querySave({
         datasetId: detail.id,
@@ -161,29 +144,25 @@ export function QueryPanel({
         sql,
       });
       setQueries((items) => [saved, ...items.filter((item) => item.id !== saved.id)]);
-      if (version !== revision.current) return;
       setSelected(saved.id);
       setActiveAction(null);
       toast.success(i18n('query.savedNotice'));
     } catch (cause) {
-      if (version === revision.current) toast.error(errorMessage(cause));
+      toast.error(errorMessage(cause));
     } finally {
       endOperation();
     }
   };
 
   const remove = async () => {
-    if (!selected) return;
-    const version = beginOperation('delete');
-    if (version === null) return;
+    if (!selected || !beginOperation('delete')) return;
     try {
       await window.workbench.queryDelete(detail.id, selected);
       setQueries((items) => items.filter((item) => item.id !== selected));
-      if (version !== revision.current) return;
       setSelected('');
       toast.success(i18n('query.deletedNotice'));
     } catch (cause) {
-      if (version === revision.current) toast.error(errorMessage(cause));
+      toast.error(errorMessage(cause));
     } finally {
       endOperation();
     }
@@ -208,7 +187,7 @@ export function QueryPanel({
                   ]}
                   onChange={(value) => {
                     const item = queries.find((query) => query.id === value);
-                    replaceDraft(item ?? { sql: defaultSQL });
+                    replaceQuery(item ?? { sql: defaultSQL });
                   }}
                 />
               ) : (
