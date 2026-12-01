@@ -1,0 +1,27 @@
+src/shared/query.ts
+  s_d4b1e51e20cc90::t_da97392c368a80 36
+src/main/db/repository/query-repo.ts
+  s_d4b1e51e20cc90::t_da97392c368a80 14
+src/main/db/schema/queries.ts
+  s_d4b1e51e20cc90::t_da97392c368a80 1-2,4-7,9,11,13,15,17-24
+src/main/db/ddl.ts
+  s_d4b1e51e20cc90::t_da97392c368a80 76,80-81
+src/main/services/query/index.ts
+  s_d4b1e51e20cc90::t_da97392c368a80 88-91,95-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "25ca8b65e7b7f1032212e1b7dbdedc39f184bf29",
+  "prompts": {},
+  "sessions": {
+    "s_d4b1e51e20cc90": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a231ed-6c53-7d00-b586-1dee54e5b766",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
