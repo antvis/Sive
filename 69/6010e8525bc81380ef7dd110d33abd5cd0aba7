@@ -1,0 +1,29 @@
+src/renderer/pages/analysis/QueryPanel.tsx
+  s_699b2f04123931::t_e38485468f84f0 1,50,88,95,99,102,111,115,117,124,128,131,138,151,158,165,190
+src/renderer/pages/analysis/index.tsx
+  s_699b2f04123931::t_633d50da787396 184-242,245-258,260-272,274-275
+  s_699b2f04123931::t_e38485468f84f0 8
+src/renderer/pages/analysis/AnalysisSidePanel.tsx
+  s_699b2f04123931::t_633d50da787396 203
+src/renderer/components/chat/tools/analyze.tsx
+  s_699b2f04123931::t_e38485468f84f0 28,341-345
+src/renderer/pages/analysis/DatasetPanel.tsx
+  s_699b2f04123931::t_e38485468f84f0 235-236
+  s_699b2f04123931::t_633d50da787396 142,324
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "696010e8525bc81380ef7dd110d33abd5cd0aba7",
+  "prompts": {},
+  "sessions": {
+    "s_699b2f04123931": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2302a-11e8-76a2-aad0-accbc21088d9",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
