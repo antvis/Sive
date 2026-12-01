@@ -25,6 +25,7 @@ import {
 } from '../../components/ui/dropdown-menu';
 import { useI18n } from '../../i18n';
 import { QueryResults } from './QueryResults';
+import { SqlEditor } from './SqlEditor';
 import { errorMessage } from '../../utils';
 
 type QueryOperation = 'run' | 'generate' | 'save' | 'delete';
@@ -227,20 +228,22 @@ export function QueryPanel({
               {i18n('query.limits', [dialect, QUERY_MAX_ROWS])}
             </span>
           </div>
-          <Textarea
+          <SqlEditor
             aria-label={i18n('query.editor')}
             value={sql}
-            spellCheck={false}
             disabled={busy}
             maxLength={50000}
             onChange={(event) => setSQL(event.target.value)}
             onKeyDown={(event) => {
-              if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+              if (
+                !event.nativeEvent.isComposing &&
+                (event.metaKey || event.ctrlKey) &&
+                event.key === 'Enter'
+              ) {
                 event.preventDefault();
                 void run();
               }
             }}
-            className="h-36 min-h-28 resize-y rounded-none border-0 bg-surface px-4 py-3 font-mono text-sm leading-6 focus-visible:ring-inset"
           />
           <div className="flex flex-wrap items-center gap-2 border-t bg-page/40 p-2">
             <div className="flex items-center gap-2">
