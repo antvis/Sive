@@ -1,0 +1,24 @@
+src/renderer/pages/analysis/QueryResults.tsx
+  s_795ea8f73aa42a::t_f706d9f18a221e 24,92-97
+  s_795ea8f73aa42a::t_37d2e137555b04 10-12,27,77,90,101,137
+  s_795ea8f73aa42a::t_fb5d2762e97a5b 26
+src/renderer/advisor/index.ts
+  s_795ea8f73aa42a::t_37d2e137555b04 1
+  s_795ea8f73aa42a::t_ca854167565d3a 5,60,106,171,173,175,177,184,214,223,257-274
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "859f819f273b314509cf2384b68420b9d55d0b66",
+  "prompts": {},
+  "sessions": {
+    "s_795ea8f73aa42a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2321b-f5cf-72a1-88c9-8dbd437c49b7",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
