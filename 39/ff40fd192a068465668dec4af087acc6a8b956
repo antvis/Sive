@@ -1,0 +1,23 @@
+src/renderer/utils/number.ts
+  s_c4dcfea5effa31::t_8e3918b649e939 4
+src/renderer/utils/table.ts
+  s_c4dcfea5effa31::t_8e3918b649e939 3,21
+src/renderer/utils/query-chart.ts
+  s_c4dcfea5effa31::t_8e3918b649e939 5,29,39,66,242,244
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "39ff40fd192a068465668dec4af087acc6a8b956",
+  "prompts": {},
+  "sessions": {
+    "s_c4dcfea5effa31": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23215-fd15-7953-a505-a3bfbdd603d2",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
