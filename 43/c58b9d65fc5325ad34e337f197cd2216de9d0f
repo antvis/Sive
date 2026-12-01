@@ -1,0 +1,23 @@
+src/renderer/pages/analysis/SqlEditor.tsx
+  s_699b2f04123931::t_689b31588af034 29-32
+  s_699b2f04123931::t_ecf72b7b8fda2a 1-28,33-60
+src/renderer/pages/analysis/QueryPanel.tsx
+  s_699b2f04123931::t_ecf72b7b8fda2a 28,231
+  s_699b2f04123931::t_689b31588af034 238-242
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "43c58b9d65fc5325ad34e337f197cd2216de9d0f",
+  "prompts": {},
+  "sessions": {
+    "s_699b2f04123931": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2302a-11e8-76a2-aad0-accbc21088d9",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
