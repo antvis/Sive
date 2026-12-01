@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
   EllipsisIcon,
@@ -27,22 +27,17 @@ import { useI18n } from '../../i18n';
 import { QueryResults } from './QueryResults';
 import { SqlEditor } from './SqlEditor';
 import { errorMessage } from '../../utils';
+import { ActiveModelContext } from './active-model';
 
 type QueryOperation = 'run' | 'generate' | 'save' | 'delete';
 
 const toolbarButtonClassName =
   'rounded-md font-normal enabled:hover:bg-workspace-control enabled:hover:text-ink';
 
-export function QueryPanel({
-  detail,
-  table,
-  canGenerateSQL,
-}: {
-  detail: DatasetDetail;
-  table: string;
-  canGenerateSQL: boolean;
-}) {
+export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: string }) {
   const i18n = useI18n();
+  const activeModelId = useContext(ActiveModelContext);
+  const canGenerateSQL = Boolean(activeModelId);
 
   const identifier = (name: string) => `"${name.replace(/"/g, '""')}"`;
   const tableName =

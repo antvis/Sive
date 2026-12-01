@@ -139,7 +139,7 @@ function DataPreview({
   );
 }
 
-export function DatasetPanel({ datasetId, canGenerateSQL }: { datasetId: string; canGenerateSQL: boolean }) {
+export function DatasetPanel({ datasetId }: { datasetId: string }) {
   const i18n = useI18n();
   const [detail, setDetail] = useState<DatasetDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -321,7 +321,7 @@ export function DatasetPanel({ datasetId, canGenerateSQL }: { datasetId: string;
             forceMount
             className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden"
           >
-            <QueryPanel detail={detail} table={model?.name ?? 'data'} canGenerateSQL={canGenerateSQL} />
+            <QueryPanel detail={detail} table={model?.name ?? 'data'} />
           </TabsContent>
           <TabsContent value="fields" className="min-h-0 flex-1 overflow-auto px-4 pt-1 pb-4">
             <Input

@@ -14,6 +14,7 @@ import { ResizeHandle } from '../../components/ui/resize-handle';
 import type { DatasetSummary, ModelProfile, Preferences } from '../../types';
 import { readWidth, saveWidth } from '../../utils';
 import { AnalysisSidePanel, DATASET_PREVIEW_ID } from './AnalysisSidePanel';
+import { ActiveModelContext } from './active-model';
 import { useAnalysisTabs } from './useAnalysisTabs';
 
 const MIN_ANALYSIS_PANEL_WIDTH = 240;
@@ -257,20 +258,21 @@ export function AnalysisPage({
         }
         style={{ overflow: 'hidden' }}
       >
-        <AnalysisSidePanel
-          dataset={dataset}
-          fullscreen={fullscreen}
-          fullscreenButtonRef={previewFullscreenButton}
-          collapsed={datasetCollapsed}
-          tabs={tabs}
-          activeTabId={activeTabId}
-          onTabChange={selectTab}
-          onTabClose={closePreviewTab}
-          onOpenDataset={showDataset}
-          onFullscreenChange={onFullscreenChange}
-          onToggleCollapsed={togglePreview}
-          canGenerateSQL={Boolean(activeModelId)}
-        />
+        <ActiveModelContext value={activeModelId}>
+          <AnalysisSidePanel
+            dataset={dataset}
+            fullscreen={fullscreen}
+            fullscreenButtonRef={previewFullscreenButton}
+            collapsed={datasetCollapsed}
+            tabs={tabs}
+            activeTabId={activeTabId}
+            onTabChange={selectTab}
+            onTabClose={closePreviewTab}
+            onOpenDataset={showDataset}
+            onFullscreenChange={onFullscreenChange}
+            onToggleCollapsed={togglePreview}
+          />
+        </ActiveModelContext>
       </Panel>
     </Group>
   );

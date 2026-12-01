@@ -32,7 +32,6 @@ type Props = {
   onOpenDataset: () => void;
   onFullscreenChange: (fullscreen: boolean) => void;
   onToggleCollapsed: () => void;
-  canGenerateSQL: boolean;
 };
 
 export function AnalysisSidePanel({
@@ -47,7 +46,6 @@ export function AnalysisSidePanel({
   onOpenDataset,
   onFullscreenChange,
   onToggleCollapsed,
-  canGenerateSQL,
 }: Props) {
   const i18n = useI18n();
   const hasDataset = tabs.some((tab) => tab.kind === 'dataset');
@@ -200,7 +198,7 @@ export function AnalysisSidePanel({
             )}
           >
             {tab.kind === 'dataset' ? (
-              <DatasetPanel key={dataset.id} datasetId={dataset.id} canGenerateSQL={canGenerateSQL} />
+              <DatasetPanel key={dataset.id} datasetId={dataset.id} />
             ) : (
               <AnalyzeTool call={tab.call} sidePanel />
             )}
