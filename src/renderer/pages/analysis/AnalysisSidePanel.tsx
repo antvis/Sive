@@ -17,6 +17,7 @@ import { PanelTabList } from '../../components/ui/panel-tabs';
 import type { DatasetSummary } from '../../types';
 import { DatasetPanel } from './DatasetPanel';
 import type { AnalysisTab } from './useAnalysisTabs';
+import type { QueryDraft } from './QueryPanel';
 
 export const DATASET_PREVIEW_ID = 'dataset';
 
@@ -32,6 +33,8 @@ type Props = {
   onOpenDataset: () => void;
   onFullscreenChange: (fullscreen: boolean) => void;
   onToggleCollapsed: () => void;
+  queryDraft?: QueryDraft;
+  canGenerateSQL: boolean;
 };
 
 export function AnalysisSidePanel({
@@ -46,6 +49,8 @@ export function AnalysisSidePanel({
   onOpenDataset,
   onFullscreenChange,
   onToggleCollapsed,
+  queryDraft,
+  canGenerateSQL,
 }: Props) {
   const i18n = useI18n();
   const hasDataset = tabs.some((tab) => tab.kind === 'dataset');
@@ -198,7 +203,12 @@ export function AnalysisSidePanel({
             )}
           >
             {tab.kind === 'dataset' ? (
-              <DatasetPanel key={dataset.id} datasetId={dataset.id} />
+              <DatasetPanel
+                key={dataset.id}
+                datasetId={dataset.id}
+                draft={queryDraft}
+                canGenerateSQL={canGenerateSQL}
+              />
             ) : (
               <AnalyzeTool call={tab.call} sidePanel />
             )}

@@ -1,19 +1,12 @@
-import BigNumber from 'bignumber.js';
 import type { Profile } from '@antv/ava';
 import { i18n } from '../i18n';
+import { finiteNumber } from './number';
 
 export function tableValue(value: unknown): string {
   if (value == null) return '—';
   if (typeof value === 'object')
     return JSON.stringify(value, (_key, item) => (typeof item === 'bigint' ? String(item) : item));
   return String(value);
-}
-
-// Keep BIGINT and DECIMAL values precise instead of coercing them through Number().
-function numericValue(value: unknown) {
-  if (!['number', 'string', 'bigint'].includes(typeof value)) return null;
-  const number = new BigNumber(String(value));
-  return number.isFinite() ? number : null;
 }
 
 export function compareTableColumn(
@@ -25,7 +18,7 @@ export function compareTableColumn(
   const direction = descending ? -1 : 1;
 
   if (column?.properties.logicalType === 'numeric') {
-    const [left, right] = [numericValue(a), numericValue(b)];
+    const [left, right] = [finiteNumber(a), finiteNumber(b)];
 
     if (!left || !right) return left ? -1 : right ? 1 : 0;
     return left.comparedTo(right)! * direction;

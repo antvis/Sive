@@ -11,6 +11,7 @@ import type { UIMessage, UIMessageChunk } from 'ai';
 import { isTextUIPart, validateUIMessages } from 'ai';
 import { z } from 'zod';
 import { getMessages } from './i18n';
+import type { QueryGenerateInput, QueryInput, QueryResult, SavedQuery, SavedQueryInput } from './query';
 import type { LocalFileFormat } from './dataSource';
 import type { GitHubDeviceAuthorization, GitHubRepositoryPage, GitHubRepositoryListInput } from './github';
 
@@ -210,6 +211,11 @@ export type WorkbenchApi = {
     options?: DatasetPreviewOptions,
   ): Promise<Record<string, unknown>[]>;
   datasetSuggest(id: string): Promise<SuggestResult[]>;
+  queryExecute(input: QueryInput): Promise<QueryResult>;
+  queryGenerate(input: QueryGenerateInput): Promise<string>;
+  queryList(datasetId: string): Promise<SavedQuery[]>;
+  querySave(input: SavedQueryInput): Promise<SavedQuery>;
+  queryDelete(datasetId: string, id: string): Promise<void>;
   datasetSaveSemantic(id: string, semantic: Semantic): Promise<void>;
   datasetRename(id: string, name: string): Promise<void>;
   datasetDelete(id: string): Promise<void>;

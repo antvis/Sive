@@ -8,3 +8,5 @@ export type ToolPreviewTab = {
 };
 
 export const ToolPreviewContext = createContext<((tab: ToolPreviewTab) => void) | null>(null);
+
+export const QueryEditContext = createContext<((sql: string) => void) | null>(null);

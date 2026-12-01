@@ -11,7 +11,7 @@ export function Visualization({
   preserveSpec = false,
 }: {
   spec: SnippetSpec;
-  height?: number;
+  height?: number | 'auto';
   preserveSpec?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -24,13 +24,16 @@ export function Visualization({
     const chartTheme = createChartTheme(theme, templateTheme);
     let chart: GPTVis | undefined;
     let width = 0;
+    let chartHeight = 0;
 
     const render = () => {
       const nextWidth = container.clientWidth;
-      if (!nextWidth || nextWidth === width) return;
+      const nextHeight = height === 'auto' ? container.clientHeight : height;
+      if (!nextWidth || !nextHeight || (nextWidth === width && nextHeight === chartHeight)) return;
       width = nextWidth;
+      chartHeight = nextHeight;
       chart?.destroy();
-      chart = new GPTVis({ container, width: nextWidth, height, theme: chartTheme });
+      chart = new GPTVis({ container, width: nextWidth, height: nextHeight, theme: chartTheme });
       chart.render(preserveSpec ? spec : { ...spec, theme: chartTheme });
     };
 
@@ -47,5 +50,11 @@ export function Visualization({
     return <Summary syntax={syntax} />;
   }
 
-  return <div ref={containerRef} className="w-full min-w-0 max-w-full overflow-hidden" style={{ height }} />;
+  return (
+    <div
+      ref={containerRef}
+      className="min-h-0 w-full min-w-0 max-w-full overflow-hidden"
+      style={{ height: height === 'auto' ? '100%' : height }}
+    />
+  );
 }

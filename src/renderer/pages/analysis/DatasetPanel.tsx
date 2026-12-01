@@ -14,6 +14,8 @@ import { Textarea } from '../../components/ui/textarea';
 import type { DatasetDetail } from '../../types';
 import { errorMessage } from '../../utils';
 import { TableNavigator } from './TableNavigator';
+import { QueryPanel } from './QueryPanel';
+import type { QueryDraft } from './QueryPanel';
 
 function DataPreview({
   datasetId,
@@ -138,8 +140,17 @@ function DataPreview({
   );
 }
 
-export function DatasetPanel({ datasetId }: { datasetId: string }) {
+export function DatasetPanel({
+  datasetId,
+  draft,
+  canGenerateSQL,
+}: {
+  datasetId: string;
+  draft?: QueryDraft;
+  canGenerateSQL: boolean;
+}) {
   const i18n = useI18n();
+  const [tab, setTab] = useState('data');
   const [detail, setDetail] = useState<DatasetDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -152,6 +163,13 @@ export function DatasetPanel({ datasetId }: { datasetId: string }) {
   const treeId = useId();
   const [fieldSearch, setFieldSearch] = useState('');
   const [pageSize, setPageSize] = useState<number>(DEFAULT_PREVIEW_PAGE_SIZE);
+
+  useEffect(() => {
+    if (draft) {
+      setTab('query');
+      setNavigation((current) => ({ ...current, open: false }));
+    }
+  }, [draft]);
 
   useEffect(() => {
     let live = true;
@@ -231,8 +249,9 @@ export function DatasetPanel({ datasetId }: { datasetId: string }) {
   return (
     <Tabs
       ref={root}
-      defaultValue="data"
-      onValueChange={() => {
+      value={tab}
+      onValueChange={(value) => {
+        setTab(value);
         if (compact) setNavigation((current) => ({ ...current, open: false }));
       }}
       className="flex h-full min-h-0 min-w-0 flex-col"
@@ -257,6 +276,7 @@ export function DatasetPanel({ datasetId }: { datasetId: string }) {
         )}
         <TabsList aria-label={i18n('datasetPreview.info.title')}>
           <TabsTrigger value="data">{i18n('common.labels.data')}</TabsTrigger>
+          <TabsTrigger value="query">{i18n('query.tab')}</TabsTrigger>
           <TabsTrigger value="fields">{i18n('common.labels.columns')}</TabsTrigger>
           <TabsTrigger value="semantic">{i18n('datasetPreview.tabs.semantics')}</TabsTrigger>
         </TabsList>
@@ -313,6 +333,18 @@ export function DatasetPanel({ datasetId }: { datasetId: string }) {
                 onPageSizeChange={setPageSize}
               />
             )}
+          </TabsContent>
+          <TabsContent
+            value="query"
+            forceMount
+            className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden"
+          >
+            <QueryPanel
+              detail={detail}
+              table={model?.name ?? 'data'}
+              draft={draft}
+              canGenerateSQL={canGenerateSQL}
+            />
           </TabsContent>
           <TabsContent value="fields" className="min-h-0 flex-1 overflow-auto px-4 pt-1 pb-4">
             <Input

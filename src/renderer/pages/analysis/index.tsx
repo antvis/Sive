@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom';
 import { Group, Panel, usePanelRef } from 'react-resizable-panels';
 import type { AnalysisFrameProps } from '../../components/AppShell';
 import { Chat } from '../../components/chat/chat';
-import { ToolPreviewContext } from '../../components/chat/tool-preview';
+import { ToolPreviewContext, QueryEditContext } from '../../components/chat/tool-preview';
 import type { ToolPreviewTab } from '../../components/chat/tool-preview';
 import { Button } from '../../components/ui/button';
 import { usePanelCollapsePreview } from '../../hooks/usePanelCollapsePreview';
@@ -56,6 +56,7 @@ export function AnalysisPage({
   preferences,
 }: Props) {
   const i18n = useI18n();
+  const [queryDraft, setQueryDraft] = useState<{ datasetId: string; sql: string }>();
   const [initialPreviewWidth] = useState(() => readWidth(PREVIEW_WIDTH_KEY, 0) || undefined);
   const [initialConversationWidth] = useState(() =>
     initialPreviewWidth ? undefined : readWidth(CONVERSATION_WIDTH_KEY, DEFAULT_CONVERSATION_WIDTH),
@@ -159,6 +160,11 @@ export function AnalysisPage({
     openSidePanel();
   };
 
+  const editQuery = (sql: string) => {
+    setQueryDraft({ datasetId: dataset.id, sql });
+    showDataset();
+  };
+
   const toolbar = !fullscreen && (
     <>
       {titleBar}
@@ -181,96 +187,100 @@ export function AnalysisPage({
   );
 
   return (
-    <Group
-      orientation="horizontal"
-      elementRef={workspace}
-      onPointerDownCapture={collapsePreview.onPointerDownCapture}
-      onLayoutChanged={(_, { isUserInteraction }) => {
-        if (!isUserInteraction || datasetCollapsed || collapsePreview.shouldCollapse()) return;
-        persistPreviewWidth();
-      }}
-    >
-      <Panel
-        id="conversation"
-        panelRef={conversationPanel}
-        defaultSize={initialConversationWidth}
-        minSize={MIN_ANALYSIS_PANEL_WIDTH}
-        style={{ overflow: 'hidden' }}
-      >
-        <section
-          className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl bg-surface motion-safe:transition-opacity motion-safe:duration-150"
-          aria-label={i18n('chat.panelLabel')}
-          inert={fullscreen}
-        >
-          <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
-            <ToolPreviewContext value={showResult}>
-              <Chat
-                key={draftId}
-                dataset={dataset}
-                datasets={datasets}
-                onDatasetChange={(id) => {
-                  onDatasetChange(id);
-                  showDataset();
-                }}
-                onOpenDatasetPreview={() => {
-                  if (datasetCollapsed) focusPreviewAfterOpening.current = true;
-                  else previewFullscreenButton.current?.focus({ preventScroll: true });
-                  showDataset();
-                }}
-                previewOpen={!datasetCollapsed}
-                toolbar={toolbar}
-                chatId={chatId}
-                conversationId={conversationId}
-                visible={!fullscreen}
-                savedMessageIds={savedMessageIds}
-                onConversationChange={onConversationChange}
-                models={models}
-                activeModelId={activeModelId}
-                preferences={preferences}
-              />
-            </ToolPreviewContext>
-          </div>
-        </section>
-      </Panel>
-      <ResizeHandle
-        aria-label={i18n('sidePanel.resizeLabel')}
-        className={datasetCollapsed ? 'w-0' : undefined}
-        disabled={datasetCollapsed || fullscreen}
-        disableDoubleClick
-        elementRef={collapsePreview.separatorRef}
-        onDoubleClick={() => {
-          conversationPanel.current?.resize(DEFAULT_CONVERSATION_WIDTH);
+    <QueryEditContext value={editQuery}>
+      <Group
+        orientation="horizontal"
+        elementRef={workspace}
+        onPointerDownCapture={collapsePreview.onPointerDownCapture}
+        onLayoutChanged={(_, { isUserInteraction }) => {
+          if (!isUserInteraction || datasetCollapsed || collapsePreview.shouldCollapse()) return;
           persistPreviewWidth();
         }}
-      />
-      <Panel
-        id="analysis-preview-panel"
-        panelRef={previewPanel}
-        elementRef={collapsePreview.elementRef}
-        onResize={collapsePreview.onResize}
-        defaultSize={initialPreviewWidth}
-        groupResizeBehavior="preserve-pixel-size"
-        minSize={datasetCollapsed ? 0 : MIN_ANALYSIS_PANEL_WIDTH}
-        maxSize={datasetCollapsed ? 0 : undefined}
-        className={
-          '[[data-collapse-preview]>&]:blur-[3px] motion-safe:transition-[filter] motion-safe:duration-150'
-        }
-        style={{ overflow: 'hidden' }}
       >
-        <AnalysisSidePanel
-          dataset={dataset}
-          fullscreen={fullscreen}
-          fullscreenButtonRef={previewFullscreenButton}
-          collapsed={datasetCollapsed}
-          tabs={tabs}
-          activeTabId={activeTabId}
-          onTabChange={selectTab}
-          onTabClose={closePreviewTab}
-          onOpenDataset={showDataset}
-          onFullscreenChange={onFullscreenChange}
-          onToggleCollapsed={togglePreview}
+        <Panel
+          id="conversation"
+          panelRef={conversationPanel}
+          defaultSize={initialConversationWidth}
+          minSize={MIN_ANALYSIS_PANEL_WIDTH}
+          style={{ overflow: 'hidden' }}
+        >
+          <section
+            className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl bg-surface motion-safe:transition-opacity motion-safe:duration-150"
+            aria-label={i18n('chat.panelLabel')}
+            inert={fullscreen}
+          >
+            <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
+              <ToolPreviewContext value={showResult}>
+                <Chat
+                  key={draftId}
+                  dataset={dataset}
+                  datasets={datasets}
+                  onDatasetChange={(id) => {
+                    onDatasetChange(id);
+                    showDataset();
+                  }}
+                  onOpenDatasetPreview={() => {
+                    if (datasetCollapsed) focusPreviewAfterOpening.current = true;
+                    else previewFullscreenButton.current?.focus({ preventScroll: true });
+                    showDataset();
+                  }}
+                  previewOpen={!datasetCollapsed}
+                  toolbar={toolbar}
+                  chatId={chatId}
+                  conversationId={conversationId}
+                  visible={!fullscreen}
+                  savedMessageIds={savedMessageIds}
+                  onConversationChange={onConversationChange}
+                  models={models}
+                  activeModelId={activeModelId}
+                  preferences={preferences}
+                />
+              </ToolPreviewContext>
+            </div>
+          </section>
+        </Panel>
+        <ResizeHandle
+          aria-label={i18n('sidePanel.resizeLabel')}
+          className={datasetCollapsed ? 'w-0' : undefined}
+          disabled={datasetCollapsed || fullscreen}
+          disableDoubleClick
+          elementRef={collapsePreview.separatorRef}
+          onDoubleClick={() => {
+            conversationPanel.current?.resize(DEFAULT_CONVERSATION_WIDTH);
+            persistPreviewWidth();
+          }}
         />
-      </Panel>
-    </Group>
+        <Panel
+          id="analysis-preview-panel"
+          panelRef={previewPanel}
+          elementRef={collapsePreview.elementRef}
+          onResize={collapsePreview.onResize}
+          defaultSize={initialPreviewWidth}
+          groupResizeBehavior="preserve-pixel-size"
+          minSize={datasetCollapsed ? 0 : MIN_ANALYSIS_PANEL_WIDTH}
+          maxSize={datasetCollapsed ? 0 : undefined}
+          className={
+            '[[data-collapse-preview]>&]:blur-[3px] motion-safe:transition-[filter] motion-safe:duration-150'
+          }
+          style={{ overflow: 'hidden' }}
+        >
+          <AnalysisSidePanel
+            dataset={dataset}
+            fullscreen={fullscreen}
+            fullscreenButtonRef={previewFullscreenButton}
+            collapsed={datasetCollapsed}
+            tabs={tabs}
+            activeTabId={activeTabId}
+            onTabChange={selectTab}
+            onTabClose={closePreviewTab}
+            onOpenDataset={showDataset}
+            onFullscreenChange={onFullscreenChange}
+            onToggleCollapsed={togglePreview}
+            queryDraft={queryDraft?.datasetId === dataset.id ? queryDraft : undefined}
+            canGenerateSQL={Boolean(activeModelId)}
+          />
+        </Panel>
+      </Group>
+    </QueryEditContext>
   );
 }

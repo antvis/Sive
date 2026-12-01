@@ -7,6 +7,7 @@ import { ModelService } from './model';
 import { SettingsService } from './settings';
 import { SnippetService } from './snippet';
 import { UpdateService } from './update';
+import { QueryService } from './query';
 
 export function createServices(database: DBConnection) {
   const repositories = createRepositories(database);
@@ -18,8 +19,9 @@ export function createServices(database: DBConnection) {
   const settings = new SettingsService(database, repositories);
   const model = new ModelService(database, repositories);
   const update = new UpdateService();
+  const query = new QueryService(database, repositories);
 
-  return { dataset, conversation, analysis, snippet, settings, model, update };
+  return { dataset, conversation, analysis, snippet, settings, model, update, query };
 }
 
 export type Services = ReturnType<typeof createServices>;
