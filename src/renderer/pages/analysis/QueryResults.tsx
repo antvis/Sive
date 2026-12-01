@@ -7,16 +7,9 @@ import { Button } from '../../components/ui/button';
 import { SelectField } from '../../components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useI18n } from '../../i18n';
-import {
-  defaultQueryChart,
-  queryChartControls,
-  queryChartFields,
-  queryChartSpec,
-  queryCharts,
-  queryChartTypes,
-  selectQueryChart,
-} from '../../utils/query-chart';
-import type { QueryChartSelection, QueryChartType } from '../../utils/query-chart';
+import { adviseQueryChart } from '../../advisor';
+
+type QueryChartSelection = ReturnType<typeof adviseQueryChart>['selection'];
 
 export function QueryResults({
   result,
@@ -28,17 +21,10 @@ export function QueryResults({
   running: boolean;
 }) {
   const i18n = useI18n();
+  const rowLabel = i18n('query.chart.rowNumber');
   const [override, setSelection] = useState<QueryChartSelection | null>(null);
-  const fields = useMemo(() => queryChartFields(result), [result]);
-  const selection = useMemo(
-    () => (override ? selectQueryChart(override.type, fields, override) : defaultQueryChart(fields)),
-    [fields, override],
-  );
-  const chart = useMemo(
-    () => queryChartSpec(result, selection, i18n('query.chart.rowNumber'), fields),
-    [result, selection, fields, i18n.locale],
-  );
-  const definition = queryCharts[selection.type];
+  const chart = useMemo(() => adviseQueryChart(result, rowLabel, override), [result, override, rowLabel]);
+  const { selection } = chart;
 
   return (
     <Tabs
@@ -88,7 +74,7 @@ export function QueryResults({
         value="chart"
         className="min-h-0 flex-1 overflow-hidden data-[state=active]:flex data-[state=active]:flex-col"
       >
-        {!result.data.length || !fields.measures.length ? (
+        {!result.data.length || !chart.hasMeasures ? (
           <p role="status" className="p-6 text-center text-sm text-muted-foreground">
             {i18n(!result.data.length ? 'query.empty' : 'query.chart.noNumeric')}
           </p>
@@ -101,16 +87,18 @@ export function QueryResults({
                   aria-label={i18n('query.chart.type')}
                   className="w-full"
                   value={selection.type}
-                  options={queryChartTypes.map((type) => ({
-                    value: type,
-                    label: i18n(queryCharts[type].label),
-                  }))}
+                  options={chart.types.map(({ value, label }) => ({ value, label: i18n(label) }))}
                   onChange={(value) =>
-                    setSelection(selectQueryChart(value as QueryChartType, fields, selection))
+                    setSelection(
+                      adviseQueryChart(result, rowLabel, {
+                        ...selection,
+                        type: value as QueryChartSelection['type'],
+                      }).selection,
+                    )
                   }
                 />
               </div>
-              {queryChartControls(selection.type, fields).map((axis) => (
+              {chart.controls.map((axis) => (
                 <div key={axis.key} className="grid min-w-28 flex-1 gap-1.5">
                   <span className="text-xs text-muted-foreground">{i18n(axis.label)}</span>
                   <SelectField
@@ -146,7 +134,7 @@ export function QueryResults({
                 className="min-h-0 flex-1 overflow-hidden"
                 role="img"
                 aria-label={i18n('query.chart.description', [
-                  i18n(definition.label),
+                  i18n(chart.label),
                   selection.x ?? i18n('query.chart.rowNumber'),
                   selection.y ?? '',
                 ])}

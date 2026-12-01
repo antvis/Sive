@@ -2,7 +2,7 @@ import type { ChartConfig } from '@antv/ava';
 import { z } from 'zod';
 import type { MessageKey } from '@shared/i18n';
 import type { QueryResult } from '@shared/query';
-import { numericValue } from './number';
+import { numericValue } from '../utils/number';
 
 type QueryColumn = QueryResult['schema'][number];
 type ChartField = QueryColumn & {
@@ -57,7 +57,7 @@ function isDate(value: unknown) {
   return isoDate.safeParse(normalized).success;
 }
 
-export function queryChartFields(result: QueryResult): ChartFields {
+function queryChartFields(result: QueryResult): ChartFields {
   const dimensions = result.schema.flatMap((column): ChartField[] => {
     const values = result.data.map((row) => row[column.name]).filter((value) => value != null);
     if (!values.length || !values.every(isDimension)) return [];
@@ -103,7 +103,7 @@ function preferredMeasures(fields: ChartFields) {
   return measures.length ? measures : fields.measures;
 }
 
-export const queryCharts = {
+const queryCharts = {
   column: {
     label: 'query.chart.column',
     axes: { x: dimensionAxis, y: measureAxis },
@@ -168,20 +168,20 @@ export const queryCharts = {
   },
 } satisfies Record<string, ChartDefinition>;
 
-export type QueryChartType = keyof typeof queryCharts;
+type QueryChartType = keyof typeof queryCharts;
 
-export type QueryChartSelection = FieldSelection & { type: QueryChartType };
+type QueryChartSelection = FieldSelection & { type: QueryChartType };
 
-export const queryChartTypes = Object.keys(queryCharts) as QueryChartType[];
+const queryChartTypes = Object.keys(queryCharts) as QueryChartType[];
 
-export function queryChartControls(type: QueryChartType, fields: ChartFields) {
+function queryChartControls(type: QueryChartType, fields: ChartFields) {
   return (['x', 'y'] as const).map((key) => {
     const axis = queryCharts[type].axes[key];
     return { key, ...axis, fields: fields[axis.fields] };
   });
 }
 
-export function selectQueryChart(
+function selectQueryChart(
   type: QueryChartType,
   fields: ChartFields,
   current?: FieldSelection,
@@ -211,7 +211,7 @@ export function selectQueryChart(
   return selection;
 }
 
-export function defaultQueryChart(fields: ChartFields): QueryChartSelection {
+function defaultQueryChart(fields: ChartFields): QueryChartSelection {
   // Like Dory and Metabase, local defaults stay separate from renderability and user overrides.
   // See docs/query-result-visualization.md for the upstream design references.
   const type = queryChartTypes.reduce((best, candidate) =>
@@ -220,7 +220,7 @@ export function defaultQueryChart(fields: ChartFields): QueryChartSelection {
   return selectQueryChart(type, fields);
 }
 
-export function queryChartSpec(
+function queryChartSpec(
   result: QueryResult,
   selection: QueryChartSelection,
   rowLabel: string,
@@ -252,5 +252,23 @@ export function queryChartSpec(
   return {
     spec: definition.build(points, { axisXTitle: selection.x ?? rowLabel, axisYTitle: selection.y ?? '' }),
     skipped,
+  };
+}
+
+export function adviseQueryChart(
+  result: QueryResult,
+  rowLabel: string,
+  current?: QueryChartSelection | null,
+) {
+  const fields = queryChartFields(result);
+  const selection = current ? selectQueryChart(current.type, fields, current) : defaultQueryChart(fields);
+
+  return {
+    selection,
+    label: queryCharts[selection.type].label,
+    types: queryChartTypes.map((type) => ({ value: type, label: queryCharts[type].label })),
+    controls: queryChartControls(selection.type, fields),
+    hasMeasures: fields.measures.length > 0,
+    ...queryChartSpec(result, selection, rowLabel, fields),
   };
 }
