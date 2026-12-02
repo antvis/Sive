@@ -94,6 +94,17 @@ Sive 桌面软件支持的数据源完全来源于 AVA v4，目前支持以下�
 >
 > **[💬 提交 Issue](https://github.com/antvis/AVA/issues/new/choose)** · **[🛠️ 提交 Pull Request](https://github.com/antvis/AVA/compare)**
 
+## 📥 下载使用
+
+1. 前往 [GitHub Releases](https://github.com/antvis/Sive/releases)，展开最新版本的 **Assets**。
+2. 根据操作系统和处理器架构下载安装包：
+
+   | 平台 | 安装包 | 安装方式 |
+   | --- | --- | --- |
+   | macOS（Apple Silicon，arm64） | `Sive-<version>-macOS-arm64.dmg` | 打开磁盘映像，将 Sive 拖入“应用程序”。 |
+   | Windows（x64） | `Sive-<version>-Windows-x64-Setup.exe` | 运行安装程序，按照提示完成安装。 |
+
+
 ## 💻 参与贡献
 
 环境要求：Node.js >= 22.14.0，pnpm 10。

@@ -94,6 +94,17 @@ Sive's data sources are provided entirely by AVA v4. The following data sources 
 >
 > **[💬 Open an Issue](https://github.com/antvis/AVA/issues/new/choose)** · **[🛠️ Submit a Pull Request](https://github.com/antvis/AVA/compare)**
 
+## 📥 Download and Use
+
+1. Open [GitHub Releases](https://github.com/antvis/Sive/releases) and expand **Assets** for the latest release.
+2. Download the installer for your operating system and processor:
+
+   | Platform | Installer | Installation |
+   | --- | --- | --- |
+   | macOS (Apple Silicon, arm64) | `Sive-<version>-macOS-arm64.dmg` | Open the disk image and drag Sive to Applications. |
+   | Windows (x64) | `Sive-<version>-Windows-x64-Setup.exe` | Run the installer and follow the setup instructions. |
+
+
 ## 💻 Contributing
 
 Requirements: Node.js >= 22.14.0, pnpm 10.
