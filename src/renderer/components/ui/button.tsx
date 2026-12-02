@@ -10,6 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-workspace-control text-ink hover:bg-selected",
+        accent: "bg-accent text-accent-foreground enabled:hover:bg-accent/90",
         outline:
           "border border-line bg-surface text-ink hover:bg-page",
         secondary:

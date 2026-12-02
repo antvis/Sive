@@ -14,6 +14,7 @@ import { Textarea } from '../../components/ui/textarea';
 import type { DatasetDetail } from '../../types';
 import { errorMessage } from '../../utils';
 import { TableNavigator } from './TableNavigator';
+import { SqlCollectionPanel } from './SqlCollectionPanel';
 
 function DataPreview({
   datasetId,
@@ -257,6 +258,7 @@ export function DatasetPanel({ datasetId }: { datasetId: string }) {
         )}
         <TabsList aria-label={i18n('datasetPreview.info.title')}>
           <TabsTrigger value="data">{i18n('common.labels.data')}</TabsTrigger>
+          <TabsTrigger value="sql-collection">{i18n('sqlCollection.tab')}</TabsTrigger>
           <TabsTrigger value="fields">{i18n('common.labels.columns')}</TabsTrigger>
           <TabsTrigger value="semantic">{i18n('datasetPreview.tabs.semantics')}</TabsTrigger>
         </TabsList>
@@ -313,6 +315,13 @@ export function DatasetPanel({ datasetId }: { datasetId: string }) {
                 onPageSizeChange={setPageSize}
               />
             )}
+          </TabsContent>
+          <TabsContent
+            value="sql-collection"
+            forceMount
+            className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden"
+          >
+            <SqlCollectionPanel detail={detail} table={model?.name ?? 'data'} />
           </TabsContent>
           <TabsContent value="fields" className="min-h-0 flex-1 overflow-auto px-4 pt-1 pb-4">
             <Input

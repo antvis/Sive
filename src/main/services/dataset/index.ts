@@ -429,7 +429,10 @@ export class DatasetService {
   }
 
   remove(id: string) {
-    this.database.write(() => this.repositories.datasets.remove(id));
+    this.database.write(() => {
+      this.repositories.sqlCollections.removeByDatasetId(id);
+      this.repositories.datasets.remove(id);
+    });
   }
 
   saveSemantic(id: string, semantic: Semantic) {
