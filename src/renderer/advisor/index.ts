@@ -1,11 +1,15 @@
 import type { ChartConfig } from '@antv/ava';
 import { z } from 'zod';
 import type { MessageKey } from '@shared/i18n';
-import type { SqlCollectionResult } from '@shared/sql-collection';
 import { numericValue } from '../utils/number';
 
-type SqlCollectionColumn = SqlCollectionResult['schema'][number];
-type ChartField = SqlCollectionColumn & {
+type ChartColumn = { name: string; type?: string };
+
+export type ChartData = {
+  schema: ChartColumn[];
+  data: Record<string, unknown>[];
+};
+type ChartField = ChartColumn & {
   kind: 'number' | 'date' | 'category';
   unique: boolean;
   identifier: boolean;
@@ -26,7 +30,7 @@ type ChartDefinition = {
 
 const isoDate = z.union([z.iso.date(), z.iso.datetime({ offset: true, local: true })]);
 
-function chartNumericValue(value: unknown, column?: SqlCollectionColumn): number | null {
+function chartNumericValue(value: unknown, column?: ChartColumn): number | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   // DECIMAL and large integer results may arrive as strings. Text identifiers stay categorical.
   if (
@@ -57,7 +61,7 @@ function isDate(value: unknown) {
   return isoDate.safeParse(normalized).success;
 }
 
-function sqlCollectionChartFields(result: SqlCollectionResult): ChartFields {
+function chartFields(result: ChartData): ChartFields {
   const dimensions = result.schema.flatMap((column): ChartField[] => {
     const values = result.data.map((row) => row[column.name]).filter((value) => value != null);
     if (!values.length || !values.every(isDimension)) return [];
@@ -85,11 +89,11 @@ function sqlCollectionChartFields(result: SqlCollectionResult): ChartFields {
 }
 
 const dimensionAxis: AxisDefinition = {
-  label: 'sqlCollection.chart.x',
+  label: 'chart.x',
   fields: 'dimensions',
   rowNumber: true,
 };
-const measureAxis: AxisDefinition = { label: 'sqlCollection.chart.y', fields: 'measures', rowNumber: false };
+const measureAxis: AxisDefinition = { label: 'chart.y', fields: 'measures', rowNumber: false };
 
 function categoryDefaults(fields: ChartFields): FieldSelection {
   const y = preferredMeasures(fields)[0]?.name ?? null;
@@ -107,9 +111,9 @@ function preferredMeasures(fields: ChartFields) {
   return measures.length ? measures : fields.measures;
 }
 
-const sqlCollectionCharts = {
+const charts = {
   column: {
-    label: 'sqlCollection.chart.column',
+    label: 'chart.column',
     axes: { x: dimensionAxis, y: measureAxis },
     uniqueX: true,
     defaults: categoryDefaults,
@@ -125,7 +129,7 @@ const sqlCollectionCharts = {
     }),
   },
   bar: {
-    label: 'sqlCollection.chart.bar',
+    label: 'chart.bar',
     axes: { x: dimensionAxis, y: measureAxis },
     uniqueX: true,
     defaults: categoryDefaults,
@@ -138,8 +142,8 @@ const sqlCollectionCharts = {
     }),
   },
   line: {
-    label: 'sqlCollection.chart.line',
-    axes: { x: { ...dimensionAxis, label: 'sqlCollection.chart.orderedX' }, y: measureAxis },
+    label: 'chart.line',
+    axes: { x: { ...dimensionAxis, label: 'chart.orderedX' }, y: measureAxis },
     uniqueX: true,
     defaults: (fields) => ({
       ...categoryDefaults(fields),
@@ -153,8 +157,8 @@ const sqlCollectionCharts = {
     }),
   },
   scatter: {
-    label: 'sqlCollection.chart.scatter',
-    axes: { x: { ...measureAxis, label: 'sqlCollection.chart.numericX', rowNumber: true }, y: measureAxis },
+    label: 'chart.scatter',
+    axes: { x: { ...measureAxis, label: 'chart.numericX', rowNumber: true }, y: measureAxis },
     uniqueX: false,
     defaults: (fields) => {
       const measures = preferredMeasures(fields);
@@ -172,27 +176,23 @@ const sqlCollectionCharts = {
   },
 } satisfies Record<string, ChartDefinition>;
 
-type SqlCollectionChartType = keyof typeof sqlCollectionCharts;
+type ChartType = keyof typeof charts;
 
-type SqlCollectionChartSelection = FieldSelection & { type: SqlCollectionChartType };
+type ChartSelection = FieldSelection & { type: ChartType };
 
-const sqlCollectionChartTypes = Object.keys(sqlCollectionCharts) as SqlCollectionChartType[];
+const chartTypes = Object.keys(charts) as ChartType[];
 
-function sqlCollectionChartControls(type: SqlCollectionChartType, fields: ChartFields) {
+function chartControls(type: ChartType, fields: ChartFields) {
   return (['x', 'y'] as const).map((key) => {
-    const axis = sqlCollectionCharts[type].axes[key];
+    const axis = charts[type].axes[key];
     return { key, ...axis, fields: fields[axis.fields] };
   });
 }
 
-function selectSqlCollectionChart(
-  type: SqlCollectionChartType,
-  fields: ChartFields,
-  current?: FieldSelection,
-): SqlCollectionChartSelection {
-  const defaults = sqlCollectionCharts[type].defaults(fields);
+function selectChart(type: ChartType, fields: ChartFields, current?: FieldSelection): ChartSelection {
+  const defaults = charts[type].defaults(fields);
   const selection = { type, ...defaults };
-  for (const axis of sqlCollectionChartControls(type, fields)) {
+  for (const axis of chartControls(type, fields)) {
     const value = current?.[axis.key];
     if ((value === null && axis.rowNumber) || axis.fields.some((field) => field.name === value)) {
       selection[axis.key] = value ?? null;
@@ -209,36 +209,36 @@ function selectSqlCollectionChart(
     (current?.x !== selection.x || current?.y !== selection.y)
   ) {
     const candidates =
-      sqlCollectionCharts[type].axes.x.fields === 'measures' ? preferredMeasures(fields) : fields.dimensions;
+      charts[type].axes.x.fields === 'measures' ? preferredMeasures(fields) : fields.dimensions;
     selection.x = candidates.find((field) => field.name !== selection.y)?.name ?? null;
   }
   return selection;
 }
 
-function defaultSqlCollectionChart(fields: ChartFields): SqlCollectionChartSelection {
+function defaultChart(fields: ChartFields): ChartSelection {
   // Like Dory and Metabase, local defaults stay separate from renderability and user overrides.
   // See docs/query-result-visualization.md for the upstream design references.
-  const type = sqlCollectionChartTypes.reduce((best, candidate) =>
-    sqlCollectionCharts[candidate].score(fields) > sqlCollectionCharts[best].score(fields) ? candidate : best,
+  const type = chartTypes.reduce((best, candidate) =>
+    charts[candidate].score(fields) > charts[best].score(fields) ? candidate : best,
   );
-  return selectSqlCollectionChart(type, fields);
+  return selectChart(type, fields);
 }
 
-function sqlCollectionChartSpec(
-  result: SqlCollectionResult,
-  selection: SqlCollectionChartSelection,
+function chartSpec(
+  result: ChartData,
+  selection: ChartSelection,
   rowLabel: string,
   fields: ChartFields,
 ): { spec: ChartConfig | null; skipped: number; issue?: MessageKey } {
-  const definition = sqlCollectionCharts[selection.type];
+  const definition = charts[selection.type];
   if (
-    sqlCollectionChartControls(selection.type, fields).some(
+    chartControls(selection.type, fields).some(
       (axis) =>
         !(selection[axis.key] === null && axis.rowNumber) &&
         !axis.fields.some((field) => field.name === selection[axis.key]),
     )
   )
-    return { spec: null, skipped: 0, issue: 'sqlCollection.chart.invalidFields' };
+    return { spec: null, skipped: 0, issue: 'chart.invalidFields' };
 
   const xColumn = result.schema.find((column) => column.name === selection.x);
   const yColumn = result.schema.find((column) => column.name === selection.y);
@@ -249,9 +249,9 @@ function sqlCollectionChartSpec(
     return value !== null && isDimension(x) ? [{ x, value }] : [];
   });
   const skipped = result.data.length - points.length;
-  if (!points.length) return { spec: null, skipped, issue: 'sqlCollection.chart.noData' };
+  if (!points.length) return { spec: null, skipped, issue: 'chart.noData' };
   if (definition.uniqueX && new Set(points.map((point) => String(point.x))).size !== points.length) {
-    return { spec: null, skipped, issue: 'sqlCollection.chart.duplicateX' };
+    return { spec: null, skipped, issue: 'chart.duplicateX' };
   }
   return {
     spec: definition.build(points, { axisXTitle: selection.x ?? rowLabel, axisYTitle: selection.y ?? '' }),
@@ -259,22 +259,16 @@ function sqlCollectionChartSpec(
   };
 }
 
-export function adviseSqlCollectionChart(
-  result: SqlCollectionResult,
-  rowLabel: string,
-  current?: SqlCollectionChartSelection | null,
-) {
-  const fields = sqlCollectionChartFields(result);
-  const selection = current
-    ? selectSqlCollectionChart(current.type, fields, current)
-    : defaultSqlCollectionChart(fields);
+export function adviseChart(result: ChartData, rowLabel: string, current?: ChartSelection | null) {
+  const fields = chartFields(result);
+  const selection = current ? selectChart(current.type, fields, current) : defaultChart(fields);
 
   return {
     selection,
-    label: sqlCollectionCharts[selection.type].label,
-    types: sqlCollectionChartTypes.map((type) => ({ value: type, label: sqlCollectionCharts[type].label })),
-    controls: sqlCollectionChartControls(selection.type, fields),
+    label: charts[selection.type].label,
+    types: chartTypes.map((type) => ({ value: type, label: charts[type].label })),
+    controls: chartControls(selection.type, fields),
     hasMeasures: fields.measures.length > 0,
-    ...sqlCollectionChartSpec(result, selection, rowLabel, fields),
+    ...chartSpec(result, selection, rowLabel, fields),
   };
 }

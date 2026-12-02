@@ -7,9 +7,9 @@ import { Button } from '../../components/ui/button';
 import { SelectField } from '../../components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useI18n } from '../../i18n';
-import { adviseSqlCollectionChart } from '../../advisor';
+import { adviseChart } from '../../advisor';
 
-type SqlCollectionChartSelection = ReturnType<typeof adviseSqlCollectionChart>['selection'];
+type ChartSelection = ReturnType<typeof adviseChart>['selection'];
 
 export function SqlCollectionResults({
   result,
@@ -22,11 +22,8 @@ export function SqlCollectionResults({
 }) {
   const i18n = useI18n();
   const rowLabel = i18n('sqlCollection.chart.rowNumber');
-  const [override, setSelection] = useState<SqlCollectionChartSelection | null>(null);
-  const chart = useMemo(
-    () => adviseSqlCollectionChart(result, rowLabel, override),
-    [result, override, rowLabel],
-  );
+  const [override, setSelection] = useState<ChartSelection | null>(null);
+  const chart = useMemo(() => adviseChart(result, rowLabel, override), [result, override, rowLabel]);
   const { selection } = chart;
 
   return (
@@ -95,9 +92,9 @@ export function SqlCollectionResults({
                   options={chart.types.map(({ value, label }) => ({ value, label: i18n(label) }))}
                   onChange={(value) =>
                     setSelection(
-                      adviseSqlCollectionChart(result, rowLabel, {
+                      adviseChart(result, rowLabel, {
                         ...selection,
-                        type: value as SqlCollectionChartSelection['type'],
+                        type: value as ChartSelection['type'],
                       }).selection,
                     )
                   }
@@ -153,7 +150,7 @@ export function SqlCollectionResults({
                 role="status"
                 className="m-0 flex min-h-0 flex-1 items-center justify-center px-3 text-center text-sm text-muted-foreground"
               >
-                {i18n(chart.issue ?? 'sqlCollection.chart.noData')}
+                {i18n(chart.issue ?? 'chart.noData')}
               </p>
             )}
             {chart.skipped > 0 && (
