@@ -1,0 +1,33 @@
+src/renderer/advisor/index.ts
+  s_15e9577fd0a5dc::t_18875974469bef 6-12,33,64,92,96,114,116,132,145-146,160-161,179,181,183,185,187,193,195,212,218,221-222,224,227-229,233,235,241,252,254,263,268-270,272
+  s_15e9577fd0a5dc::t_4fa629bafdcc67 192,262,264
+src/shared/i18n/zh-CN.ts
+  s_15e9577fd0a5dc::t_18875974469bef 36-44,48
+  s_15e9577fd0a5dc::t_29545d98074196 49
+src/renderer/pages/analysis/SqlCollectionResults.tsx
+  s_15e9577fd0a5dc::t_4fa629bafdcc67 26
+  s_15e9577fd0a5dc::t_18875974469bef 10,12,25,95,97,153
+src/shared/i18n/en-US.ts
+  s_15e9577fd0a5dc::t_4fa629bafdcc67 43
+  s_15e9577fd0a5dc::t_29545d98074196 49
+  s_15e9577fd0a5dc::t_18875974469bef 35-42,47-48
+tests/renderer/advisor/index.test.ts
+  s_15e9577fd0a5dc::t_18875974469bef 2-5,16,19,34,49,57,68,106,118,136,143,152,162,208,216,229,233,253,266,279,286,290
+  s_15e9577fd0a5dc::t_4fa629bafdcc67 93,173
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "daf2ed7d0600603d99ea4f670cf1521dacdf7bd0",
+  "prompts": {},
+  "sessions": {
+    "s_15e9577fd0a5dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2349c-e1d9-7690-92db-c05a0fe113eb",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
