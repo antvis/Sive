@@ -1,0 +1,54 @@
+media/sive-desktop/score.mjs
+  s_679480df2b96d0::t_6dd2ade035a4d9 1-108
+media/sive-desktop/.gitignore
+  s_679480df2b96d0::t_6dd2ade035a4d9 1-4
+media/sive-desktop/index.html
+  s_679480df2b96d0::t_71872f18712bb1 1-24
+skills/product-motion-studio/scripts/render.mjs
+  s_679480df2b96d0::t_7ba34e1a6d11e2 1-52,56-108,110,112-139
+  s_679480df2b96d0::t_6e47487f5313ba 109,111
+  s_679480df2b96d0::t_620601ccb9331a 53-55
+media/sive-desktop/build.mjs
+  s_679480df2b96d0::t_6dd2ade035a4d9 1-17
+skills/product-motion-studio/SKILL.md
+  s_679480df2b96d0::t_a1eba587582f4d 1-36
+skills/product-motion-studio/agents/openai.yaml
+  s_679480df2b96d0::t_a1eba587582f4d 1-4
+skills/product-motion-studio/scripts/verify.mjs
+  s_679480df2b96d0::t_7ba34e1a6d11e2 1-35,38-44
+  s_679480df2b96d0::t_6e47487f5313ba 36-37
+media/sive-desktop/scene.mjs
+  s_679480df2b96d0::t_f8254d3944cb3d 113,182,223-233
+  s_679480df2b96d0::t_71872f18712bb1 1-112,114-181,183-222,234-259
+skills/product-motion-studio/references/production.md
+  s_679480df2b96d0::t_a1eba587582f4d 1-42
+media/sive-desktop/brief.md
+  s_679480df2b96d0::t_6dd2ade035a4d9 1-2,4-61
+  s_679480df2b96d0::t_183d5c85bdf3cb 3
+media/sive-desktop/workflow-video-plan.md
+  s_679480df2b96d0::t_82405a70f355b1 1-74
+media/sive-desktop/render.json
+  s_679480df2b96d0::t_71872f18712bb1 1-12
+media/sive-desktop/timeline.mjs
+  s_679480df2b96d0::t_71872f18712bb1 1-24
+skills/product-motion-studio/references/motion-showreel-study.md
+  s_679480df2b96d0::t_a1eba587582f4d 1-39
+media/sive-desktop/captions.srt
+  s_679480df2b96d0::t_1160511185920e 1-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8a5c5138cd50175e2fe9385ff85f7882046cd92f",
+  "prompts": {},
+  "sessions": {
+    "s_679480df2b96d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a234c0-e6a1-7851-96c0-31e2ddeb5377",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
