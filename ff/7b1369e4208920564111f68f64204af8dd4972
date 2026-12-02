@@ -1,0 +1,23 @@
+README.zh-CN.md
+  s_b114035640321f::t_fb92fbf513e078 97-106
+  s_b114035640321f::t_19daeb5864cc08 107
+README.md
+  s_b114035640321f::t_fb92fbf513e078 97-106
+  s_b114035640321f::t_6dc4c505d670cc 107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ff7b1369e4208920564111f68f64204af8dd4972",
+  "prompts": {},
+  "sessions": {
+    "s_b114035640321f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2348f-2d25-7a62-87fa-d546d136417c",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
