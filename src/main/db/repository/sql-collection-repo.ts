@@ -1,5 +1,5 @@
 import { and, desc, eq, isNull } from 'drizzle-orm';
-import type { SavedQuery } from '@shared/query';
+import type { SqlCollection } from '@shared/sql-collection';
 import { sqlCollections } from '../schema/sql-collections';
 import type { DBConnection } from './db-connection';
 
@@ -29,7 +29,7 @@ export class SqlCollectionRepo {
       .get();
   }
 
-  save(value: SavedQuery) {
+  save(value: SqlCollection) {
     return this.database.connection
       .insert(sqlCollections)
       .values(value)

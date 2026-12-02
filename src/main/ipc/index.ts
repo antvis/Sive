@@ -1,6 +1,10 @@
 import path from 'node:path';
 import { z } from 'zod';
-import { queryGenerateInputSchema, queryInputSchema, savedQueryInputSchema } from '@shared/query';
+import {
+  sqlCollectionGenerateInputSchema,
+  sqlCollectionExecuteInputSchema,
+  sqlCollectionInputSchema,
+} from '@shared/sql-collection';
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import type { WebContents } from 'electron';
 import type { DataSourceConfig, Semantic } from '@antv/ava';
@@ -173,29 +177,29 @@ export function registerIpc(
     ),
   );
 
-  ipcMain.handle('queryExecute', async (_event, value: unknown) => {
-    const input = queryInputSchema.parse(value);
+  ipcMain.handle('sqlCollectionExecute', async (_event, value: unknown) => {
+    const input = sqlCollectionExecuteInputSchema.parse(value);
     await services.dataset.prepareOAuth(input.datasetId);
-    return services.query.execute(input, services.settings.getPreferences().engine);
+    return services.sqlCollection.execute(input, services.settings.getPreferences().engine);
   });
 
-  ipcMain.handle('queryGenerate', async (_event, value: unknown) => {
-    const input = queryGenerateInputSchema.parse(value);
+  ipcMain.handle('sqlCollectionGenerate', async (_event, value: unknown) => {
+    const input = sqlCollectionGenerateInputSchema.parse(value);
     const model = services.model.getDefaultModelConfig();
     await services.dataset.prepareOAuth(input.datasetId);
-    return services.query.generate(input, model, services.settings.getPreferences());
+    return services.sqlCollection.generate(input, model, services.settings.getPreferences());
   });
 
-  ipcMain.handle('queryList', (_event, datasetId: unknown) =>
-    services.query.list(z.string().min(1).parse(datasetId)),
+  ipcMain.handle('sqlCollectionList', (_event, datasetId: unknown) =>
+    services.sqlCollection.list(z.string().min(1).parse(datasetId)),
   );
 
-  ipcMain.handle('querySave', (_event, value: unknown) =>
-    services.query.save(savedQueryInputSchema.parse(value)),
+  ipcMain.handle('sqlCollectionSave', (_event, value: unknown) =>
+    services.sqlCollection.save(sqlCollectionInputSchema.parse(value)),
   );
 
-  ipcMain.handle('queryDelete', (_event, datasetId: unknown, id: unknown) =>
-    services.query.remove(z.string().min(1).parse(datasetId), z.string().min(1).parse(id)),
+  ipcMain.handle('sqlCollectionDelete', (_event, datasetId: unknown, id: unknown) =>
+    services.sqlCollection.remove(z.string().min(1).parse(datasetId), z.string().min(1).parse(id)),
   );
 
   ipcMain.handle('datasetRename', (_event, id: string, name: string) => {

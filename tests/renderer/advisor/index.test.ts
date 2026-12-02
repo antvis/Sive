@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { QueryResult } from '../../../src/shared/query';
-import { adviseQueryChart } from '../../../src/renderer/advisor';
+import type { SqlCollectionResult } from '../../../src/shared/sql-collection';
+import { adviseSqlCollectionChart } from '../../../src/renderer/advisor';
 
-function result(schema: QueryResult['schema'], data: QueryResult['data']): QueryResult {
+function result(
+  schema: SqlCollectionResult['schema'],
+  data: SqlCollectionResult['data'],
+): SqlCollectionResult {
   return {
     datasetId: 'dataset',
     sql: 'SELECT * FROM data',
@@ -21,10 +24,10 @@ const measures = result(
   ],
 );
 
-describe('adviseQueryChart', () => {
+describe('adviseSqlCollectionChart', () => {
   describe('default recommendations', () => {
     it('prefers dates over categories and multiple measures', () => {
-      const chart = adviseQueryChart(
+      const chart = adviseSqlCollectionChart(
         result(
           [{ name: 'date' }, { name: 'category' }, { name: 'revenue' }, { name: 'cost' }],
           [
@@ -39,7 +42,7 @@ describe('adviseQueryChart', () => {
     });
 
     it('prefers unique categories over scatter plots', () => {
-      const chart = adviseQueryChart(
+      const chart = adviseSqlCollectionChart(
         result(
           [{ name: 'category' }, { name: 'revenue' }, { name: 'cost' }],
           [
@@ -54,7 +57,7 @@ describe('adviseQueryChart', () => {
     });
 
     it('uses non-identifier measures for scatter axes', () => {
-      expect(adviseQueryChart(measures, 'Row').selection).toEqual({
+      expect(adviseSqlCollectionChart(measures, 'Row').selection).toEqual({
         type: 'scatter',
         x: 'revenue',
         y: 'cost',
@@ -62,7 +65,7 @@ describe('adviseQueryChart', () => {
     });
 
     it('uses an identifier as the category when only one other measure exists', () => {
-      const chart = adviseQueryChart(
+      const chart = adviseSqlCollectionChart(
         result([{ name: 'userId' }, { name: 'revenue' }], [{ userId: 7, revenue: 20 }]),
         'Row',
       );
@@ -73,7 +76,7 @@ describe('adviseQueryChart', () => {
 
   describe('field recognition', () => {
     it('converts database numeric strings while preserving text identifiers', () => {
-      const chart = adviseQueryChart(
+      const chart = adviseSqlCollectionChart(
         result(
           [
             { name: 'code', type: 'VARCHAR' },
@@ -98,7 +101,7 @@ describe('adviseQueryChart', () => {
     });
 
     it.each(['0x10', '0b10', '0o10', '1e999', 'invalid'])('does not treat %s as a measure', (value) => {
-      const chart = adviseQueryChart(
+      const chart = adviseSqlCollectionChart(
         result([{ name: 'amount', type: 'NUMERIC' }], [{ amount: value }]),
         'Row',
       );
@@ -114,7 +117,7 @@ describe('adviseQueryChart', () => {
       ['2026-12-01T12:30:00Z', 'date'],
       ['2026-13-01', 'category'],
     ])('classifies %s as %s', (value, kind) => {
-      const chart = adviseQueryChart(
+      const chart = adviseSqlCollectionChart(
         result([{ name: 'date' }, { name: 'amount' }], [{ date: value, amount: 1 }]),
         'Row',
       );
@@ -126,7 +129,7 @@ describe('adviseQueryChart', () => {
     });
 
     it('excludes null-only and structured fields from controls', () => {
-      const chart = adviseQueryChart(
+      const chart = adviseSqlCollectionChart(
         result(
           [{ name: 'empty' }, { name: 'object' }, { name: 'array' }, { name: 'amount' }],
           [{ empty: null, object: { a: 1 }, array: [1], amount: 2 }],
@@ -144,14 +147,14 @@ describe('adviseQueryChart', () => {
     it('preserves valid user selections', () => {
       const current = { type: 'bar', x: 'cost', y: 'revenue' } as const;
 
-      expect(adviseQueryChart(measures, 'Row', current).selection).toEqual(current);
+      expect(adviseSqlCollectionChart(measures, 'Row', current).selection).toEqual(current);
     });
 
     it.each([
       { type: 'scatter', x: 'cost', y: 'removed' },
       { type: 'scatter', x: 'removed', y: 'revenue' },
     ] as const)('repairs missing fields without making both axes identical: %j', (current) => {
-      expect(adviseQueryChart(measures, 'Row', current).selection).toEqual({
+      expect(adviseSqlCollectionChart(measures, 'Row', current).selection).toEqual({
         type: 'scatter',
         x: 'cost',
         y: 'revenue',
@@ -160,7 +163,7 @@ describe('adviseQueryChart', () => {
 
     it('preserves deliberately identical scatter axes', () => {
       const current = { type: 'scatter', x: 'revenue', y: 'revenue' } as const;
-      const chart = adviseQueryChart(measures, 'Row', current);
+      const chart = adviseSqlCollectionChart(measures, 'Row', current);
 
       expect(chart.selection).toEqual(current);
       expect(chart.spec?.data).toEqual([
@@ -170,7 +173,7 @@ describe('adviseQueryChart', () => {
     });
 
     it('falls back to row numbers when no distinct numeric scatter X field is available', () => {
-      const chart = adviseQueryChart(
+      const chart = adviseSqlCollectionChart(
         result([{ name: 'category' }, { name: 'amount' }], [{ category: 'A', amount: 2 }]),
         'Row',
         { type: 'scatter', x: 'category', y: 'amount' },
@@ -181,8 +184,8 @@ describe('adviseQueryChart', () => {
     });
 
     it('uses the same recommendation for null and omitted overrides', () => {
-      expect(adviseQueryChart(measures, 'Row', null).selection).toEqual(
-        adviseQueryChart(measures, 'Row').selection,
+      expect(adviseSqlCollectionChart(measures, 'Row', null).selection).toEqual(
+        adviseSqlCollectionChart(measures, 'Row').selection,
       );
     });
   });
@@ -218,7 +221,7 @@ describe('adviseQueryChart', () => {
         ],
       ],
     ] as const)('builds %s with row numbers and localized axis titles', (type, data) => {
-      const chart = adviseQueryChart(measures, '行号', { type, x: null, y: 'revenue' });
+      const chart = adviseSqlCollectionChart(measures, '行号', { type, x: null, y: 'revenue' });
 
       expect(chart.spec).toMatchObject({ type, axisXTitle: '行号', axisYTitle: 'revenue', data });
       expect(chart.skipped).toBe(0);
@@ -226,7 +229,7 @@ describe('adviseQueryChart', () => {
     });
 
     it.each(['column', 'bar', 'line'] as const)('rejects duplicate X values for %s', (type) => {
-      const chart = adviseQueryChart(
+      const chart = adviseSqlCollectionChart(
         result(
           [{ name: 'category' }, { name: 'amount' }],
           [
@@ -239,11 +242,11 @@ describe('adviseQueryChart', () => {
       );
 
       expect(chart.spec).toBeNull();
-      expect(chart.issue).toBe('query.chart.duplicateX');
+      expect(chart.issue).toBe('sqlCollection.chart.duplicateX');
     });
 
     it('allows duplicate X values for scatter plots', () => {
-      const chart = adviseQueryChart(
+      const chart = adviseSqlCollectionChart(
         result(
           [{ name: 'x' }, { name: 'y' }],
           [
@@ -263,7 +266,7 @@ describe('adviseQueryChart', () => {
     });
 
     it('skips null values without renumbering remaining rows', () => {
-      const chart = adviseQueryChart(
+      const chart = adviseSqlCollectionChart(
         result([{ name: 'amount' }], [{ amount: null }, { amount: 0 }, { amount: 2 }]),
         'Row',
       );
@@ -276,7 +279,7 @@ describe('adviseQueryChart', () => {
     });
 
     it('reports no data when selected fields have no jointly valid rows', () => {
-      const chart = adviseQueryChart(
+      const chart = adviseSqlCollectionChart(
         result(
           [{ name: 'x' }, { name: 'y' }],
           [
@@ -289,18 +292,18 @@ describe('adviseQueryChart', () => {
       );
 
       expect(chart.spec).toBeNull();
-      expect(chart.issue).toBe('query.chart.noData');
+      expect(chart.issue).toBe('sqlCollection.chart.noData');
       expect(chart.skipped).toBe(2);
     });
 
     it.each([result([{ name: 'amount' }], []), result([{ name: 'category' }], [{ category: 'A' }])])(
       'returns no chart when there are no usable measures',
       (input) => {
-        const chart = adviseQueryChart(input, 'Row');
+        const chart = adviseSqlCollectionChart(input, 'Row');
 
         expect(chart.hasMeasures).toBe(false);
         expect(chart.spec).toBeNull();
-        expect(chart.issue).toBe('query.chart.invalidFields');
+        expect(chart.issue).toBe('sqlCollection.chart.invalidFields');
       },
     );
   });

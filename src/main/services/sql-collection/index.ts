@@ -1,8 +1,17 @@
 import { i18n } from '../../util/i18n';
 import { randomUUID } from 'node:crypto';
 import { AVA } from '@antv/ava';
-import { QUERY_MAX_BYTES, QUERY_MAX_ROWS, queryInputSchema, queryResultSchema } from '@shared/query';
-import type { QueryGenerateInput, QueryInput, SavedQueryInput } from '@shared/query';
+import {
+  SQL_COLLECTION_MAX_BYTES,
+  SQL_COLLECTION_MAX_ROWS,
+  sqlCollectionExecuteInputSchema,
+  sqlCollectionResultSchema,
+} from '@shared/sql-collection';
+import type {
+  SqlCollectionGenerateInput,
+  SqlCollectionExecuteInput,
+  SqlCollectionInput,
+} from '@shared/sql-collection';
 import type { DuckDBEngineConfig, Preferences } from '@shared/api';
 import type { ModelConfig } from '../model';
 import { createLanguageModel } from '../../ai/model';
@@ -12,7 +21,7 @@ import { required } from '../../util';
 import { sourceEngine } from '../../util/engine';
 import { checkLocalFile, localFilePath } from '../../util/localFile';
 
-export class QueryService {
+export class SqlCollectionService {
   private running = new Set<string>();
 
   constructor(
@@ -20,12 +29,12 @@ export class QueryService {
     private repositories: Repositories,
   ) {}
 
-  async execute(input: QueryInput, engine: DuckDBEngineConfig) {
+  async execute(input: SqlCollectionExecuteInput, engine: DuckDBEngineConfig) {
     const dataset = required(
       this.repositories.datasets.get(input.datasetId),
       i18n('errors.dataset.notFound'),
     );
-    if (this.running.has(dataset.id)) throw new Error(i18n('errors.query.running'));
+    if (this.running.has(dataset.id)) throw new Error(i18n('errors.sqlCollection.running'));
     const ava = new AVA({ llm: { model: 'query-only' }, engine: sourceEngine(dataset.sourceConfig, engine) });
     this.running.add(dataset.id);
     try {
@@ -33,8 +42,11 @@ export class QueryService {
       if (file) await checkLocalFile(file);
       await ava.source(dataset.sourceConfig);
       // AVA validates a single read-only statement and enforces engine execution limits.
-      const result = await ava.query(input.sql, { maxRows: QUERY_MAX_ROWS, maxResultBytes: QUERY_MAX_BYTES });
-      return queryResultSchema.parse({
+      const result = await ava.query(input.sql, {
+        maxRows: SQL_COLLECTION_MAX_ROWS,
+        maxResultBytes: SQL_COLLECTION_MAX_BYTES,
+      });
+      return sqlCollectionResultSchema.parse({
         ...input,
         executedAt: new Date().toISOString(),
         schema: result.schema,
@@ -50,7 +62,7 @@ export class QueryService {
     }
   }
 
-  async generate(input: QueryGenerateInput, model: ModelConfig, preferences: Preferences) {
+  async generate(input: SqlCollectionGenerateInput, model: ModelConfig, preferences: Preferences) {
     const dataset = required(
       this.repositories.datasets.get(input.datasetId),
       i18n('errors.dataset.notFound'),
@@ -71,7 +83,7 @@ export class QueryService {
       const prompt = input.table
         ? `Selected table: ${JSON.stringify(input.table)}. Other tables in this source may be joined if needed.\nRequest: ${input.prompt}`
         : input.prompt;
-      return queryInputSchema.shape.sql.parse(await ava.translate(prompt));
+      return sqlCollectionExecuteInputSchema.shape.sql.parse(await ava.translate(prompt));
     } finally {
       await ava.dispose();
     }
@@ -82,13 +94,13 @@ export class QueryService {
     return this.repositories.sqlCollections.list(datasetId);
   }
 
-  save(input: SavedQueryInput) {
+  save(input: SqlCollectionInput) {
     return this.database.write(() => {
       required(this.repositories.datasets.get(input.datasetId), i18n('errors.dataset.notFound'));
       const existing = input.id
         ? required(
             this.repositories.sqlCollections.get(input.datasetId, input.id),
-            i18n('errors.query.notFound'),
+            i18n('errors.sqlCollection.notFound'),
           )
         : undefined;
       const now = new Date().toISOString();

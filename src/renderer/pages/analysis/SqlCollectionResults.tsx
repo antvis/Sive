@@ -1,29 +1,32 @@
 import { useMemo, useState } from 'react';
 import { ChartNoAxesCombinedIcon, RotateCcwIcon, Table2Icon } from 'lucide-react';
-import type { QueryResult } from '@shared/query';
+import type { SqlCollectionResult } from '@shared/sql-collection';
 import { DataGrid } from '../../components/DataGrid';
 import { Visualization } from '../../components/Visualization';
 import { Button } from '../../components/ui/button';
 import { SelectField } from '../../components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useI18n } from '../../i18n';
-import { adviseQueryChart } from '../../advisor';
+import { adviseSqlCollectionChart } from '../../advisor';
 
-type QueryChartSelection = ReturnType<typeof adviseQueryChart>['selection'];
+type SqlCollectionChartSelection = ReturnType<typeof adviseSqlCollectionChart>['selection'];
 
-export function QueryResults({
+export function SqlCollectionResults({
   result,
   modified,
   running,
 }: {
-  result: QueryResult;
+  result: SqlCollectionResult;
   modified: boolean;
   running: boolean;
 }) {
   const i18n = useI18n();
-  const rowLabel = i18n('query.chart.rowNumber');
-  const [override, setSelection] = useState<QueryChartSelection | null>(null);
-  const chart = useMemo(() => adviseQueryChart(result, rowLabel, override), [result, override, rowLabel]);
+  const rowLabel = i18n('sqlCollection.chart.rowNumber');
+  const [override, setSelection] = useState<SqlCollectionChartSelection | null>(null);
+  const chart = useMemo(
+    () => adviseSqlCollectionChart(result, rowLabel, override),
+    [result, override, rowLabel],
+  );
   const { selection } = chart;
 
   return (
@@ -33,19 +36,19 @@ export function QueryResults({
       className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
     >
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2">
-        <TabsList aria-label={i18n('query.resultView')} className="bg-transparent p-0">
+        <TabsList aria-label={i18n('sqlCollection.resultView')} className="bg-transparent p-0">
           <TabsTrigger value="table" className="font-normal">
             <Table2Icon aria-hidden="true" className="size-3.5" />
-            {i18n('query.tableView')}
+            {i18n('sqlCollection.tableView')}
           </TabsTrigger>
           <TabsTrigger value="chart" className="font-normal">
             <ChartNoAxesCombinedIcon aria-hidden="true" className="size-3.5" />
-            {i18n('query.chartView')}
+            {i18n('sqlCollection.chartView')}
           </TabsTrigger>
         </TabsList>
         <span className="ml-auto text-xs text-muted-foreground" role="status">
-          {running && `${i18n('query.running')} · `}
-          {i18n('query.resultInfo', [
+          {running && `${i18n('sqlCollection.running')} · `}
+          {i18n('sqlCollection.resultInfo', [
             new Date(result.executedAt).toLocaleString(i18n.locale),
             result.data.length,
           ])}
@@ -53,7 +56,7 @@ export function QueryResults({
       </div>
       {(result.truncated || modified) && (
         <p className="m-0 shrink-0 border-b px-4 py-2 text-xs text-muted-foreground" role="status">
-          {[result.truncated && i18n('query.truncated'), modified && i18n('query.modified')]
+          {[result.truncated && i18n('sqlCollection.truncated'), modified && i18n('sqlCollection.modified')]
             .filter(Boolean)
             .join(' · ')}
         </p>
@@ -68,7 +71,9 @@ export function QueryResults({
           profile={undefined}
           resetKey={Date.parse(result.executedAt)}
         />
-        {!result.data.length && <p className="p-4 text-sm text-muted-foreground">{i18n('query.empty')}</p>}
+        {!result.data.length && (
+          <p className="p-4 text-sm text-muted-foreground">{i18n('sqlCollection.empty')}</p>
+        )}
       </TabsContent>
       <TabsContent
         value="chart"
@@ -76,23 +81,23 @@ export function QueryResults({
       >
         {!result.data.length || !chart.hasMeasures ? (
           <p role="status" className="p-6 text-center text-sm text-muted-foreground">
-            {i18n(!result.data.length ? 'query.empty' : 'query.chart.noNumeric')}
+            {i18n(!result.data.length ? 'sqlCollection.empty' : 'sqlCollection.chart.noNumeric')}
           </p>
         ) : (
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3">
             <div className="flex shrink-0 flex-wrap items-end gap-3">
               <div className="grid min-w-28 flex-1 gap-1.5">
-                <span className="text-xs text-muted-foreground">{i18n('query.chart.type')}</span>
+                <span className="text-xs text-muted-foreground">{i18n('sqlCollection.chart.type')}</span>
                 <SelectField
-                  aria-label={i18n('query.chart.type')}
+                  aria-label={i18n('sqlCollection.chart.type')}
                   className="w-full"
                   value={selection.type}
                   options={chart.types.map(({ value, label }) => ({ value, label: i18n(label) }))}
                   onChange={(value) =>
                     setSelection(
-                      adviseQueryChart(result, rowLabel, {
+                      adviseSqlCollectionChart(result, rowLabel, {
                         ...selection,
-                        type: value as QueryChartSelection['type'],
+                        type: value as SqlCollectionChartSelection['type'],
                       }).selection,
                     )
                   }
@@ -106,10 +111,12 @@ export function QueryResults({
                     className="w-full"
                     value={selection[axis.key] === null ? 'rows' : `field:${selection[axis.key]}`}
                     options={[
-                      ...(axis.rowNumber ? [{ value: 'rows', label: i18n('query.chart.rowNumber') }] : []),
+                      ...(axis.rowNumber
+                        ? [{ value: 'rows', label: i18n('sqlCollection.chart.rowNumber') }]
+                        : []),
                       ...axis.fields.map((field) => ({
                         value: `field:${field.name}`,
-                        label: `${field.name} · ${i18n(`query.chart.fieldKind.${field.kind}`)}`,
+                        label: `${field.name} · ${i18n(`sqlCollection.chart.fieldKind.${field.kind}`)}`,
                       })),
                     ]}
                     onChange={(value) =>
@@ -126,16 +133,16 @@ export function QueryResults({
                 onClick={() => setSelection(null)}
               >
                 <RotateCcwIcon aria-hidden="true" className="size-3.5" />
-                {i18n('query.chart.reset')}
+                {i18n('sqlCollection.chart.reset')}
               </Button>
             </div>
             {chart.spec ? (
               <div
                 className="min-h-0 flex-1 overflow-hidden"
                 role="img"
-                aria-label={i18n('query.chart.description', [
+                aria-label={i18n('sqlCollection.chart.description', [
                   i18n(chart.label),
-                  selection.x ?? i18n('query.chart.rowNumber'),
+                  selection.x ?? i18n('sqlCollection.chart.rowNumber'),
                   selection.y ?? '',
                 ])}
               >
@@ -146,12 +153,12 @@ export function QueryResults({
                 role="status"
                 className="m-0 flex min-h-0 flex-1 items-center justify-center px-3 text-center text-sm text-muted-foreground"
               >
-                {i18n(chart.issue ?? 'query.chart.noData')}
+                {i18n(chart.issue ?? 'sqlCollection.chart.noData')}
               </p>
             )}
             {chart.skipped > 0 && (
               <p role="status" className="m-0 shrink-0 text-xs text-muted-foreground">
-                {i18n('query.chart.skipped', [chart.skipped])}
+                {i18n('sqlCollection.chart.skipped', [chart.skipped])}
               </p>
             )}
           </div>

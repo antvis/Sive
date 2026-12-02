@@ -9,8 +9,8 @@ import {
   SparklesIcon,
   Trash2Icon,
 } from 'lucide-react';
-import { QUERY_MAX_ROWS } from '@shared/query';
-import type { QueryResult, SavedQuery } from '@shared/query';
+import { SQL_COLLECTION_MAX_ROWS } from '@shared/sql-collection';
+import type { SqlCollectionResult, SqlCollection } from '@shared/sql-collection';
 import type { DatasetDetail } from '../../types';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -24,17 +24,17 @@ import {
   DropdownMenuTrigger,
 } from '../../components/ui/dropdown-menu';
 import { useI18n } from '../../i18n';
-import { QueryResults } from './QueryResults';
+import { SqlCollectionResults } from './SqlCollectionResults';
 import { SqlEditor } from './SqlEditor';
 import { errorMessage } from '../../utils';
 import { ActiveModelContext } from './active-model';
 
-type QueryOperation = 'run' | 'generate' | 'save' | 'delete';
+type SqlCollectionOperation = 'run' | 'generate' | 'save' | 'delete';
 
 const toolbarButtonClassName =
   'rounded-md font-normal enabled:hover:bg-workspace-control enabled:hover:text-ink';
 
-export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: string }) {
+export function SqlCollectionPanel({ detail, table }: { detail: DatasetDetail; table: string }) {
   const i18n = useI18n();
   const activeModelId = useContext(ActiveModelContext);
   const canGenerateSQL = Boolean(activeModelId);
@@ -46,10 +46,10 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
   const [sql, setSQL] = useState(defaultSQL);
   const [name, setName] = useState('');
   const [selected, setSelected] = useState('');
-  const [queries, setQueries] = useState<SavedQuery[]>([]);
-  const [result, setResult] = useState<QueryResult | null>(null);
+  const [collections, setCollections] = useState<SqlCollection[]>([]);
+  const [result, setResult] = useState<SqlCollectionResult | null>(null);
   const [error, setError] = useState('');
-  const [operation, setOperation] = useState<QueryOperation | null>(null);
+  const [operation, setOperation] = useState<SqlCollectionOperation | null>(null);
   const [prompt, setPrompt] = useState('');
   const [activeAction, setActiveAction] = useState<'save' | 'generate' | null>(null);
   const pending = useRef(false);
@@ -57,8 +57,8 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
   const running = operation === 'run';
   const saving = operation === 'save';
   const generating = operation === 'generate';
-  const savedQuery = queries.find((query) => query.id === selected);
-  const hasUnsavedChanges = !!savedQuery && savedQuery.sql.trim() !== sql.trim();
+  const selectedCollection = collections.find((collection) => collection.id === selected);
+  const hasUnsavedChanges = !!selectedCollection && selectedCollection.sql.trim() !== sql.trim();
   const dialect =
     detail.sourceType === 'supabase'
       ? 'PostgreSQL'
@@ -69,9 +69,9 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
   useEffect(() => {
     let live = true;
     window.workbench
-      .queryList(detail.id)
+      .sqlCollectionList(detail.id)
       .then((items) => {
-        if (live) setQueries(items);
+        if (live) setCollections(items);
       })
       .catch((cause) => {
         if (live) setError(errorMessage(cause));
@@ -81,7 +81,9 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
     };
   }, [detail.id]);
 
-  const replaceQuery = (next: Pick<SavedQuery, 'sql'> & Partial<Pick<SavedQuery, 'id' | 'name'>>) => {
+  const replaceSqlCollection = (
+    next: Pick<SqlCollection, 'sql'> & Partial<Pick<SqlCollection, 'id' | 'name'>>,
+  ) => {
     setSQL(next.sql);
     setSelected(next.id ?? '');
     setName(next.name ?? '');
@@ -90,7 +92,7 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
     setActiveAction(null);
   };
 
-  const beginOperation = (next: QueryOperation) => {
+  const beginOperation = (next: SqlCollectionOperation) => {
     // State updates are deferred; the ref also blocks repeated calls before a render.
     if (pending.current) return false;
     pending.current = true;
@@ -107,7 +109,7 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
     if (!sql.trim() || !beginOperation('run')) return;
     setError('');
     try {
-      const next = await window.workbench.queryExecute({ datasetId: detail.id, sql });
+      const next = await window.workbench.sqlCollectionExecute({ datasetId: detail.id, sql });
       setResult(next);
     } catch (cause) {
       setError(errorMessage(cause));
@@ -120,9 +122,9 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
     if (!canGenerateSQL || !prompt.trim() || !beginOperation('generate')) return;
     setError('');
     try {
-      const generated = await window.workbench.queryGenerate({ datasetId: detail.id, prompt, table });
-      replaceQuery({ sql: generated });
-      toast.success(i18n('query.generatedNotice'));
+      const generated = await window.workbench.sqlCollectionGenerate({ datasetId: detail.id, prompt, table });
+      replaceSqlCollection({ sql: generated });
+      toast.success(i18n('sqlCollection.generatedNotice'));
     } catch (cause) {
       setError(errorMessage(cause));
     } finally {
@@ -133,16 +135,16 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
   const save = async () => {
     if (!name.trim() || !sql.trim() || !beginOperation('save')) return;
     try {
-      const saved = await window.workbench.querySave({
+      const saved = await window.workbench.sqlCollectionSave({
         datasetId: detail.id,
         id: selected || undefined,
         name,
         sql,
       });
-      setQueries((items) => [saved, ...items.filter((item) => item.id !== saved.id)]);
+      setCollections((items) => [saved, ...items.filter((item) => item.id !== saved.id)]);
       setSelected(saved.id);
       setActiveAction(null);
-      toast.success(i18n('query.savedNotice'));
+      toast.success(i18n('sqlCollection.savedNotice'));
     } catch (cause) {
       toast.error(errorMessage(cause));
     } finally {
@@ -153,10 +155,10 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
   const remove = async () => {
     if (!selected || !beginOperation('delete')) return;
     try {
-      await window.workbench.queryDelete(detail.id, selected);
-      setQueries((items) => items.filter((item) => item.id !== selected));
+      await window.workbench.sqlCollectionDelete(detail.id, selected);
+      setCollections((items) => items.filter((item) => item.id !== selected));
       setSelected('');
-      toast.success(i18n('query.deletedNotice'));
+      toast.success(i18n('sqlCollection.deletedNotice'));
     } catch (cause) {
       toast.error(errorMessage(cause));
     } finally {
@@ -165,32 +167,37 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
   };
 
   return (
-    <section className="flex h-full min-h-0 flex-1 flex-col overflow-auto" aria-label={i18n('query.label')}>
+    <section
+      className="flex h-full min-h-0 flex-1 flex-col overflow-auto"
+      aria-label={i18n('sqlCollection.label')}
+    >
       <div className="@container shrink-0 border-b p-3">
         <div className="overflow-hidden rounded-lg border bg-surface">
           <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-b bg-page/60 px-3 py-1.5">
             <div className="flex min-w-0 max-w-full items-center gap-1.5">
               <FileCode2Icon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-              {queries.length > 0 ? (
+              {collections.length > 0 ? (
                 <SelectField
-                  aria-label={i18n('query.saved')}
+                  aria-label={i18n('sqlCollection.saved')}
                   value={selected || '__new__'}
                   disabled={busy}
                   className="h-7 w-40 min-w-0 border-transparent bg-transparent px-1.5 font-normal max-sm:w-40"
                   options={[
-                    { value: '__new__', label: i18n('query.new') },
-                    ...queries.map((item) => ({ value: item.id, label: item.name })),
+                    { value: '__new__', label: i18n('sqlCollection.new') },
+                    ...collections.map((item) => ({ value: item.id, label: item.name })),
                   ]}
                   onChange={(value) => {
-                    const item = queries.find((query) => query.id === value);
-                    replaceQuery(item ?? { sql: defaultSQL });
+                    const item = collections.find((collection) => collection.id === value);
+                    replaceSqlCollection(item ?? { sql: defaultSQL });
                   }}
                 />
               ) : (
-                <span className="text-sm">{i18n('query.new')}</span>
+                <span className="text-sm">{i18n('sqlCollection.new')}</span>
               )}
               {hasUnsavedChanges && (
-                <span className="shrink-0 text-xs text-muted-foreground">{i18n('query.unsaved')}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {i18n('sqlCollection.unsaved')}
+                </span>
               )}
               {selected && (
                 <DropdownMenu>
@@ -213,18 +220,18 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
                       onSelect={() => void remove()}
                     >
                       <Trash2Icon aria-hidden="true" />
-                      {i18n('query.delete')}
+                      {i18n('sqlCollection.delete')}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
             </div>
             <span className="ml-auto text-xs text-muted-foreground">
-              {i18n('query.limits', [dialect, QUERY_MAX_ROWS])}
+              {i18n('sqlCollection.limits', [dialect, SQL_COLLECTION_MAX_ROWS])}
             </span>
           </div>
           <SqlEditor
-            aria-label={i18n('query.editor')}
+            aria-label={i18n('sqlCollection.editor')}
             value={sql}
             disabled={busy}
             maxLength={50000}
@@ -255,7 +262,7 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
                 ) : (
                   <PlayIcon aria-hidden="true" />
                 )}
-                {running ? i18n('query.running') : i18n('query.run')}
+                {running ? i18n('sqlCollection.running') : i18n('sqlCollection.run')}
               </Button>
               <kbd className="hidden font-sans text-xs text-muted-foreground @[36rem]:inline">
                 {window.workbench.isMacOS ? '⌘ Enter' : 'Ctrl+Enter'}
@@ -272,22 +279,31 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
                     variant="ghost"
                     className={toolbarButtonClassName}
                     disabled={!canGenerateSQL || busy}
-                    title={canGenerateSQL ? i18n('query.generateHint') : i18n('query.modelRequired')}
+                    title={
+                      canGenerateSQL
+                        ? i18n('sqlCollection.generateHint')
+                        : i18n('sqlCollection.modelRequired')
+                    }
                   >
                     {generating ? (
                       <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
                     ) : (
                       <SparklesIcon aria-hidden="true" />
                     )}
-                    {i18n(generating ? 'query.generating' : 'query.generate')}
+                    {i18n(generating ? 'sqlCollection.generating' : 'sqlCollection.generate')}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent side="top" align="end" className="w-80" aria-label={i18n('query.generate')}>
+                <PopoverContent
+                  side="top"
+                  align="end"
+                  className="w-80"
+                  aria-label={i18n('sqlCollection.generate')}
+                >
                   <div className="grid gap-3">
                     <label className="grid gap-2 text-sm">
-                      {i18n('query.generatePrompt')}
+                      {i18n('sqlCollection.generatePrompt')}
                       <Textarea
-                        placeholder={i18n('query.generatePlaceholder')}
+                        placeholder={i18n('sqlCollection.generatePlaceholder')}
                         value={prompt}
                         maxLength={4000}
                         disabled={busy}
@@ -296,7 +312,7 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
                       />
                     </label>
                     <p className="m-0 text-xs text-muted-foreground" role="status">
-                      {i18n(generating ? 'query.generating' : 'query.generateHint')}
+                      {i18n(generating ? 'sqlCollection.generating' : 'sqlCollection.generateHint')}
                     </p>
                     <Button
                       size="sm"
@@ -305,7 +321,7 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
                       disabled={!canGenerateSQL || !prompt.trim() || busy}
                       onClick={() => void generate()}
                     >
-                      {i18n(generating ? 'query.generating' : 'query.generate')}
+                      {i18n(generating ? 'sqlCollection.generating' : 'sqlCollection.generate')}
                     </Button>
                   </div>
                 </PopoverContent>
@@ -322,10 +338,15 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
                     disabled={busy || !sql.trim()}
                   >
                     <SaveIcon aria-hidden="true" />
-                    {saving ? i18n('common.status.saving') : i18n('query.save')}
+                    {saving ? i18n('common.status.saving') : i18n('sqlCollection.save')}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent side="top" align="end" className="w-72" aria-label={i18n('query.save')}>
+                <PopoverContent
+                  side="top"
+                  align="end"
+                  className="w-72"
+                  aria-label={i18n('sqlCollection.save')}
+                >
                   <form
                     className="grid gap-3"
                     onSubmit={(event) => {
@@ -334,9 +355,9 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
                     }}
                   >
                     <label className="grid gap-2 text-sm">
-                      {i18n('query.name')}
+                      {i18n('sqlCollection.name')}
                       <Input
-                        placeholder={i18n('query.name')}
+                        placeholder={i18n('sqlCollection.name')}
                         maxLength={100}
                         value={name}
                         disabled={busy}
@@ -350,7 +371,7 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
                       type="submit"
                       disabled={busy || !name.trim() || !sql.trim()}
                     >
-                      {saving ? i18n('common.status.saving') : i18n('query.save')}
+                      {saving ? i18n('common.status.saving') : i18n('sqlCollection.save')}
                     </Button>
                   </form>
                 </PopoverContent>
@@ -365,7 +386,7 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
         </p>
       )}
       {result ? (
-        <QueryResults
+        <SqlCollectionResults
           key={JSON.stringify([result.datasetId, result.sql])}
           result={result}
           modified={result.sql !== sql.trim()}
@@ -374,7 +395,7 @@ export function QueryPanel({ detail, table }: { detail: DatasetDetail; table: st
       ) : (
         !error && (
           <div role="status" className="grid flex-1 place-items-center text-sm text-muted-foreground">
-            {running ? i18n('query.running') : i18n('query.placeholder')}
+            {running ? i18n('sqlCollection.running') : i18n('sqlCollection.placeholder')}
           </div>
         )
       )}
