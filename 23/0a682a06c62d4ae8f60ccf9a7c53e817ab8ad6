@@ -1,0 +1,19 @@
+src/main/ipc/index.ts
+  s_a863cf6aefc39a::t_3cbf11e82ff0bf 119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "230a682a06c62d4ae8f60ccf9a7c53e817ab8ad6",
+  "prompts": {},
+  "sessions": {
+    "s_a863cf6aefc39a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23bec-d2fc-7400-93bc-e0cdd4ba6222",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
