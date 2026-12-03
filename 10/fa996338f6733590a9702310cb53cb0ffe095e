@@ -1,0 +1,47 @@
+src/renderer/hooks/usePinnedConversations.ts
+  s_a245df19f2ca4a::t_e49dc15ac9b9af 85
+  s_448c6a208f8a32::t_db63cedc3b9395 2,4,6-21,43-47,49-50,53-56,62-69,71-73,77,79-84,86-87,90
+  s_a245df19f2ca4a::t_ae6e2354a66e09 48
+  s_448c6a208f8a32::t_814adb9f5c8bce 22-42,57-61
+src/renderer/App.tsx
+  s_448c6a208f8a32::t_db63cedc3b9395 10,108,124-126,136-137,140,182-183,210
+  s_448c6a208f8a32::t_814adb9f5c8bce 132-135
+src/renderer/components/WorkspaceSidebar.tsx
+  s_448c6a208f8a32::t_db63cedc3b9395 17,34-35,44-47,197-198,210-211,213,215-216,219-221,230-237,242,247,252,365-366,375-378,393-395,397,403,438,465,508
+  s_a245df19f2ca4a::t_b4c55894fb8e47 51-52,58-59,69,134,143-157,367,466,509
+  s_448c6a208f8a32::t_8a7d75e74d4834 214
+  s_448c6a208f8a32::t_814adb9f5c8bce 222-229,238-241,379-392
+  s_448c6a208f8a32::t_5bbfe79fa8d31c 212
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "10fa996338f6733590a9702310cb53cb0ffe095e",
+  "prompts": {},
+  "sessions": {
+    "s_448c6a208f8a32": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23b2f-79f7-7c61-a8e5-bd47c8c1eade",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    },
+    "s_8def7ade7222a4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23afc-6715-73a0-a7c5-147af56248b5",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    },
+    "s_a245df19f2ca4a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23b1c-6c75-7081-91c3-5edba3dbe274",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
