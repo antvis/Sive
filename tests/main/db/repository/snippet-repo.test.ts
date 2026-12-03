@@ -52,7 +52,7 @@ describe('SnippetRepo', () => {
 
     const upgraded = await DBConnection.connect(dirname(client.name));
     try {
-      expect(upgraded.connection.$client.pragma('user_version', { simple: true })).toBe(1);
+      expect(upgraded.connection.$client.pragma('user_version', { simple: true })).toBe(2);
       expect(new SnippetRepo(upgraded).get(input.id)).toMatchObject({ ...input, themeId: null });
     } finally {
       upgraded.close();

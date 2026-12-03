@@ -15,7 +15,7 @@ describe('database migrations', () => {
   it('sets the schema version when creating a database', () => {
     const client = testDb.database.connection.$client;
 
-    expect(client.pragma('user_version', { simple: true })).toBe(1);
+    expect(client.pragma('user_version', { simple: true })).toBe(2);
     expect(client.prepare('SELECT theme_id FROM snippets').columns()).toHaveLength(1);
   });
 
@@ -31,13 +31,13 @@ describe('database migrations', () => {
 
   it('rolls back schema changes and leaves the version unchanged when an upgrade fails', async () => {
     const client = testDb.database.connection.$client;
-    client.exec('ALTER TABLE snippets DROP COLUMN theme_id; ALTER TABLE datasets DROP COLUMN semantic');
+    client.exec('DROP TABLE sql_collections; ALTER TABLE datasets DROP COLUMN semantic');
     client.pragma('user_version = 0');
 
     await expect(DBConnection.connect(dirname(client.name))).rejects.toThrow('no such column: semantic');
     expect(client.pragma('user_version', { simple: true })).toBe(0);
     expect(
-      client.prepare("SELECT 1 FROM pragma_table_info('snippets') WHERE name = 'theme_id'").get(),
+      client.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'sql_collections'").get(),
     ).toBeUndefined();
   });
 });
