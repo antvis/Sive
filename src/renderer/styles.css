@@ -273,9 +273,6 @@
   --selected-foreground: #303236;
   --ring: #2e8fd9;
   --danger: #b4343c;
-  --chart-palette: var(--ring), #6267b6, #c58332, #b45f60, #46947b, #667d99;
-  --chart-text-palette: var(--accent), #5258a2, #8f5b23, #994649, #30745e, #52677e;
-  --chart-stroke: #84939f;
   --sql-keyword: #244fc4;
   --sql-function: #734aa1;
   --sql-string: #13704a;
@@ -313,9 +310,6 @@
   --selected-foreground: #edf1f6;
   --ring: #6fb7e9;
   --danger: #ff9d9d;
-  --chart-palette: var(--accent), #a4a6f2, #e3b476, #e8a0a1, #90c8b4, #a9bad0;
-  --chart-text-palette: var(--chart-palette);
-  --chart-stroke: #738695;
   --sql-keyword: #9bbbff;
   --sql-function: #c8a7f5;
   --sql-string: #86d3a3;

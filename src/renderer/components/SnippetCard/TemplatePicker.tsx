@@ -3,9 +3,8 @@ import type { ThemeSpec } from '@antv/gpt-vis';
 import { THEME_PRESETS } from '@antv/gpt-vis/dist/esm/theme/presets';
 import type { SnippetUpdateInput } from '@shared/schema';
 import { CheckIcon, Grid2X2Icon } from 'lucide-react';
-import { useContext, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { cn } from '../../lib/utils';
-import { createChartTheme, ThemeContext } from '../../theme';
 import { Button } from '../ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
@@ -130,11 +129,9 @@ export function TemplatePicker({
   onChange: (input: Pick<SnippetUpdateInput, 'templateId' | 'themeId'>) => void;
 }) {
   const i18n = useI18n();
-  const appTheme = useContext(ThemeContext);
   const tabListRef = useRef<HTMLDivElement>(null);
   const layoutLabel = i18n(layout.labelKey);
   const themeLabel = theme?.label ?? i18n('snippet.templates.appTheme');
-  const tokens = theme?.tokens ?? createChartTheme(appTheme).tokens;
   const followsLayout = themeId === null;
   const pickerLabel = i18n('snippet.templates.pickerLabel');
   const switchLabel = i18n('snippet.templates.switchLabel', [layoutLabel]);
@@ -161,7 +158,7 @@ export function TemplatePicker({
         <div className="shrink-0 px-3 pt-3 pb-2">
           <h2 className="m-0 mb-2 text-sm font-semibold text-balance">{pickerLabel}</h2>
           <div className="flex min-w-0 items-center gap-3 rounded-lg border border-line bg-page p-2">
-            <LayoutThumbnail layoutId={layout.id} tokens={tokens} className="w-24 shrink-0" />
+            <LayoutThumbnail layoutId={layout.id} tokens={theme?.tokens} className="w-24 shrink-0" />
             <div className="min-w-0">
               <div role="status">
                 <p className="m-0 text-sm font-semibold wrap-break-word">

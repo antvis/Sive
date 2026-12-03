@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { Group, Panel } from 'react-resizable-panels';
 import {
   EllipsisIcon,
   FileCode2Icon,
@@ -14,6 +15,7 @@ import type { SqlCollectionResult, SqlCollection } from '@shared/sql-collection'
 import type { DatasetDetail } from '../../types';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
+import { ResizeHandle } from '../../components/ui/resize-handle';
 import { Textarea } from '../../components/ui/textarea';
 import { SelectField } from '../../components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
@@ -168,237 +170,259 @@ export function SqlCollectionPanel({ detail, table }: { detail: DatasetDetail; t
 
   return (
     <section
-      className="flex h-full min-h-0 flex-1 flex-col overflow-auto"
+      className="flex h-full min-h-0 flex-1 flex-col overflow-hidden"
       aria-label={i18n('sqlCollection.label')}
     >
-      <div className="@container shrink-0 border-b p-3">
-        <div className="overflow-hidden rounded-lg border bg-surface">
-          <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-b bg-page/60 px-3 py-1.5">
-            <div className="flex min-w-0 max-w-full items-center gap-1.5">
-              <FileCode2Icon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-              {collections.length > 0 ? (
-                <SelectField
-                  aria-label={i18n('sqlCollection.saved')}
-                  value={selected || '__new__'}
+      <Group orientation="vertical" className="min-h-0 flex-1">
+        <Panel
+          defaultSize={260}
+          minSize={200}
+          maxSize="75%"
+          groupResizeBehavior="preserve-pixel-size"
+          style={{ overflow: 'hidden' }}
+        >
+          <div className="@container flex h-full min-h-0 flex-col px-3 pt-3">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-surface">
+              <div className="flex min-h-10 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b bg-page/60 px-3 py-1.5">
+                <div className="flex min-w-0 max-w-full items-center gap-1.5">
+                  <FileCode2Icon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                  {collections.length > 0 ? (
+                    <SelectField
+                      aria-label={i18n('sqlCollection.saved')}
+                      value={selected || '__new__'}
+                      disabled={busy}
+                      className="h-7 w-40 min-w-0 border-transparent bg-transparent px-1.5 font-normal max-sm:w-40"
+                      options={[
+                        { value: '__new__', label: i18n('sqlCollection.new') },
+                        ...collections.map((item) => ({ value: item.id, label: item.name })),
+                      ]}
+                      onChange={(value) => {
+                        const item = collections.find((collection) => collection.id === value);
+                        replaceSqlCollection(item ?? { sql: defaultSQL });
+                      }}
+                    />
+                  ) : (
+                    <span className="text-sm">{i18n('sqlCollection.new')}</span>
+                  )}
+                  {hasUnsavedChanges && (
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {i18n('sqlCollection.unsaved')}
+                    </span>
+                  )}
+                  {selected && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          size="icon-xs"
+                          variant="ghost"
+                          className={toolbarButtonClassName}
+                          aria-label={i18n('common.actions.more')}
+                          title={i18n('common.actions.more')}
+                          disabled={busy}
+                        >
+                          <EllipsisIcon aria-hidden="true" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start">
+                        <DropdownMenuItem
+                          variant="destructive"
+                          className="text-danger focus:bg-danger/10 focus:text-danger"
+                          onSelect={() => void remove()}
+                        >
+                          <Trash2Icon aria-hidden="true" />
+                          {i18n('sqlCollection.delete')}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                </div>
+                <span className="ml-auto text-xs text-muted-foreground">
+                  {i18n('sqlCollection.limits', [dialect, SQL_COLLECTION_MAX_ROWS])}
+                </span>
+              </div>
+              <div className="min-h-0 flex-1">
+                <SqlEditor
+                  aria-label={i18n('sqlCollection.editor')}
+                  value={sql}
                   disabled={busy}
-                  className="h-7 w-40 min-w-0 border-transparent bg-transparent px-1.5 font-normal max-sm:w-40"
-                  options={[
-                    { value: '__new__', label: i18n('sqlCollection.new') },
-                    ...collections.map((item) => ({ value: item.id, label: item.name })),
-                  ]}
-                  onChange={(value) => {
-                    const item = collections.find((collection) => collection.id === value);
-                    replaceSqlCollection(item ?? { sql: defaultSQL });
+                  maxLength={50000}
+                  onChange={(event) => setSQL(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (
+                      !event.nativeEvent.isComposing &&
+                      (event.metaKey || event.ctrlKey) &&
+                      event.key === 'Enter'
+                    ) {
+                      event.preventDefault();
+                      void run();
+                    }
                   }}
                 />
-              ) : (
-                <span className="text-sm">{i18n('sqlCollection.new')}</span>
-              )}
-              {hasUnsavedChanges && (
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {i18n('sqlCollection.unsaved')}
-                </span>
-              )}
-              {selected && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      size="icon-xs"
-                      variant="ghost"
-                      className={toolbarButtonClassName}
-                      aria-label={i18n('common.actions.more')}
-                      title={i18n('common.actions.more')}
-                      disabled={busy}
-                    >
-                      <EllipsisIcon aria-hidden="true" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start">
-                    <DropdownMenuItem
-                      variant="destructive"
-                      className="text-danger focus:bg-danger/10 focus:text-danger"
-                      onSelect={() => void remove()}
-                    >
-                      <Trash2Icon aria-hidden="true" />
-                      {i18n('sqlCollection.delete')}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-            </div>
-            <span className="ml-auto text-xs text-muted-foreground">
-              {i18n('sqlCollection.limits', [dialect, SQL_COLLECTION_MAX_ROWS])}
-            </span>
-          </div>
-          <SqlEditor
-            aria-label={i18n('sqlCollection.editor')}
-            value={sql}
-            disabled={busy}
-            maxLength={50000}
-            onChange={(event) => setSQL(event.target.value)}
-            onKeyDown={(event) => {
-              if (
-                !event.nativeEvent.isComposing &&
-                (event.metaKey || event.ctrlKey) &&
-                event.key === 'Enter'
-              ) {
-                event.preventDefault();
-                void run();
-              }
-            }}
-          />
-          <div className="flex flex-wrap items-center gap-2 border-t bg-page/40 p-2">
-            <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="accent"
-                className="rounded-md font-normal"
-                disabled={busy || !sql.trim()}
-                onClick={() => void run()}
-                title={window.workbench.isMacOS ? '⌘ Enter' : 'Ctrl+Enter'}
-              >
-                {running ? (
-                  <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
-                ) : (
-                  <PlayIcon aria-hidden="true" />
-                )}
-                {running ? i18n('sqlCollection.running') : i18n('sqlCollection.run')}
-              </Button>
-              <kbd className="hidden font-sans text-xs text-muted-foreground @[36rem]:inline">
-                {window.workbench.isMacOS ? '⌘ Enter' : 'Ctrl+Enter'}
-              </kbd>
-            </div>
-            <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
-              <Popover
-                open={activeAction === 'generate'}
-                onOpenChange={(open) => setActiveAction(open ? 'generate' : null)}
-              >
-                <PopoverTrigger asChild>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-page/40 p-2">
+                <div className="flex items-center gap-2">
                   <Button
                     size="sm"
-                    variant="ghost"
-                    className={toolbarButtonClassName}
-                    disabled={!canGenerateSQL || busy}
-                    title={
-                      canGenerateSQL
-                        ? i18n('sqlCollection.generateHint')
-                        : i18n('sqlCollection.modelRequired')
-                    }
+                    variant="accent"
+                    className="rounded-md font-normal"
+                    disabled={busy || !sql.trim()}
+                    onClick={() => void run()}
+                    title={window.workbench.isMacOS ? '⌘ Enter' : 'Ctrl+Enter'}
                   >
-                    {generating ? (
+                    {running ? (
                       <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
                     ) : (
-                      <SparklesIcon aria-hidden="true" />
+                      <PlayIcon aria-hidden="true" />
                     )}
-                    {i18n(generating ? 'sqlCollection.generating' : 'sqlCollection.generate')}
+                    {running ? i18n('sqlCollection.running') : i18n('sqlCollection.run')}
                   </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  side="top"
-                  align="end"
-                  className="w-80"
-                  aria-label={i18n('sqlCollection.generate')}
-                >
-                  <div className="grid gap-3">
-                    <label className="grid gap-2 text-sm">
-                      {i18n('sqlCollection.generatePrompt')}
-                      <Textarea
-                        placeholder={i18n('sqlCollection.generatePlaceholder')}
-                        value={prompt}
-                        maxLength={4000}
-                        disabled={busy}
-                        onChange={(event) => setPrompt(event.target.value)}
-                        className="min-h-24"
-                      />
-                    </label>
-                    <p className="m-0 text-xs text-muted-foreground" role="status">
-                      {i18n(generating ? 'sqlCollection.generating' : 'sqlCollection.generateHint')}
-                    </p>
-                    <Button
-                      size="sm"
-                      variant="accent"
-                      className="justify-self-end rounded-md font-normal"
-                      disabled={!canGenerateSQL || !prompt.trim() || busy}
-                      onClick={() => void generate()}
-                    >
-                      {i18n(generating ? 'sqlCollection.generating' : 'sqlCollection.generate')}
-                    </Button>
-                  </div>
-                </PopoverContent>
-              </Popover>
-              <Popover
-                open={activeAction === 'save'}
-                onOpenChange={(open) => setActiveAction(open ? 'save' : null)}
-              >
-                <PopoverTrigger asChild>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className={toolbarButtonClassName}
-                    disabled={busy || !sql.trim()}
+                  <kbd className="hidden font-sans text-xs text-muted-foreground @[36rem]:inline">
+                    {window.workbench.isMacOS ? '⌘ Enter' : 'Ctrl+Enter'}
+                  </kbd>
+                </div>
+                <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
+                  <Popover
+                    open={activeAction === 'generate'}
+                    onOpenChange={(open) => setActiveAction(open ? 'generate' : null)}
                   >
-                    <SaveIcon aria-hidden="true" />
-                    {saving ? i18n('common.status.saving') : i18n('sqlCollection.save')}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  side="top"
-                  align="end"
-                  className="w-72"
-                  aria-label={i18n('sqlCollection.save')}
-                >
-                  <form
-                    className="grid gap-3"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      void save();
-                    }}
-                  >
-                    <label className="grid gap-2 text-sm">
-                      {i18n('sqlCollection.name')}
-                      <Input
-                        placeholder={i18n('sqlCollection.name')}
-                        maxLength={100}
-                        value={name}
-                        disabled={busy}
-                        onChange={(event) => setName(event.target.value)}
-                      />
-                    </label>
-                    <Button
-                      size="sm"
-                      variant="accent"
-                      className="justify-self-end rounded-md font-normal"
-                      type="submit"
-                      disabled={busy || !name.trim() || !sql.trim()}
+                    <PopoverTrigger asChild>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className={toolbarButtonClassName}
+                        disabled={!canGenerateSQL || busy}
+                        title={
+                          canGenerateSQL
+                            ? i18n('sqlCollection.generateHint')
+                            : i18n('sqlCollection.modelRequired')
+                        }
+                      >
+                        {generating ? (
+                          <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
+                        ) : (
+                          <SparklesIcon aria-hidden="true" />
+                        )}
+                        {i18n(generating ? 'sqlCollection.generating' : 'sqlCollection.generate')}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent
+                      side="top"
+                      align="end"
+                      className="w-80"
+                      aria-label={i18n('sqlCollection.generate')}
                     >
-                      {saving ? i18n('common.status.saving') : i18n('sqlCollection.save')}
-                    </Button>
-                  </form>
-                </PopoverContent>
-              </Popover>
+                      <div className="grid gap-3">
+                        <label className="grid gap-2 text-sm">
+                          {i18n('sqlCollection.generatePrompt')}
+                          <Textarea
+                            placeholder={i18n('sqlCollection.generatePlaceholder')}
+                            value={prompt}
+                            maxLength={4000}
+                            disabled={busy}
+                            onChange={(event) => setPrompt(event.target.value)}
+                            className="min-h-24"
+                          />
+                        </label>
+                        <p className="m-0 text-xs text-muted-foreground" role="status">
+                          {i18n(generating ? 'sqlCollection.generating' : 'sqlCollection.generateHint')}
+                        </p>
+                        <Button
+                          size="sm"
+                          variant="accent"
+                          className="justify-self-end rounded-md font-normal"
+                          disabled={!canGenerateSQL || !prompt.trim() || busy}
+                          onClick={() => void generate()}
+                        >
+                          {i18n(generating ? 'sqlCollection.generating' : 'sqlCollection.generate')}
+                        </Button>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                  <Popover
+                    open={activeAction === 'save'}
+                    onOpenChange={(open) => setActiveAction(open ? 'save' : null)}
+                  >
+                    <PopoverTrigger asChild>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className={toolbarButtonClassName}
+                        disabled={busy || !sql.trim()}
+                      >
+                        <SaveIcon aria-hidden="true" />
+                        {saving ? i18n('common.status.saving') : i18n('sqlCollection.save')}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent
+                      side="top"
+                      align="end"
+                      className="w-72"
+                      aria-label={i18n('sqlCollection.save')}
+                    >
+                      <form
+                        className="grid gap-3"
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void save();
+                        }}
+                      >
+                        <label className="grid gap-2 text-sm">
+                          {i18n('sqlCollection.name')}
+                          <Input
+                            placeholder={i18n('sqlCollection.name')}
+                            maxLength={100}
+                            value={name}
+                            disabled={busy}
+                            onChange={(event) => setName(event.target.value)}
+                          />
+                        </label>
+                        <Button
+                          size="sm"
+                          variant="accent"
+                          className="justify-self-end rounded-md font-normal"
+                          type="submit"
+                          disabled={busy || !name.trim() || !sql.trim()}
+                        >
+                          {saving ? i18n('common.status.saving') : i18n('sqlCollection.save')}
+                        </Button>
+                      </form>
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-      {error && (
-        <p role="alert" className="m-0 border-b p-4 text-sm text-danger">
-          {error}
-        </p>
-      )}
-      {result ? (
-        <SqlCollectionResults
-          key={JSON.stringify([result.datasetId, result.sql])}
-          result={result}
-          modified={result.sql !== sql.trim()}
-          running={running}
+        </Panel>
+        <ResizeHandle
+          orientation="vertical"
+          aria-label={i18n('sqlCollection.resize.label')}
+          title={i18n('sqlCollection.resize.instructions')}
         />
-      ) : (
-        !error && (
-          <div role="status" className="grid flex-1 place-items-center text-sm text-muted-foreground">
-            {running ? i18n('sqlCollection.running') : i18n('sqlCollection.placeholder')}
-          </div>
-        )
-      )}
+        <Panel minSize="25%" className="flex min-h-0 flex-col" style={{ overflow: 'hidden' }}>
+          {error && (
+            <p
+              role="alert"
+              className="m-0 max-h-full shrink-0 overflow-auto border-b p-4 text-sm text-danger"
+            >
+              {error}
+            </p>
+          )}
+          {result ? (
+            <SqlCollectionResults
+              key={JSON.stringify([result.datasetId, result.sql])}
+              result={result}
+              modified={result.sql !== sql.trim()}
+              running={running}
+            />
+          ) : (
+            !error && (
+              <div role="status" className="grid flex-1 place-items-center text-sm text-muted-foreground">
+                {running ? i18n('sqlCollection.running') : i18n('sqlCollection.placeholder')}
+              </div>
+            )
+          )}
+        </Panel>
+      </Group>
     </section>
   );
 }

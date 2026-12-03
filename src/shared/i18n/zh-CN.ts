@@ -20,6 +20,8 @@ export const zhCN = {
   'sqlCollection.savedNotice': '查询已保存',
   'sqlCollection.deletedNotice': '已删除保存的查询',
   'sqlCollection.editor': 'SQL 编辑器',
+  'sqlCollection.resize.label': '调整 SQL 编辑器高度',
+  'sqlCollection.resize.instructions': '拖动或使用上下方向键调整高度，双击恢复默认高度',
   'sqlCollection.run': '运行查询',
   'sqlCollection.running': '正在执行查询…',
   'sqlCollection.limits': '{0} SQL · 只读 · 最多 {1} 行 / 1 MB',

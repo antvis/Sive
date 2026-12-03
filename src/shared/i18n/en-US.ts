@@ -19,6 +19,8 @@ export const enUS = {
   'sqlCollection.savedNotice': 'Query saved',
   'sqlCollection.deletedNotice': 'Saved query deleted',
   'sqlCollection.editor': 'SQL editor',
+  'sqlCollection.resize.label': 'Resize SQL editor height',
+  'sqlCollection.resize.instructions': 'Drag or use the up/down arrow keys to resize; double-click to reset',
   'sqlCollection.run': 'Run query',
   'sqlCollection.running': 'Running query…',
   'sqlCollection.limits': '{0} SQL · Read only · Up to {1} rows / 1 MB',

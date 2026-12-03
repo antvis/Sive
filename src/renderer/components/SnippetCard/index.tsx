@@ -1,6 +1,7 @@
 import { useI18n } from '../../i18n';
 import type { SnippetContent, SnippetUpdateInput } from '@shared/schema';
 import { PencilIcon, PinIcon, ShareIcon, Trash2Icon } from 'lucide-react';
+import { useContext } from 'react';
 import { ChartThemeContext } from '../../theme';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
@@ -47,6 +48,7 @@ export function SnippetCard({
   mode = 'view',
 }: SnippetCardProps) {
   const i18n = useI18n();
+  const appTheme = useContext(ChartThemeContext);
   const layout = snippetLayouts.find(({ id }) => id === templateId) ?? snippetLayouts[0];
   const theme = resolveSnippetTheme(layout, themeId);
   const Template = layoutComponents[layout.id];
@@ -66,7 +68,7 @@ export function SnippetCard({
           (onUpdate || onDelete || onShare ? '[&>article>header]:pr-36' : '[&>article>header]:pr-8'),
       )}
     >
-      <ChartThemeContext value={theme}>
+      <ChartThemeContext value={theme ?? appTheme}>
         <Template data={data} createdAt={createdAt} mode={mode} card={card} />
       </ChartThemeContext>
       {showActions && (

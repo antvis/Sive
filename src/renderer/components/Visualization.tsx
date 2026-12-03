@@ -2,7 +2,7 @@ import { GPTVis } from '@antv/gpt-vis';
 import type { SnippetSpec } from '@shared/schema';
 import sizeSensor from 'size-sensor';
 import { useContext, useEffect, useRef } from 'react';
-import { ChartThemeContext, createChartTheme, ThemeContext } from '../theme';
+import { ChartThemeContext } from '../theme';
 import { Summary } from './Summary';
 
 export function Visualization({
@@ -15,13 +15,11 @@ export function Visualization({
   preserveSpec?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const theme = useContext(ThemeContext);
-  const templateTheme = useContext(ChartThemeContext);
+  const theme = useContext(ChartThemeContext);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container || typeof spec === 'string') return;
-    const chartTheme = createChartTheme(theme, templateTheme);
     let chart: GPTVis | undefined;
     let width = 0;
     let chartHeight = 0;
@@ -33,8 +31,8 @@ export function Visualization({
       width = nextWidth;
       chartHeight = nextHeight;
       chart?.destroy();
-      chart = new GPTVis({ container, width: nextWidth, height: nextHeight, theme: chartTheme });
-      chart.render(preserveSpec ? spec : { ...spec, theme: chartTheme });
+      chart = new GPTVis({ container, width: nextWidth, height: nextHeight, theme });
+      chart.render(preserveSpec ? spec : { ...spec, theme });
     };
 
     render();
@@ -43,7 +41,7 @@ export function Visualization({
       unbind();
       chart?.destroy();
     };
-  }, [spec, height, preserveSpec, theme, templateTheme]);
+  }, [spec, height, preserveSpec, theme]);
 
   if (typeof spec === 'string') {
     const syntax = preserveSpec ? spec : spec.replace(/^theme\s+(light|dark)\s*$/gim, '');
