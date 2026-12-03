@@ -25,7 +25,12 @@ export function SqlEditor({ value, disabled, ...props }: Props) {
   useLayoutEffect(syncScroll, [value]);
 
   return (
-    <div className={cn('relative bg-surface font-mono text-sm leading-6', disabled && 'opacity-50')}>
+    <div
+      className={cn(
+        'relative h-full min-h-0 bg-surface font-mono text-sm leading-6',
+        disabled && 'opacity-50',
+      )}
+    >
       <pre
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 m-0 overflow-hidden font-[inherit]"
@@ -53,7 +58,7 @@ export function SqlEditor({ value, disabled, ...props }: Props) {
         autoCorrect="off"
         wrap="off"
         onScroll={syncScroll}
-        className="relative block h-36 min-h-28 w-full resize-y border-0 bg-transparent px-4 py-3 font-[inherit] text-transparent caret-foreground outline-none [tab-size:4] selection:bg-accent/20 selection:text-transparent focus-visible:ring-1 focus-visible:ring-focus/50 focus-visible:ring-inset disabled:cursor-not-allowed"
+        className="relative block h-full min-h-0 w-full resize-none border-0 bg-transparent px-4 py-3 font-[inherit] text-transparent caret-foreground outline-none [tab-size:4] selection:bg-accent/20 selection:text-transparent focus-visible:ring-1 focus-visible:ring-focus/50 focus-visible:ring-inset disabled:cursor-not-allowed"
       />
     </div>
   );
