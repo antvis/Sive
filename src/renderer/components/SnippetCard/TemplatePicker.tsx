@@ -1,9 +1,8 @@
 import { useI18n } from '../../i18n';
 import type { ThemeSpec } from '@antv/gpt-vis';
 import { ChartColumnIncreasingIcon, CheckIcon, Grid2X2Icon } from 'lucide-react';
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import type { RefObject } from 'react';
-import { createChartTheme, ThemeContext } from '../../theme';
 import { Button } from '../ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 
@@ -22,7 +21,6 @@ export function TemplatePicker({
 }) {
   const i18n = useI18n();
   const [open, setOpen] = useState(false);
-  const theme = useContext(ThemeContext);
   const currentLabel = templates.find((template) => template.value === value)?.label ?? value;
 
   return (
@@ -45,7 +43,7 @@ export function TemplatePicker({
         </p>
         <div className="grid grid-cols-3 gap-2">
           {templates.map((template) => {
-            const { tokens } = template.theme ?? createChartTheme(theme);
+            const tokens = template.theme?.tokens;
             return (
               <Button
                 key={template.value}
@@ -60,11 +58,11 @@ export function TemplatePicker({
                 <span
                   aria-hidden
                   style={{ background: tokens?.colorBackground, color: tokens?.colorDefault }}
-                  className="flex h-14 items-center justify-center rounded-t-md"
+                  className="flex h-14 items-center justify-center rounded-t-md bg-surface text-ink"
                 >
                   <ChartColumnIncreasingIcon size={30} />
                 </span>
-                <span aria-hidden className="flex h-2 overflow-hidden rounded-b-sm">
+                <span aria-hidden className="flex h-2 overflow-hidden rounded-b-sm bg-muted">
                   {tokens?.category10?.slice(0, 5).map((color, index) => (
                     <span key={index} className="flex-1" style={{ background: color }} />
                   ))}

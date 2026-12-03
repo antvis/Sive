@@ -14,7 +14,7 @@ import { DatasetsPage } from './pages/datasets';
 import { SettingsWindow } from './pages/settings';
 import { SnippetsPage } from './pages/snippets';
 import { WelcomePage } from './pages/WelcomePage';
-import { ThemeContext } from './theme';
+import { ChartThemeContext } from './theme';
 import type { Conversation, DatasetSummary, WorkspaceState } from './types';
 
 const EMPTY_DATASETS: DatasetSummary[] = [];
@@ -77,7 +77,7 @@ export default function App() {
 
   return (
     <>
-      <ThemeContext value={theme}>
+      <ChartThemeContext value={theme.mode}>
         {settingsWindow ? (
           <SettingsWindow state={state} fallback={fallback} />
         ) : (
@@ -98,7 +98,7 @@ export default function App() {
           }}
         />
         <UpdateNotification />
-      </ThemeContext>
+      </ChartThemeContext>
     </>
   );
 }

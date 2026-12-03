@@ -1,11 +1,10 @@
 import { Summary as GPTVisSummary } from '@antv/gpt-vis';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { ChartThemeContext, createChartTheme, ThemeContext } from '../theme';
+import { ChartThemeContext } from '../theme';
 
 export function Summary({ syntax }: { syntax: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const theme = useContext(ThemeContext);
-  const templateTheme = useContext(ChartThemeContext);
+  const theme = useContext(ChartThemeContext);
   const [failedSyntax, setFailedSyntax] = useState<string>();
   const renderT8 = Boolean(syntax && syntax !== failedSyntax);
 
@@ -13,7 +12,7 @@ export function Summary({ syntax }: { syntax: string }) {
     if (!containerRef.current || !syntax || !renderT8) return;
     const summary = GPTVisSummary({
       container: containerRef.current,
-      theme: createChartTheme(theme, templateTheme),
+      theme,
     });
     try {
       summary.render(syntax);
@@ -21,7 +20,7 @@ export function Summary({ syntax }: { syntax: string }) {
       setFailedSyntax(syntax);
     }
     return () => summary.destroy();
-  }, [syntax, theme, templateTheme, renderT8]);
+  }, [syntax, theme, renderT8]);
 
   return renderT8 ? <div ref={containerRef} /> : <div className="whitespace-pre-wrap">{syntax}</div>;
 }
