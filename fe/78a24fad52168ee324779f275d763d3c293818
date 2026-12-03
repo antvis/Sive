@@ -1,0 +1,45 @@
+src/shared/i18n/en-US.ts
+  s_f915faf0b03798::t_fbcfc6e0046e49 261-262,449
+  s_f915faf0b03798::t_8eebad923826d0 452-453
+  s_f915faf0b03798::t_feef325071422d 450
+  s_f915faf0b03798::t_d9a16cf7e36060 255-260,376-377,451
+src/renderer/pages/datasets/datasetDialogs/ConnectionDialog.tsx
+  s_f915faf0b03798::t_080c0678aef685 55,98,100,103
+  s_f915faf0b03798::t_e98d1da72c0761 69-70
+assets/logos/remote-file.svg
+  s_f915faf0b03798::t_080c0678aef685 1
+src/renderer/pages/datasets/datasetDialogs/index.ts
+  s_f915faf0b03798::t_080c0678aef685 20-21
+src/shared/dataSource.ts
+  s_f915faf0b03798::t_080c0678aef685 71-80
+src/renderer/pages/datasets/datasetDialogs/RemoteFileDialog.tsx
+  s_f915faf0b03798::t_fbcfc6e0046e49 48-50
+  s_f915faf0b03798::t_bedaf465d991a3 3,23-25,32-34,38,41,44
+  s_f915faf0b03798::t_feef325071422d 35
+  s_f915faf0b03798::t_080c0678aef685 1-2,4-15,22,36-37,39-40,42-43,45-47,51-59,63-115
+  s_f915faf0b03798::t_6d41c196284642 16-21
+  s_f915faf0b03798::t_d50865ff4f5b2d 26-31
+  s_f915faf0b03798::t_36f05433ba6d38 60-62
+  s_f915faf0b03798::t_c68041ac0da2b6 116-118
+src/shared/i18n/zh-CN.ts
+  s_f915faf0b03798::t_8eebad923826d0 437-438
+  s_f915faf0b03798::t_feef325071422d 435
+  s_f915faf0b03798::t_d9a16cf7e36060 250-255,369-370,436
+  s_f915faf0b03798::t_fbcfc6e0046e49 256-257,434
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fe78a24fad52168ee324779f275d763d3c293818",
+  "prompts": {},
+  "sessions": {
+    "s_f915faf0b03798": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23b8d-a4f2-7bf2-8a15-ce724062629f",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
