@@ -1,0 +1,59 @@
+src/main/services/dataset/index.ts
+  s_f915faf0b03798::t_e98d1da72c0761 144-147
+  s_f915faf0b03798::t_080c0678aef685 23,143
+  s_f915faf0b03798::t_09fbc066ef2993 148
+src/renderer/pages/datasets/datasetDialogs/index.ts
+  s_f915faf0b03798::t_080c0678aef685 20-21
+assets/logos/remote-file.svg
+  s_f915faf0b03798::t_080c0678aef685 1
+src/shared/i18n/zh-CN.ts
+  s_f915faf0b03798::t_8eebad923826d0 437-438
+  s_f915faf0b03798::t_d9a16cf7e36060 250-255,369-370,436
+  s_f915faf0b03798::t_feef325071422d 435
+  s_f915faf0b03798::t_fbcfc6e0046e49 256-257,434
+src/main/ipc/index.ts
+  s_f915faf0b03798::t_6e49110f789323 11-12,121-124,163
+src/shared/i18n/en-US.ts
+  s_f915faf0b03798::t_fbcfc6e0046e49 261-262,449
+  s_f915faf0b03798::t_d9a16cf7e36060 255-260,376-377,451
+  s_f915faf0b03798::t_8eebad923826d0 452-453
+  s_f915faf0b03798::t_feef325071422d 450
+src/renderer/pages/datasets/SourceActions.tsx
+  s_f915faf0b03798::t_fbcfc6e0046e49 44-46
+  s_f915faf0b03798::t_080c0678aef685 15,22,30,42-43
+src/renderer/pages/datasets/datasetDialogs/RemoteFileDialog.tsx
+  s_f915faf0b03798::t_bedaf465d991a3 3,25-27,34-36,40,43,46
+  s_f915faf0b03798::t_d50865ff4f5b2d 28-33
+  s_f915faf0b03798::t_feef325071422d 37
+  s_f915faf0b03798::t_080c0678aef685 1-2,4,7-17,24,38-39,41-42,44-45,47-49,53-61,65-117
+  s_f915faf0b03798::t_6d41c196284642 5-6,18-23
+  s_f915faf0b03798::t_fbcfc6e0046e49 50-52
+  s_f915faf0b03798::t_36f05433ba6d38 62-64
+src/shared/remote-file.ts
+  s_f915faf0b03798::t_ff0c67040234bf 8-11
+  s_f915faf0b03798::t_080c0678aef685 1,3,7,12,15-16,18-25
+  s_f915faf0b03798::t_feef325071422d 2,4-6,13-14,17,26-35
+src/renderer/pages/datasets/datasetDialogs/ConnectionDialog.tsx
+  s_f915faf0b03798::t_e98d1da72c0761 69-70
+  s_f915faf0b03798::t_080c0678aef685 55,98,100,103
+src/shared/dataSource.ts
+  s_f915faf0b03798::t_080c0678aef685 71-80
+src/renderer/pages/datasets/index.tsx
+  s_f915faf0b03798::t_080c0678aef685 126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e4a0aa9b02ba3238f05e7733732710b00e59378f",
+  "prompts": {},
+  "sessions": {
+    "s_f915faf0b03798": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23b8d-a4f2-7bf2-8a15-ce724062629f",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
