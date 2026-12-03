@@ -1,0 +1,100 @@
+src/renderer/components/chat/messages.tsx
+  s_1f896b504cc953::t_bad8395aee9bad 25
+media/sive-desktop/render.json
+  s_7cfc97944b8096::t_96387a9e4c17a5 7,10-11
+  s_7cfc97944b8096::t_2e30ae9eccf155 9
+src/renderer/components/chat/chat.tsx
+  s_1f896b504cc953::t_bad8395aee9bad 224,257
+media/sive-desktop/qa/review.md
+  s_7cfc97944b8096::t_81ce546889316d 26-31
+  s_7cfc97944b8096::t_e21d89563135fd 68-109
+  s_7cfc97944b8096::t_1de7e24a4c35ae 20-25
+  s_7cfc97944b8096::t_8d9bbef654c21e 4,32-33
+  s_7cfc97944b8096::t_f24053b48a7861 110-119
+  s_7cfc97944b8096::t_7ebe1eca639fda 12-19
+  s_7cfc97944b8096::t_448b325478e769 3,5-11
+src/renderer/components/Visualization.tsx
+  s_789e10487bb886::t_262a88920957cb 8
+  s_789e10487bb886::t_38a64f5b9aeb79 5,16-18,31,40,43
+media/sive-desktop/score.mjs
+  s_7cfc97944b8096::t_e160b6c2d820c4 15,35,45,48,63
+src/renderer/components/SnippetCard/TemplatePicker.tsx
+  s_789e10487bb886::t_38a64f5b9aeb79 6,48
+media/sive-desktop/brief.md
+  s_7cfc97944b8096::t_3c40aec1d36584 13,44,61,71-73,79,81-82
+  s_7cfc97944b8096::t_f205def18e7d3a 17,76
+  s_7cfc97944b8096::t_8d9bbef654c21e 4
+  s_7cfc97944b8096::t_e75c8430bc9734 40-41,43,45
+  s_7cfc97944b8096::t_96687b35af1599 3,28-29,70,78
+  s_7cfc97944b8096::t_78e8b3dcdc8a93 18
+  s_7cfc97944b8096::t_4ad473ea2072ff 74-75,77
+  s_7cfc97944b8096::t_7805d04114e502 10,15,24-27,80
+  s_7cfc97944b8096::t_f2e2660f437910 11,30-32,42,51
+media/sive-desktop/scene.mjs
+  s_7cfc97944b8096::t_96387a9e4c17a5 16,179-191,193-218,221,236,262,294
+  s_7cfc97944b8096::t_18a33f45b51a6f 192
+  s_7cfc97944b8096::t_31a996338e353d 6,34-37,67-69,71,76-79,83,85-86,310,312,328-329,335,338-341,343,346
+  s_7cfc97944b8096::t_45469ab18d3c31 278-284
+  s_7cfc97944b8096::t_61a957e497130f 304
+  s_7cfc97944b8096::t_a16c0bb569ea96 4-5,292,296-303,305-309,311,313-319,327,332,334,336-337,342,344-345,347
+  s_7cfc97944b8096::t_49c450005db797 13,15,17-18,137,167,230
+  s_7cfc97944b8096::t_e160b6c2d820c4 82,134,330,355,360
+  s_7cfc97944b8096::t_a38122b611e5ad 136
+  s_7cfc97944b8096::t_93559d4bf545d0 270
+  s_7cfc97944b8096::t_0e887ad0ab7c75 19,234-235,237,240-259,358
+  s_7cfc97944b8096::t_45747dffeb5c69 131,142-144,157,222,229,238-239,263-264,269,286,291,295
+  s_7cfc97944b8096::t_1551a64a91f96f 293
+skills/product-motion-studio/SKILL.md
+  s_679480df2b96d0::t_fde8013cbd00dc 3,12-13,38
+src/renderer/components/Summary.tsx
+  s_789e10487bb886::t_38a64f5b9aeb79 3,16
+src/renderer/theme.ts
+  s_789e10487bb886::t_244e72cf61e133 2,15,17
+  s_789e10487bb886::t_cddc3e3478d1c8 16
+media/sive-desktop/timeline.mjs
+  s_7cfc97944b8096::t_45747dffeb5c69 7-10
+  s_7cfc97944b8096::t_0e887ad0ab7c75 19-20
+  s_7cfc97944b8096::t_96387a9e4c17a5 1,11-15,21-22,25
+media/sive-desktop/captions.srt
+  s_7cfc97944b8096::t_b68105330314cc 2-3,6-7,10-11,14,18-19,22-23,26-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f6eef518c998e214c58667f52d399dbbcd1ec02b",
+  "prompts": {},
+  "sessions": {
+    "s_1f896b504cc953": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a236db-cd4f-7953-bfe9-1fbcaaa67402",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    },
+    "s_679480df2b96d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a234c0-e6a1-7851-96c0-31e2ddeb5377",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    },
+    "s_789e10487bb886": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23588-9290-74e0-8242-ac9c7eac7dfa",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    },
+    "s_7cfc97944b8096": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a235c2-91ac-73d0-99f6-091ba73f6515",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
