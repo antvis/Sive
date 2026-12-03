@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { snippetLayouts, type SnippetLayout, type SnippetLayoutId } from './layout-config';
 
 const optionsClassName =
-  'min-h-0 auto-rows-max grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 overflow-y-auto overscroll-contain p-3 data-[state=active]:grid';
+  'min-h-0 auto-rows-max grid-cols-4 gap-2 overflow-y-auto overscroll-contain p-3 data-[state=active]:grid';
 
 function LayoutThumbnail({
   layoutId,
@@ -104,13 +104,18 @@ function PresetOption({
       aria-pressed={selected}
       aria-disabled={disabled}
       onClick={() => !disabled && !selected && onSelect()}
-      className="min-w-0 flex-col items-stretch justify-start gap-1.5 p-1.5 text-left text-xs aria-disabled:opacity-60 aria-pressed:border-focus/50"
+      className="relative min-w-0 flex-col items-stretch justify-start gap-1 p-1 text-[11px]/4 aria-disabled:opacity-60 aria-pressed:border-focus/50 aria-pressed:bg-accent-soft aria-pressed:text-accent"
     >
       {children}
-      <span className="flex min-h-5 items-center justify-between gap-1 px-0.5">
+      <span className="truncate px-0.5" title={label}>
         {label}
-        {selected && <CheckIcon className="size-3" aria-hidden />}
       </span>
+      {selected && (
+        <CheckIcon
+          className="absolute top-1.5 right-1.5 size-3.5 rounded-full bg-accent p-0.5 text-accent-foreground"
+          aria-hidden
+        />
+      )}
     </Button>
   );
 }
@@ -153,7 +158,7 @@ export function TemplatePicker({
         aria-label={pickerLabel}
         aria-busy={disabled}
         align="end"
-        className="flex w-96 flex-col overflow-hidden p-0"
+        className="flex w-[352px] flex-col overflow-hidden p-0"
       >
         <div className="shrink-0 px-3 pt-3 pb-2">
           <h2 className="m-0 mb-2 text-sm font-semibold text-balance">{pickerLabel}</h2>
@@ -189,10 +194,10 @@ export function TemplatePicker({
         </div>
         <Tabs defaultValue="layout" className="flex min-h-0 flex-col">
           <TabsList ref={tabListRef} aria-label={pickerLabel} className="mx-3 shrink-0">
-            <TabsTrigger value="layout" className="flex-1">
+            <TabsTrigger value="layout" className="flex-1 text-xs">
               {i18n('snippet.templates.layoutLabel')}
             </TabsTrigger>
-            <TabsTrigger value="theme" className="flex-1">
+            <TabsTrigger value="theme" className="flex-1 text-xs">
               {i18n('snippet.templates.themeLabel')}
             </TabsTrigger>
           </TabsList>
@@ -205,7 +210,7 @@ export function TemplatePicker({
                 disabled={disabled}
                 onSelect={() => onChange({ templateId: option.id })}
               >
-                <LayoutThumbnail layoutId={option.id} />
+                <LayoutThumbnail layoutId={option.id} className="gap-0.5 p-1" />
               </PresetOption>
             ))}
           </TabsContent>
@@ -220,19 +225,19 @@ export function TemplatePicker({
               >
                 <span
                   aria-hidden
-                  className="flex aspect-[8/5] flex-col justify-center gap-2 rounded-md border p-1.5"
+                  className="flex aspect-[8/5] flex-col justify-center gap-1.5 rounded-md border p-1.5"
                   style={{
                     backgroundColor: preset.tokens?.colorBackground,
                     borderColor: preset.tokens?.colorStroke,
                   }}
                 >
                   <span
-                    className="h-1.5 w-2/3 rounded-full"
+                    className="h-1 w-2/3 rounded-full"
                     style={{ backgroundColor: preset.tokens?.colorText }}
                   />
                   <span className="flex gap-0.5 overflow-hidden rounded-sm">
                     {preset.tokens?.category10?.slice(0, 4).map((color, index) => (
-                      <span key={index} className="h-2.5 flex-1" style={{ backgroundColor: color }} />
+                      <span key={index} className="h-2 flex-1" style={{ backgroundColor: color }} />
                     ))}
                   </span>
                 </span>
