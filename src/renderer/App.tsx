@@ -7,6 +7,7 @@ import { AppShell } from './components/AppShell';
 import { Button } from './components/ui/button';
 import { UpdateNotification } from './components/UpdateNotification';
 import type { AppPage } from './components/WorkspaceSidebar';
+import { usePinnedConversations } from './hooks/usePinnedConversations';
 import { useWorkspace } from './hooks/useWorkspace';
 import { useI18n } from './i18n';
 import { AnalysisPage } from './pages/analysis';
@@ -104,6 +105,7 @@ export default function App() {
 }
 
 function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback: ReactNode }) {
+  const { pins, togglePin, removePin } = usePinnedConversations(state);
   const [page, setPage] = useState<AppPage>('welcome');
   const [analysis, setAnalysis] = useState<AnalysisSelection | null>(null);
   const [datasetCollapsed, setDatasetCollapsed] = useState(false);
@@ -119,15 +121,23 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
       datasets.map((dataset) => [dataset.id, []]),
     );
     const recentConversations: Conversation[] = [];
+    const pinnedConversationIds = new Set(
+      pins.filter((pin) => pin.type === 'conversation').map((pin) => pin.id),
+    );
     const ordered = conversations?.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt)) ?? [];
     for (const conversation of ordered) {
       const group = conversationsByDataset.get(conversation.datasetId);
       if (!group) continue;
       group.push(conversation);
-      if (recentConversations.length < RECENT_CONVERSATION_LIMIT) recentConversations.push(conversation);
+      if (
+        !pinnedConversationIds.has(conversation.id) &&
+        recentConversations.length < RECENT_CONVERSATION_LIMIT
+      ) {
+        recentConversations.push(conversation);
+      }
     }
     return { conversationsByDataset, recentConversations };
-  }, [datasets, conversations]);
+  }, [datasets, conversations, pins]);
 
   const openAnalysis = (datasetId: string, conversationId?: string) => {
     setAnalysis(analysisSelection(datasetId, conversationId));
@@ -169,6 +179,8 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
       activeDatasetId={analysisDataset?.id ?? null}
       conversationsByDataset={conversationsByDataset}
       recentConversations={recentConversations}
+      pins={pins}
+      onTogglePin={togglePin}
       activeConversationId={activeConversationId}
       renderAnalysis={
         state && page === 'analysis' && analysis && analysisDataset
@@ -195,6 +207,7 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
       onConversationSelect={(conversation) => openAnalysis(conversation.datasetId, conversation.id)}
       onConversationCreate={openAnalysis}
       onConversationArchive={(conversation) => {
+        removePin({ type: 'conversation', id: conversation.id });
         const next = conversationsByDataset
           .get(conversation.datasetId)
           ?.find((item) => item.id !== conversation.id);
