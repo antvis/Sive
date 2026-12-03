@@ -91,7 +91,7 @@ describe('SnippetService', () => {
 
   it('persists the selected analysis trace from an earlier message and saves each message once', () => {
     const saved = service.save({ ...input, trace: { ...trace, query: '替换来源查询' } });
-    expect(saved).toMatchObject({ ...input, templateId: 'default' });
+    expect(saved).toMatchObject({ ...input, templateId: 'default', themeId: null });
     expect(service.list()).toEqual([saved]);
     expect(service.save({ ...input, title: '另一个标题' })).toEqual(saved);
   });
@@ -105,10 +105,18 @@ describe('SnippetService', () => {
     expect(service.list()[0]).toEqual({ ...saved, ...edits, updatedAt: expect.any(String) });
   });
 
-  it('changes only the template without changing the snippet content', () => {
+  it('updates the layout and theme independently without changing snippet content', () => {
     const saved = service.save(input);
+    const updated = { ...saved, updatedAt: expect.any(String) };
+
+    service.update(input.messageId, { themeId: 'midnight' });
+    expect(service.list()[0]).toEqual({ ...updated, themeId: 'midnight' });
+
     service.update(input.messageId, { templateId: 'pop' });
-    expect(service.list()[0]).toEqual({ ...saved, templateId: 'pop', updatedAt: expect.any(String) });
+    expect(service.list()[0]).toEqual({ ...updated, templateId: 'pop', themeId: 'midnight' });
+
+    service.update(input.messageId, { themeId: null });
+    expect(service.list()[0]).toEqual({ ...updated, templateId: 'pop', themeId: null });
   });
 
   it('stores Summary chart specs independently from the T8 title and summary', () => {

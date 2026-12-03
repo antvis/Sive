@@ -1,14 +1,12 @@
 import { useI18n } from '../../i18n';
-import type { MessageKey } from '@shared/i18n';
-import type { ThemeSpec } from '@antv/gpt-vis';
 import type { SnippetContent, SnippetUpdateInput } from '@shared/schema';
 import { PencilIcon, PinIcon, ShareIcon, Trash2Icon } from 'lucide-react';
-import { useContext, useEffect, useRef } from 'react';
-import { THEME_PRESETS } from '@antv/gpt-vis/dist/esm/theme/presets';
+import { useContext } from 'react';
 import { ChartThemeContext } from '../../theme';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
 import { TemplatePicker } from './TemplatePicker';
+import { resolveSnippetTheme, snippetLayouts, type SnippetLayoutId } from './layout-config';
 import { useSnippetCard } from './useSnippetCard';
 import DefaultTemplate from './templates/default';
 import PopTemplate from './templates/pop';
@@ -17,6 +15,7 @@ import CircuitTemplate from './templates/circuit';
 export type SnippetCardProps = {
   data: SnippetContent;
   templateId?: string;
+  themeId?: string | null;
   createdAt?: string;
   saved?: boolean;
   onSave?: () => Promise<void>;
@@ -30,36 +29,16 @@ export type SnippetTemplateProps = Pick<SnippetCardProps, 'data' | 'createdAt' |
   card: ReturnType<typeof useSnippetCard>;
 };
 
-// Add a complete card component here to make it available in the template selector.
-const templates = [
-  {
-    id: 'default',
-    labelKey: 'snippet.templates.default.label',
-    component: DefaultTemplate,
-    theme: undefined,
-  },
-  {
-    id: 'pop',
-    labelKey: 'snippet.templates.pop.label',
-    component: PopTemplate,
-    theme: THEME_PRESETS.find(({ id }) => id === 'pop'),
-  },
-  {
-    id: 'circuit',
-    labelKey: 'snippet.templates.circuit.label',
-    component: CircuitTemplate,
-    theme: THEME_PRESETS.find(({ id }) => id === 'neon-circuit'),
-  },
-] as const satisfies readonly {
-  id: string;
-  labelKey: MessageKey;
-  component: typeof DefaultTemplate;
-  theme?: ThemeSpec;
-}[];
+const layoutComponents = {
+  default: DefaultTemplate,
+  pop: PopTemplate,
+  circuit: CircuitTemplate,
+} satisfies Record<SnippetLayoutId, typeof DefaultTemplate>;
 
 export function SnippetCard({
   data,
   templateId = 'default',
+  themeId = null,
   createdAt,
   saved,
   onSave,
@@ -69,15 +48,11 @@ export function SnippetCard({
   mode = 'view',
 }: SnippetCardProps) {
   const i18n = useI18n();
-  const theme = useContext(ChartThemeContext);
-  const templateOptions = templates.map(({ id, labelKey, theme }) => ({
-    value: id,
-    label: i18n(labelKey),
-    theme,
-  }));
-  const template = templates.find(({ id }) => id === templateId) ?? templates[0];
-  const Template = template.component;
-  const card = useSnippetCard(data, onUpdate, template.theme);
+  const appTheme = useContext(ChartThemeContext);
+  const layout = snippetLayouts.find(({ id }) => id === templateId) ?? snippetLayouts[0];
+  const theme = resolveSnippetTheme(layout, themeId);
+  const Template = layoutComponents[layout.id];
+  const card = useSnippetCard(data, layout.id, onUpdate, theme);
   const { editing, busy, run, startEditing } = card;
   const showActions = mode !== 'export' && !editing && (onSave || onUpdate || onDelete || onShare);
   const saveLabel = saved
@@ -85,16 +60,6 @@ export function SnippetCard({
     : busy
       ? i18n('common.status.saving')
       : i18n('snippet.actions.save');
-  const templateButtonRef = useRef<HTMLButtonElement>(null);
-  const previousTemplate = useRef(template.id);
-
-  useEffect(() => {
-    if (!busy && previousTemplate.current !== template.id) {
-      templateButtonRef.current?.focus({ preventScroll: true });
-      previousTemplate.current = template.id;
-    }
-  }, [busy, template.id]);
-
   return (
     <div
       className={cn(
@@ -103,7 +68,7 @@ export function SnippetCard({
           (onUpdate || onDelete || onShare ? '[&>article>header]:pr-36' : '[&>article>header]:pr-8'),
       )}
     >
-      <ChartThemeContext value={template.theme ?? theme}>
+      <ChartThemeContext value={theme ?? appTheme}>
         <Template data={data} createdAt={createdAt} mode={mode} card={card} />
       </ChartThemeContext>
       {showActions && (
@@ -115,11 +80,11 @@ export function SnippetCard({
           {onUpdate && (
             <>
               <TemplatePicker
-                buttonRef={templateButtonRef}
-                value={template.id}
-                templates={templateOptions}
+                layout={layout}
+                theme={theme}
+                themeId={theme?.id === themeId ? themeId : null}
                 disabled={busy}
-                onChange={(value) => void run(() => onUpdate({ templateId: value }))}
+                onChange={(input) => void run(() => onUpdate(input))}
               />
               <Button
                 variant="ghost"

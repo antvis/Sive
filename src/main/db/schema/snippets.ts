@@ -33,6 +33,8 @@ export const snippets = sqliteTable(
 
     templateId: text('template_id').notNull().default('default'),
 
+    themeId: text('theme_id'),
+
     // Timestamp when the snippet was generated after the reply completed.
     createdAt: text('created_at').notNull(),
 

@@ -62,6 +62,7 @@ export class SnippetService {
         title,
         summary: input.summary?.trim(),
         templateId: input.templateId,
+        themeId: input.themeId,
       });
     });
   }

@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import SQLite from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
-import { SchemaDDL } from '../ddl';
+import { migrateDatabase } from '../migrations';
 
 export const DB_FILE_NAME = 'workspace.sqlite';
 
@@ -22,9 +22,9 @@ export class DBConnection {
     const file = path.join(root, DB_FILE_NAME);
     const client = new SQLite(file);
     try {
-      client.exec(SchemaDDL);
       client.pragma('foreign_keys = ON');
       client.pragma('busy_timeout = 5000');
+      migrateDatabase(client);
       client.pragma('journal_mode = WAL');
       client.pragma('synchronous = FULL');
       client.pragma('secure_delete = ON');

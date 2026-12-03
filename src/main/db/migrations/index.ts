@@ -1,0 +1,21 @@
+import type SQLite from 'better-sqlite3';
+import { initializeWorkspace } from './0001-initialize-workspace';
+import { addSnippetThemeId } from './0002-add-snippet-theme-id';
+
+const migrations = [initializeWorkspace, addSnippetThemeId];
+
+export function migrateDatabase(client: SQLite.Database) {
+  const latestVersion = migrations.length;
+
+  const migratePending = client.transaction(() => {
+    const version = client.pragma('user_version', { simple: true }) as number;
+    if (version > latestVersion) {
+      throw new Error(`Database schema version ${version} is newer than supported version ${latestVersion}.`);
+    }
+    if (version === latestVersion) return;
+
+    for (const migrate of migrations.slice(version)) migrate(client);
+    client.pragma(`user_version = ${latestVersion}`);
+  });
+  migratePending.immediate();
+}
