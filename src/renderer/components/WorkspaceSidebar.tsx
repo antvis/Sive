@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { usePinnedConversationGroups } from '../hooks/usePinnedConversationGroups';
+import type { SidebarPin } from '../hooks/usePinnedConversations';
 import type { Conversation, DatasetSummary } from '../types';
 import { errorMessage } from '../utils';
 import { ConversationStatus } from './ConversationStatus';
@@ -31,6 +31,8 @@ export type WorkspaceSidebarProps = {
   datasets: DatasetSummary[];
   conversationsByDataset: ReadonlyMap<string, Conversation[]>;
   recentConversations: Conversation[];
+  pins: SidebarPin[];
+  onTogglePin: (pin: SidebarPin) => void;
   activeDatasetId: string | null;
   activeConversationId: string | null;
   onConversationSelect: (conversation: Conversation) => void;
@@ -39,14 +41,22 @@ export type WorkspaceSidebarProps = {
   onNavigate: (page: AppPage) => void;
 };
 
+type SidebarItem =
+  | { type: 'conversation'; id: string; conversation: Conversation }
+  | { type: 'dataset'; id: string; dataset: DatasetSummary; conversations: Conversation[] };
+
 function ConversationItem({
   conversation,
   active,
+  pinned,
+  onTogglePin,
   onSelect,
   onArchive,
 }: {
   conversation: Conversation;
   active: boolean;
+  pinned: boolean;
+  onTogglePin: () => void;
   onSelect: () => void;
   onArchive: () => void;
 }) {
@@ -56,6 +66,7 @@ function ConversationItem({
   const [busy, setBusy] = useState(false);
   const originalTitle = useRef(conversation.title);
   const renameCancelled = useRef(false);
+  const pinLabel = i18n(pinned ? 'sidebar.actions.unpin' : 'sidebar.actions.pin', [conversation.title]);
 
   const saveName = async () => {
     if (renameCancelled.current) {
@@ -120,7 +131,7 @@ function ConversationItem({
           <SidebarButton
             aria-current={active || undefined}
             title={`${conversation.title}\n${new Date(conversation.updatedAt).toLocaleString(i18n.locale)}`}
-            className="w-full group-focus-within/conversation:pe-[52px] group-hover/conversation:pe-[52px]"
+            className="w-full group-focus-within/conversation:pe-[76px] group-hover/conversation:pe-[76px]"
             onClick={onSelect}
           >
             <span className="min-w-0 flex-1 truncate">{conversation.title}</span>
@@ -129,6 +140,21 @@ function ConversationItem({
             </span>
           </SidebarButton>
           <div className="absolute inset-y-0 end-1 flex items-center opacity-0 transition-opacity group-focus-within/conversation:opacity-100 group-hover/conversation:opacity-100">
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={pinLabel}
+              aria-pressed={pinned}
+              title={pinLabel}
+              disabled={busy}
+              onClick={onTogglePin}
+            >
+              {pinned ? (
+                <PinOffIcon className="size-[14px]" aria-hidden />
+              ) : (
+                <PinIcon className="size-[14px]" aria-hidden />
+              )}
+            </Button>
             <Button
               variant="ghost"
               size="icon-xs"
@@ -168,6 +194,8 @@ export function WorkspaceSidebar({
   datasets,
   conversationsByDataset,
   recentConversations,
+  pins,
+  onTogglePin,
   activeDatasetId,
   activeConversationId,
   onConversationSelect,
@@ -179,29 +207,49 @@ export function WorkspaceSidebar({
   const initialDatasetId = activeDatasetId ?? datasets[0]?.id;
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [recentSelection, setRecentSelection] = useState<string | null>(null);
-  const { pinnedIds, togglePin } = usePinnedConversationGroups();
+  const pinnedIds = new Set(pins.filter((pin) => pin.type === 'conversation').map((pin) => pin.id));
+  const pinnedDatasetIds = new Set(pins.filter((pin) => pin.type === 'dataset').map((pin) => pin.id));
+
+  const togglePin = (id: string) => {
+    setRecentSelection((current) => (current === id ? null : current));
+    onTogglePin({ type: 'conversation', id });
+  };
   const [windowFullscreen, setWindowFullscreen] = useState(false);
   const isMacOS = window.workbench.isMacOS;
-  const groups = datasets
-    .flatMap((dataset) => {
-      const conversations = conversationsByDataset.get(dataset.id);
-      return conversations?.length ? [{ dataset, conversations }] : [];
-    })
-    .sort((a, b) => {
-      const aIndex = pinnedIds.indexOf(a.dataset.id);
-      const bIndex = pinnedIds.indexOf(b.dataset.id);
-      return (aIndex < 0 ? pinnedIds.length : aIndex) - (bIndex < 0 ? pinnedIds.length : bIndex);
-    });
+  const datasetGroups: SidebarItem[] = datasets.flatMap((dataset) => {
+    const conversations = conversationsByDataset.get(dataset.id) ?? [];
+    if (!conversations.length && !pinnedDatasetIds.has(dataset.id)) return [];
+    return [
+      {
+        type: 'dataset',
+        id: dataset.id,
+        dataset,
+        conversations: conversations.filter((conversation) => !pinnedIds.has(conversation.id)),
+      },
+    ];
+  });
+  const pinnedConversations: SidebarItem[] = [...conversationsByDataset.values()]
+    .flat()
+    .filter((conversation) => pinnedIds.has(conversation.id))
+    .map((conversation) => ({ type: 'conversation', id: conversation.id, conversation }));
+  const pinnedItems = [
+    ...pinnedConversations,
+    ...datasetGroups.filter((group) => pinnedDatasetIds.has(group.id)),
+  ].sort(
+    (a, b) =>
+      pins.findIndex((pin) => pin.type === a.type && pin.id === a.id) -
+      pins.findIndex((pin) => pin.type === b.type && pin.id === b.id),
+  );
   const groupSections = [
     {
       id: 'pinned',
       title: i18n('sidebar.sections.pinned'),
-      groups: groups.filter(({ dataset }) => pinnedIds.includes(dataset.id)),
+      items: pinnedItems,
     },
     {
       id: 'datasets',
       title: i18n('datasets.title'),
-      groups: groups.filter(({ dataset }) => !pinnedIds.includes(dataset.id)),
+      items: datasetGroups.filter((group) => !pinnedDatasetIds.has(group.id)),
     },
   ];
   const activeInRecent =
@@ -314,13 +362,9 @@ export function WorkspaceSidebar({
         aria-label={i18n('sidebar.historyLabel')}
       >
         {groupSections
-          .filter(({ groups }) => groups.length > 0)
-          .map(({ id, title, groups }) => (
-            <section
-              key={id}
-              className="flex shrink-0 flex-col"
-              aria-labelledby={`sidebar-${id}-heading`}
-            >
+          .filter(({ items }) => items.length > 0)
+          .map(({ id, title, items }) => (
+            <section key={id} className="flex shrink-0 flex-col" aria-labelledby={`sidebar-${id}-heading`}>
               <h2
                 id={`sidebar-${id}-heading`}
                 className="mb-1 flex min-h-[32px] shrink-0 items-center justify-between gap-1 ps-2 text-xs font-normal text-sidebar-text/80"
@@ -328,15 +372,35 @@ export function WorkspaceSidebar({
                 {title}
               </h2>
               <SidebarList className="[--sidebar-row-height:28px]">
-                {groups.map(({ dataset, conversations }) => {
+                {items.map((item) => {
+                  if (item.type === 'conversation') {
+                    const { conversation } = item;
+                    return (
+                      <ConversationItem
+                        key={`conversation-${conversation.id}`}
+                        conversation={conversation}
+                        pinned
+                        onTogglePin={() => togglePin(conversation.id)}
+                        active={
+                          page === 'analysis' && !activeInRecent && conversation.id === activeConversationId
+                        }
+                        onSelect={() => {
+                          setRecentSelection(null);
+                          onConversationSelect(conversation);
+                        }}
+                        onArchive={() => onConversationArchive(conversation)}
+                      />
+                    );
+                  }
+                  const { dataset, conversations } = item;
                   const open = expanded[dataset.id] !== false;
-                  const pinned = pinnedIds.includes(dataset.id);
+                  const pinned = pinnedDatasetIds.has(dataset.id);
                   const pinLabel = i18n(pinned ? 'sidebar.actions.unpin' : 'sidebar.actions.pin', [
                     dataset.name,
                   ]);
                   const groupId = `sidebar-conversations-${dataset.id}`;
                   return (
-                    <div key={dataset.id} className="grid min-w-0 gap-[2px]">
+                    <div key={`dataset-${dataset.id}`} className="grid min-w-0 gap-[2px]">
                       <div className="group/conversation-group relative flex min-w-0 items-center">
                         <SidebarButton
                           className="w-full group-has-[:focus-visible]/conversation-group:pe-[52px] group-hover/conversation-group:pe-[52px]"
@@ -371,7 +435,7 @@ export function WorkspaceSidebar({
                             aria-label={pinLabel}
                             aria-pressed={pinned}
                             title={pinLabel}
-                            onClick={() => togglePin(dataset.id)}
+                            onClick={() => onTogglePin({ type: 'dataset', id: dataset.id })}
                           >
                             {pinned ? (
                               <PinOffIcon className="size-[14px]" aria-hidden />
@@ -398,6 +462,8 @@ export function WorkspaceSidebar({
                               <ConversationItem
                                 key={conversation.id}
                                 conversation={conversation}
+                                pinned={false}
+                                onTogglePin={() => togglePin(conversation.id)}
                                 active={
                                   page === 'analysis' &&
                                   !activeInRecent &&
@@ -439,6 +505,8 @@ export function WorkspaceSidebar({
               <ConversationItem
                 key={conversation.id}
                 conversation={conversation}
+                pinned={false}
+                onTogglePin={() => togglePin(conversation.id)}
                 active={page === 'analysis' && activeInRecent && conversation.id === activeConversationId}
                 onSelect={() => {
                   setRecentSelection(conversation.id);
