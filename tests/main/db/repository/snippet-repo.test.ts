@@ -1,4 +1,6 @@
+import { dirname } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DBConnection } from '../../../../src/main/db/repository/db-connection';
 import { SnippetRepo } from '../../../../src/main/db/repository/snippet-repo';
 import { createTestDb } from '../../../helpers/db';
 
@@ -38,6 +40,23 @@ describe('SnippetRepo', () => {
 
     expect(repo.get('s1')).toMatchObject(input);
     expect(repo.get('missing')).toBeUndefined();
+  });
+
+  it('preserves existing snippets without assigning a theme during migration', async () => {
+    const input = makeSnippet('s1', 'm1', { templateId: 'circuit' });
+    repo.insert(input);
+
+    const client = testDb.database.connection.$client;
+    client.exec('ALTER TABLE snippets DROP COLUMN theme_id');
+    client.pragma('user_version = 0');
+
+    const upgraded = await DBConnection.connect(dirname(client.name));
+    try {
+      expect(upgraded.connection.$client.pragma('user_version', { simple: true })).toBe(1);
+      expect(new SnippetRepo(upgraded).get(input.id)).toMatchObject({ ...input, themeId: null });
+    } finally {
+      upgraded.close();
+    }
   });
 
   it('finds a snippet by message id', () => {

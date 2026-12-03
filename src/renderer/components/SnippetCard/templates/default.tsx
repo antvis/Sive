@@ -24,6 +24,7 @@ export default function DefaultTemplate({ data, createdAt, mode = 'view', card }
     summaryExpanded,
     setSummaryExpanded,
     summaryOverflow,
+    style,
     chartSpec,
     cancelEditing,
     saveEdits,
@@ -34,6 +35,7 @@ export default function DefaultTemplate({ data, createdAt, mode = 'view', card }
   return (
     <article
       aria-labelledby={titleId}
+      style={style}
       className="relative isolate h-fit w-full min-w-0 rounded-lg border border-[color-mix(in_srgb,var(--line)_85%,var(--surface))]! bg-surface bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent-soft)_20%,var(--surface)),var(--surface)_40%)] p-6 text-ink shadow-[0_3px_0_-1px_var(--surface),0_3px_0_var(--line),0_5px_8px_-5px_color-mix(in_srgb,var(--ink)_12%,transparent),0_18px_30px_-22px_color-mix(in_srgb,var(--ink)_28%,transparent)] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-[url('/textures/paper-grain.svg')] before:opacity-[0.055]"
     >
       <span

@@ -1,4 +1,4 @@
-export const SchemaDDL = `
+export const SchemaV1DDL = `
   CREATE TABLE IF NOT EXISTS datasets (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -13,7 +13,6 @@ export const SchemaDDL = `
     updated_at TEXT NOT NULL,
     deleted_at TEXT
   );
-  UPDATE datasets SET semantic = '{}' WHERE semantic = '';
 
   CREATE TABLE IF NOT EXISTS conversations (
     id TEXT PRIMARY KEY,
@@ -53,6 +52,7 @@ export const SchemaDDL = `
     tags TEXT NOT NULL,
     metrics TEXT NOT NULL,
     template_id TEXT NOT NULL DEFAULT 'default',
+    theme_id TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     deleted_at TEXT

@@ -117,6 +117,7 @@ export function ShareDialog({ snippet, onClose }: { snippet: Snippet; onClose: (
             <SnippetCard
               data={snippet}
               templateId={snippet.templateId}
+              themeId={snippet.themeId}
               createdAt={snippet.createdAt}
               mode="export"
             />

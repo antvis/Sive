@@ -6,6 +6,7 @@ import { errorMessage } from '../../utils';
 
 export function useSnippetCard(
   data: SnippetContent,
+  templateId: string,
   onUpdate?: (input: SnippetUpdateInput) => Promise<void>,
   theme?: ThemeSpec,
 ) {
@@ -31,7 +32,7 @@ export function useSnippetCard(
     });
     observer.observe(content);
     return () => observer.disconnect();
-  }, [data.summary, editing, theme]);
+  }, [data.summary, editing, templateId, theme]);
   const tokens = theme?.tokens;
   const style = tokens
     ? ({

@@ -76,6 +76,7 @@ export function SnippetsPage({ snippets }: { snippets: Snippet[] }) {
                     <SnippetCard
                       data={snippet}
                       templateId={snippet.templateId}
+                      themeId={snippet.themeId}
                       createdAt={snippet.createdAt}
                       onUpdate={async (input) => {
                         await window.workbench.snippetUpdate(snippet.messageId, input);

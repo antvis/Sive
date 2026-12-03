@@ -33,6 +33,7 @@ export type SnippetSaveInput = SnippetContent & { messageId: string };
 
 export type SnippetUpdateInput = Partial<Pick<SnippetContent, 'title' | 'summary'>> & {
   templateId?: string;
+  themeId?: string | null;
 };
 
 export type Snippet = SnippetContent & {
@@ -40,6 +41,7 @@ export type Snippet = SnippetContent & {
   messageId: string;
   trace: AnalysisTrace | null;
   templateId: string;
+  themeId: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
