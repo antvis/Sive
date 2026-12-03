@@ -57,7 +57,6 @@ export function useSnippetCard(
             ...data.spec,
             title: undefined,
             subtitle: undefined,
-            style: { ...data.spec.style, backgroundColor: 'transparent' },
           },
     [data.spec],
   );

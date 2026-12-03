@@ -3,7 +3,7 @@ import type { MessageKey } from '@shared/i18n';
 import type { ThemeSpec } from '@antv/gpt-vis';
 import type { SnippetContent, SnippetUpdateInput } from '@shared/schema';
 import { PencilIcon, PinIcon, ShareIcon, Trash2Icon } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import { THEME_PRESETS } from '@antv/gpt-vis/dist/esm/theme/presets';
 import { ChartThemeContext } from '../../theme';
 import { cn } from '../../lib/utils';
@@ -69,6 +69,7 @@ export function SnippetCard({
   mode = 'view',
 }: SnippetCardProps) {
   const i18n = useI18n();
+  const theme = useContext(ChartThemeContext);
   const templateOptions = templates.map(({ id, labelKey, theme }) => ({
     value: id,
     label: i18n(labelKey),
@@ -102,7 +103,7 @@ export function SnippetCard({
           (onUpdate || onDelete || onShare ? '[&>article>header]:pr-36' : '[&>article>header]:pr-8'),
       )}
     >
-      <ChartThemeContext value={template.theme}>
+      <ChartThemeContext value={template.theme ?? theme}>
         <Template data={data} createdAt={createdAt} mode={mode} card={card} />
       </ChartThemeContext>
       {showActions && (
