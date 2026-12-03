@@ -87,6 +87,14 @@ export class DatasetService {
     if (!row) return null;
     let sourceConfig = row.sourceConfig;
     switch (sourceConfig.type) {
+      case 'csv-file':
+      case 'json-file':
+      case 'parquet':
+        sourceConfig = structuredClone(sourceConfig);
+        sourceConfig.options.headers = Object.fromEntries(
+          Object.keys(sourceConfig.options.headers ?? {}).map((name) => [name, '']),
+        );
+        break;
       case 'mysql':
       case 'postgresql': {
         const { host, port, database, user } = sourceConfig.options;

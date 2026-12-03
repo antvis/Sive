@@ -52,7 +52,7 @@ export function ConnectionDialog({
 }: ConnectionDialogProps & {
   label: string;
   name: string;
-  sourceConfig: DataSourceConfig;
+  sourceConfig: DataSourceConfig | (() => DataSourceConfig);
   authSessionId?: string;
   submitDisabled?: boolean;
   onLoad: (connection: DatasetDetail) => void;
@@ -65,6 +65,8 @@ export function ConnectionDialog({
   const [busy, setBusy] = useState<'test' | 'save' | null>(null);
   const [error, setError] = useState('');
   const [tested, setTested] = useState(false);
+
+  useEffect(() => setTested(false), [sourceConfig]);
 
   useEffect(() => {
     if (!datasetId) return;
@@ -93,11 +95,12 @@ export function ConnectionDialog({
     setTested(false);
     setBusy(action);
     try {
+      const config = typeof sourceConfig === 'function' ? sourceConfig() : sourceConfig;
       if (action === 'test') {
-        await window.workbench.datasetTest(sourceConfig, authSessionId);
+        await window.workbench.datasetTest(config, authSessionId);
         setTested(true);
       } else {
-        await window.workbench.datasetSave(name, sourceConfig, datasetId, authSessionId);
+        await window.workbench.datasetSave(name, config, datasetId, authSessionId);
         toast.success(
           datasetId
             ? i18n('connections.notifications.updated', [label])

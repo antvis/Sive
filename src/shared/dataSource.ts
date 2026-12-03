@@ -68,6 +68,16 @@ export const DATA_SOURCE_GROUPS = [
         action: { type: 'import', dialog: 'TextImportDialog' },
         actionLabelKey: 'datasets.textImport.extract',
       },
+      {
+        type: 'remote-file',
+        enable: true,
+        labelKey: 'datasets.sources.remoteFile.label',
+        descriptionKey: 'datasets.sources.remoteFile.description',
+        color: '#28769a',
+        logo: './logos/remote-file.svg',
+        action: { type: 'connection', dialog: 'RemoteFileDialog' },
+        actionLabelKey: 'datasets.actions.configureConnection',
+      },
     ],
   },
   {
@@ -180,6 +190,16 @@ export const FILE_SOURCES = sources.filter(
   (source): source is Extract<DatasetSource, { action: { type: 'file' } }> =>
     source.enable && source.action.type === 'file',
 );
+
+/**
+ * Transform AVA source type to the appropriate dataset source type based on local file availability.
+ */
+export function inferDatasetSourceType(type: string, localFile?: boolean): string {
+  if (['csv-file', 'json-file', 'parquet'].includes(type) && !localFile) {
+    return 'remote-file';
+  }
+  return type;
+}
 
 export function findDatasetSource(type: string): DatasetSource | undefined {
   return sources.find((source) => source.type === (type === 'json' ? 'json-file' : type));
