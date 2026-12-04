@@ -1,5 +1,5 @@
 import { useI18n } from '../../i18n';
-import { Columns2Icon, DatabaseIcon, FileTextIcon, PlusIcon, SearchIcon, Table2Icon } from 'lucide-react';
+import { PlusIcon, SearchIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { WorkspacePage } from '../../components/WorkspacePage';
@@ -30,18 +30,15 @@ function DatasetCard({ dataset, onOpen }: { dataset: DatasetSummary; onOpen: (id
       ? {
           label: i18n('datasets.metrics.dataVolume'),
           value: formatFileSize(dataset.fileSize),
-          icon: FileTextIcon,
         }
-      : { label: i18n('datasets.metrics.tables'), value: String(dataset.tableCount ?? 0), icon: Table2Icon },
+      : { label: i18n('datasets.metrics.tables'), value: String(dataset.tableCount ?? 0) },
     {
       label: i18n('datasets.metrics.rows'),
       value: dataset.rowCount?.toLocaleString(i18n.locale) ?? '—',
-      icon: DatabaseIcon,
     },
     {
       label: i18n('datasets.metrics.columns'),
       value: dataset.columnCount.toLocaleString(i18n.locale),
-      icon: Columns2Icon,
     },
   ];
 
@@ -84,41 +81,54 @@ function DatasetCard({ dataset, onOpen }: { dataset: DatasetSummary; onOpen: (id
   };
 
   return (
-    <article className="relative isolate rounded-2xl bg-page p-5 shadow-card transition-[box-shadow,translate] hover:shadow-card-raised motion-safe:hover:-translate-y-0.5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface">
-            <DataSourceLogo type={dataset.sourceType} size={26} />
-          </span>
-          {action === 'rename' ? (
-            <input
-              className="min-w-0 flex-1 rounded-md bg-page px-2 py-1 text-base font-semibold focus:bg-selected"
-              value={name}
-              disabled={busy}
-              autoFocus
-              onFocus={(e) => e.currentTarget.select()}
-              onChange={(e) => setName(e.target.value)}
-              onBlur={() => void saveName()}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.nativeEvent.isComposing) void saveName();
-                if (e.key === 'Escape') {
-                  renameCancelled.current = true;
-                  setName(dataset.name);
-                  setAction(null);
-                }
-              }}
-              aria-label={i18n('datasets.fields.name')}
-            />
-          ) : (
-            <button
-              type="button"
-              className="m-0 min-w-0 truncate text-left text-lg font-semibold before:absolute before:inset-0 before:rounded-2xl"
-              onClick={() => onOpen(dataset.id)}
-            >
-              {dataset.name}
-            </button>
-          )}
+    <article className="group/dataset relative isolate min-w-0 rounded-2xl border border-line bg-surface bg-linear-to-b from-accent-soft/35 to-surface to-65% p-5 shadow-card transition-[border-color,box-shadow] hover:border-accent/35 hover:shadow-card-raised">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]"
+      >
+        <div className="absolute end-10 top-2 mask-b-from-55% mask-b-to-90% opacity-25 saturate-60 dark:opacity-40">
+          <DataSourceLogo type={dataset.sourceType} localFile={dataset.localFile} size={72} />
         </div>
+      </div>
+      <header className="pe-8">
+        {action === 'rename' ? (
+          <input
+            className="w-full min-w-0 rounded-md bg-page px-2 py-1 text-base font-semibold focus:bg-selected"
+            value={name}
+            disabled={busy}
+            autoFocus
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={() => void saveName()}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) void saveName();
+              if (e.key === 'Escape') {
+                renameCancelled.current = true;
+                setName(dataset.name);
+                setAction(null);
+              }
+            }}
+            aria-label={i18n('datasets.fields.name')}
+          />
+        ) : (
+          <button
+            type="button"
+            className="block w-full cursor-pointer truncate text-left text-xl leading-tight font-semibold before:absolute before:inset-0 before:rounded-2xl focus-visible:outline-none focus-visible:before:ring-2 focus-visible:before:ring-focus"
+            onClick={() => onOpen(dataset.id)}
+          >
+            {dataset.name}
+          </button>
+        )}
+        <p className="m-0 mt-1 text-xs text-muted-foreground">
+          {sourceLabel}
+          {dataset.localFile && (dataset.tableCount ?? 0) > 1
+            ? i18n('datasets.tableCountSuffix', [dataset.tableCount])
+            : ''}
+          {' · '}
+          <time dateTime={dataset.updatedAt}>
+            {i18n('datasets.updatedAt', [new Date(dataset.updatedAt).toLocaleDateString(i18n.locale)])}
+          </time>
+        </p>
         <SourceActions
           dataset={dataset}
           disabled={busy || action !== null}
@@ -129,27 +139,17 @@ function DatasetCard({ dataset, onOpen }: { dataset: DatasetSummary; onOpen: (id
           }}
           onDelete={() => setAction('delete')}
         />
-      </div>
-      <div className="mt-5 grid grid-cols-3 gap-2 rounded-xl bg-surface py-3">
-        {stats.map(({ label, value, icon: StatIcon }) => (
-          <div key={label} className="flex min-w-0 items-center justify-center gap-2 px-2">
-            <StatIcon size={17} className="shrink-0 text-muted-foreground" />
-            <div className="min-w-0">
-              <strong className="block truncate text-sm font-semibold text-ink tabular-nums">{value}</strong>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{label}</span>
-            </div>
+      </header>
+      <dl className="m-0 mt-4 grid grid-cols-[1fr_1.4fr_0.8fr] gap-2 border-t border-line pt-4">
+        {stats.map(({ label, value }) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="m-0 mt-0.5 text-lg leading-tight font-semibold wrap-anywhere text-ink tabular-nums">
+              {value}
+            </dd>
           </div>
         ))}
-      </div>
-      <footer className="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-        <span>
-          {sourceLabel}
-          {(dataset.tableCount ?? 0) > 1 ? i18n('datasets.tableCountSuffix', [dataset.tableCount]) : ''}
-        </span>
-        <span>
-          {i18n('datasets.updatedAt', [new Date(dataset.updatedAt).toLocaleDateString(i18n.locale)])}
-        </span>
-      </footer>
+      </dl>
       {dataset.fileUnavailable && (
         <p className="mt-2 mb-0 text-sm text-danger">{i18n('errors.files.unavailable')}</p>
       )}
@@ -251,7 +251,7 @@ export function DatasetsPage({
           </span>
         )}
       </div>
-      <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
+      <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] items-start gap-4">
         {filtered.slice(0, visibleCount).map((dataset) => (
           <DatasetCard key={dataset.id} dataset={dataset} onOpen={onOpen} />
         ))}
