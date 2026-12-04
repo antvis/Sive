@@ -64,7 +64,14 @@ export function EditorialTemplate({
         <Summary syntax={data.title} />
       </div>
       {subtitle && (
-        <p className="mt-2 mb-0 text-sm text-pretty wrap-anywhere text-muted-foreground">{subtitle}</p>
+        <p
+          className={cn(
+            'mt-2 mb-0 text-sm text-pretty wrap-anywhere text-muted-foreground',
+            !observatory && 'font-serif text-base leading-snug text-ink/75',
+          )}
+        >
+          {subtitle}
+        </p>
       )}
     </div>
   );
@@ -72,7 +79,7 @@ export function EditorialTemplate({
     editing || data.summary.trim() ? (
       <section
         aria-label={insightLabel}
-        className={observatory ? undefined : 'border-s-3 border-accent/60 ps-4'}
+        className={observatory ? undefined : 'border-t-2 border-ink/65 pt-2'}
       >
         <h4 className="m-0 font-mono text-xs font-semibold uppercase text-ink">
           {editing ? <label htmlFor={summaryId}>{insightLabel}</label> : insightLabel}
@@ -89,7 +96,8 @@ export function EditorialTemplate({
         ) : (
           <div
             className={cn(
-              'mt-2 font-sans text-[14px] leading-[1.6] text-pretty wrap-anywhere',
+              'mt-2 text-[14px] leading-[1.6] text-pretty wrap-anywhere',
+              observatory ? 'font-sans' : 'font-serif',
               summaryClassName,
             )}
           >
@@ -136,10 +144,15 @@ export function EditorialTemplate({
     <figure
       className={cn(
         'm-0 min-w-0 border-t border-(--sheet-rule)',
-        !observatory && 'border-t-2 border-t-ink/70',
+        !observatory && 'flex flex-col border-t-4 border-double border-t-ink/70 pt-2',
       )}
     >
-      <figcaption className="mb-2 flex min-w-0 items-center gap-2 font-mono text-xs text-muted-foreground">
+      <figcaption
+        className={cn(
+          'mb-2 flex min-w-0 items-center gap-2 font-mono text-xs text-muted-foreground',
+          !observatory && 'order-last m-0 border-t border-(--sheet-rule) pt-2',
+        )}
+      >
         <span
           className={cn(
             'px-2 py-1 font-semibold',
@@ -175,7 +188,7 @@ export function EditorialTemplate({
         '@container relative isolate min-w-0 border border-(--sheet-rule) bg-surface text-ink [--sheet-rail:color-mix(in_oklab,var(--accent)_14%,var(--surface))] [--sheet-rule:color-mix(in_oklab,var(--ink)_24%,var(--surface))]',
         observatory
           ? 'rounded-sm shadow-[3px_3px_0_var(--sheet-rule)]'
-          : 'border-t-4 border-t-ink shadow-[0_3px_0_-1px_var(--surface),0_4px_0_-1px_var(--sheet-rule)] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-[url(/textures/paper-grain.svg)] before:opacity-[0.08]',
+          : 'border-t-4 border-t-ink shadow-[0_3px_0_-1px_var(--surface),0_4px_0_-1px_var(--sheet-rule),0_6px_0_-2px_var(--surface),0_7px_0_-2px_var(--sheet-rule)] [--font-serif:Georgia,"Songti_SC","Noto_Serif_CJK_SC",serif] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-[url(/textures/paper-grain.svg)] before:opacity-12 after:pointer-events-none after:absolute after:end-0 after:bottom-0 after:size-4 after:bg-(--sheet-rule) after:opacity-60 after:[clip-path:polygon(0_100%,100%_0,100%_100%)]',
       )}
     >
       <header

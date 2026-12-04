@@ -861,7 +861,6 @@ export const zhCN = {
   'snippet.templates.observatory.label': '观察',
   'snippet.templates.pickerLabel': '卡片外观',
   'snippet.templates.pop.label': '波普',
-  'snippet.templates.resetTheme': '恢复默认',
   'snippet.templates.selection': '{0} · {1}',
   'snippet.templates.switchLabel': '外观，当前布局：{0}',
   'snippet.templates.themeLabel': '配色',
