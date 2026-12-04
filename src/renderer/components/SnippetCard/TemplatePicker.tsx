@@ -24,6 +24,8 @@ function LayoutThumbnail({
 }) {
   const poster = layoutId === 'pop';
   const terminal = layoutId === 'circuit';
+  const observatory = layoutId === 'observatory';
+  const brief = layoutId === 'brief';
 
   return (
     <span
@@ -33,6 +35,8 @@ function LayoutThumbnail({
         layoutId === 'default' && 'rounded-md',
         poster && 'border-current shadow-[1px_1px_0_currentColor]',
         terminal && '[clip-path:polygon(0_0,92%_0,100%_12%,100%_100%,8%_100%,0_88%)] border-current',
+        observatory && 'grid grid-cols-[2fr_1fr] grid-rows-[auto_minmax(0,1fr)] gap-x-0',
+        brief && 'border-t-2 border-t-current',
         className,
       )}
       style={{
@@ -46,8 +50,11 @@ function LayoutThumbnail({
           'flex items-center gap-1',
           poster && 'order-last',
           terminal && 'border-b border-current/25 pb-1',
+          observatory && 'col-span-2 border-b border-current/30 pb-0.5',
+          brief && 'border-b border-current/50 pb-0.5',
         )}
       >
+        {(observatory || brief) && <span className="size-1.5 bg-current opacity-75" />}
         {terminal && <span className="size-1.5 rounded-full bg-current opacity-70" />}
         <span
           className={cn('h-1.5 w-3/5 bg-current opacity-80', poster && 'w-4/5', !poster && 'rounded-sm')}
@@ -58,8 +65,15 @@ function LayoutThumbnail({
           'flex w-3/4 flex-col gap-0.5 rounded-sm bg-page px-1 py-0.5',
           poster && 'w-3/5 self-end rounded-md border border-current/25',
           terminal && 'w-full border-l-2 border-current/50',
+          observatory && 'col-start-2 row-start-2 w-full justify-center rounded-none bg-accent-soft',
+          brief && 'w-full rounded-none border-s-2 border-current/50',
         )}
-        style={{ backgroundColor: tokens?.colorSurface }}
+        style={{
+          backgroundColor:
+            observatory && tokens?.colorDefault && tokens.colorBackground
+              ? `color-mix(in oklab, ${tokens.colorDefault} 18%, ${tokens.colorBackground})`
+              : tokens?.colorSurface,
+        }}
       >
         <span className="h-0.5 w-full rounded-full bg-current opacity-40" />
         <span className="h-0.5 w-2/3 rounded-full bg-current opacity-25" />
@@ -68,6 +82,8 @@ function LayoutThumbnail({
         className={cn(
           'flex min-h-0 flex-1 items-end gap-1 border-b border-current/25 px-1',
           terminal && 'border border-current/25 pt-0.5',
+          observatory && 'col-start-1 row-start-2 border-current/40 pt-0.5',
+          brief && 'border-t border-current/30 pt-0.5',
         )}
       >
         {[42, 70, 54, 88, 65].map((height, index) => (

@@ -11,6 +11,7 @@ import { useSnippetCard } from './useSnippetCard';
 import DefaultTemplate from './templates/default';
 import PopTemplate from './templates/pop';
 import CircuitTemplate from './templates/circuit';
+import { EditorialTemplate } from './templates/editorial';
 
 export type SnippetCardProps = {
   data: SnippetContent;
@@ -33,6 +34,8 @@ const layoutComponents = {
   default: DefaultTemplate,
   pop: PopTemplate,
   circuit: CircuitTemplate,
+  observatory: (props: SnippetTemplateProps) => <EditorialTemplate {...props} layout="observatory" />,
+  brief: (props: SnippetTemplateProps) => <EditorialTemplate {...props} layout="brief" />,
 } satisfies Record<SnippetLayoutId, typeof DefaultTemplate>;
 
 export function SnippetCard({

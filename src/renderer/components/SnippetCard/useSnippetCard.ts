@@ -25,10 +25,8 @@ export function useSnippetCard(
     setSummaryExpanded(false);
     const content = summaryRef.current;
     if (!content) return;
-    // Measure the unclipped content, including asynchronously rendered T8 paragraphs.
     const observer = new ResizeObserver(() => {
-      const lineHeight = Number.parseFloat(getComputedStyle(content).lineHeight);
-      setSummaryOverflow(content.scrollHeight > 3 * lineHeight + 1);
+      setSummaryOverflow(content.scrollHeight > content.clientHeight);
     });
     observer.observe(content);
     return () => observer.disconnect();
