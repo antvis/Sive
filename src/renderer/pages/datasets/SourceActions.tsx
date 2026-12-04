@@ -1,5 +1,11 @@
 import { useI18n } from '../../i18n';
-import { EllipsisIcon, PencilIcon, RefreshCwIcon, SlidersHorizontalIcon, Trash2Icon } from 'lucide-react';
+import {
+  EllipsisVerticalIcon,
+  PencilIcon,
+  RefreshCwIcon,
+  SlidersHorizontalIcon,
+  Trash2Icon,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '../../components/ui/button';
@@ -35,7 +41,7 @@ export function SourceActions({
   const pendingAction = useRef<(() => void) | null>(null);
   const inferredSourceType = inferDatasetSourceType(sourceType, localFile);
   const source = findDatasetSource(inferredSourceType);
-  const Dialog = source?.action.type === 'connection' ? dialogs[source?.action.dialog] : undefined;
+  const Dialog = source?.action.type === 'connection' ? dialogs[source.action.dialog] : undefined;
 
   const refresh = async () => {
     if (busy) return;
@@ -51,14 +57,15 @@ export function SourceActions({
   };
 
   return (
-    <div className="relative z-10 flex shrink-0" aria-busy={busy}>
+    <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             ref={trigger}
             variant="ghost"
             size="icon-sm"
-            className="hover:bg-selected"
+            className="pointer-events-none absolute end-2 top-2 z-10 opacity-0! group-focus-within/dataset:pointer-events-auto group-focus-within/dataset:opacity-100! group-hover/dataset:pointer-events-auto group-hover/dataset:opacity-100! hover:bg-selected aria-busy:opacity-100! data-[state=open]:pointer-events-auto data-[state=open]:opacity-100! pointer-coarse:pointer-events-auto pointer-coarse:opacity-100!"
+            aria-busy={busy}
             aria-label={
               busy
                 ? i18n('datasets.actions.refreshingLabel', [datasetName])
@@ -70,7 +77,7 @@ export function SourceActions({
             {busy ? (
               <RefreshCwIcon className="size-4 motion-safe:animate-spin" aria-hidden />
             ) : (
-              <EllipsisIcon className="size-4" aria-hidden />
+              <EllipsisVerticalIcon className="size-4" aria-hidden />
             )}
           </Button>
         </DropdownMenuTrigger>
@@ -121,6 +128,6 @@ export function SourceActions({
         </DropdownMenuContent>
       </DropdownMenu>
       {editing && Dialog && <Dialog datasetId={datasetId} onClose={() => setEditing(false)} />}
-    </div>
+    </>
   );
 }
