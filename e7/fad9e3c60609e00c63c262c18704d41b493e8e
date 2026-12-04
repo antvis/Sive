@@ -1,0 +1,19 @@
+src/main/services/update/index.ts
+  s_839cb83d5f6352::t_940cededaffe35 113-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e7fad9e3c60609e00c63c262c18704d41b493e8e",
+  "prompts": {},
+  "sessions": {
+    "s_839cb83d5f6352": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2410a-4181-7721-bc44-e69d8c8f2bd5",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
