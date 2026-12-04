@@ -3,6 +3,7 @@ import { EllipsisIcon, PencilIcon, RefreshCwIcon, SlidersHorizontalIcon, Trash2I
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '../../components/ui/button';
+import type { DatasetSummary } from '../../types';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,20 +12,16 @@ import {
   DropdownMenuTrigger,
 } from '../../components/ui/dropdown-menu';
 import { errorMessage } from '../../utils';
-import { findDatasetSource } from '@shared/dataSource';
+import { findDatasetSource, inferDatasetSourceType } from '@shared/dataSource';
 import * as dialogs from './datasetDialogs';
 
 export function SourceActions({
-  datasetId,
-  datasetName,
-  sourceType,
+  dataset,
   disabled,
   onRename,
   onDelete,
 }: {
-  datasetId: string;
-  datasetName: string;
-  sourceType: string;
+  dataset: DatasetSummary;
   disabled: boolean;
   onRename: () => void;
   onDelete: () => void;
@@ -32,11 +29,13 @@ export function SourceActions({
   const i18n = useI18n();
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
+
+  const { id: datasetId, name: datasetName, sourceType, localFile } = dataset;
   const trigger = useRef<HTMLButtonElement>(null);
   const pendingAction = useRef<(() => void) | null>(null);
-  const source = findDatasetSource(sourceType);
-  const Dialog =
-    source?.enable && source.action.type === 'connection' ? dialogs[source.action.dialog] : undefined;
+  const inferredSourceType = inferDatasetSourceType(sourceType, localFile);
+  const source = findDatasetSource(inferredSourceType);
+  const Dialog = source?.action.type === 'connection' ? dialogs[source?.action.dialog] : undefined;
 
   const refresh = async () => {
     if (busy) return;

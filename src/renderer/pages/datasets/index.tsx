@@ -120,9 +120,7 @@ function DatasetCard({ dataset, onOpen }: { dataset: DatasetSummary; onOpen: (id
           )}
         </div>
         <SourceActions
-          datasetId={dataset.id}
-          datasetName={dataset.name}
-          sourceType={dataset.sourceType}
+          dataset={dataset}
           disabled={busy || action !== null}
           onRename={() => {
             renameCancelled.current = false;

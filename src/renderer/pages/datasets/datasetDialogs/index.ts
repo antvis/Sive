@@ -17,3 +17,5 @@ export { GitHubDialog } from './GitHubDialog';
 export { FeishuBitableDialog } from './FeishuBitableDialog';
 
 export { TextImportDialog } from './TextImportDialog';
+
+export { RemoteFileDialog } from './RemoteFileDialog';
