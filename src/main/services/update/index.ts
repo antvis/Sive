@@ -110,7 +110,8 @@ export class UpdateService {
   }
 
   setAutomatic(enabled: boolean) {
-    const active = app.isPackaged && enabled;
+    // The renamed development app bundle can be reported as packaged by Electron.
+    const active = app.isPackaged && !process.defaultApp && enabled;
     if (this.enabled === active) return;
 
     this.enabled = active;
