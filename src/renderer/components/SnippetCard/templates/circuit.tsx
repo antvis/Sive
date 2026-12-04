@@ -1,9 +1,10 @@
 import { useI18n } from '../../../i18n';
-import { CalendarIcon, ChevronDownIcon, CheckIcon, QuoteIcon, TagIcon } from 'lucide-react';
+import { CalendarIcon, CheckIcon, QuoteIcon, TagIcon } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
 import type { SnippetTemplateProps } from '../index';
 import { Button } from '../../ui/button';
 import { AnalysisSource } from '../AnalysisSource';
+import { SnippetSummary } from '../SnippetSummary';
 import { Summary } from '../../Summary';
 import { Visualization } from '../../Visualization';
 import { getIntentIcon } from '../utils';
@@ -20,10 +21,6 @@ export default function CircuitTemplate({ data, createdAt, mode = 'view', card }
     error,
     titleId,
     summaryId,
-    summaryRef,
-    summaryExpanded,
-    setSummaryExpanded,
-    summaryOverflow,
     style,
     chartSpec,
     cancelEditing,
@@ -181,32 +178,7 @@ export default function CircuitTemplate({ data, createdAt, mode = 'view', card }
                 'min-w-0 text-base leading-relaxed text-pretty tabular-nums [&_.gpt-vis-summary]:bg-transparent! [&_.gpt-vis-summary]:p-0! [&_.t8-p]:m-0! [&_.t8-p]:text-base! [&_.t8-p]:leading-relaxed!'
               }
             >
-              <div
-                id={summaryId}
-                className={mode === 'export' || summaryExpanded ? undefined : 'line-clamp-3 max-h-[3lh]'}
-              >
-                <div ref={summaryRef}>
-                  <Summary syntax={data.summary} />
-                </div>
-              </div>
-              {mode !== 'export' && summaryOverflow && (
-                <button
-                  type="button"
-                  aria-expanded={summaryExpanded}
-                  aria-controls={summaryId}
-                  onClick={() => setSummaryExpanded(!summaryExpanded)}
-                  className={
-                    'mt-2 inline-flex items-center gap-1 p-0 text-sm leading-5 text-muted-foreground hover:text-ink focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-focus'
-                  }
-                >
-                  {summaryExpanded ? i18n('snippet.insights.collapse') : i18n('snippet.insights.expand')}
-                  <ChevronDownIcon
-                    size={12}
-                    aria-hidden
-                    className={summaryExpanded ? 'rotate-180' : undefined}
-                  />
-                </button>
-              )}
+              <SnippetSummary syntax={data.summary} mode={mode} card={card} />
             </div>
           </section>
         )

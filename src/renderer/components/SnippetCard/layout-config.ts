@@ -5,6 +5,8 @@ export const snippetLayouts = [
   { id: 'default', labelKey: 'snippet.templates.default.label', defaultThemeId: null },
   { id: 'pop', labelKey: 'snippet.templates.pop.label', defaultThemeId: 'pop' },
   { id: 'circuit', labelKey: 'snippet.templates.circuit.label', defaultThemeId: 'neon-circuit' },
+  { id: 'observatory', labelKey: 'snippet.templates.observatory.label', defaultThemeId: null },
+  { id: 'brief', labelKey: 'snippet.templates.brief.label', defaultThemeId: 'paper' },
 ] as const satisfies readonly {
   id: string;
   labelKey: MessageKey;
