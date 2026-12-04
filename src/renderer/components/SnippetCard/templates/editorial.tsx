@@ -1,3 +1,4 @@
+import briefStamp from '@assets/illustrations/brief-stamp.png?inline';
 import { CalendarIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useI18n } from '../../../i18n';
@@ -238,8 +239,37 @@ export function EditorialTemplate({
           )}
         </div>
       ) : (
-        <div className="grid gap-5 p-5 @[560px]:gap-6 @[560px]:px-7">
-          {headline}
+        <div className="grid gap-4 px-5 pt-3 pb-5 @[560px]:gap-5 @[560px]:px-7">
+          <div className="flex items-center gap-3 font-mono text-xs text-ink/70 before:h-1 before:flex-1 before:border-y before:border-(--sheet-rule) after:h-1 after:flex-1 after:border-y after:border-(--sheet-rule)">
+            {createdAt ? (
+              <time dateTime={createdAt} className="tabular-nums">
+                {new Date(createdAt).toLocaleDateString(i18n.locale, { dateStyle: 'long' })}
+              </time>
+            ) : (
+              <span aria-hidden className="size-1.5 rotate-45 border border-current" />
+            )}
+          </div>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 @[560px]:gap-5">
+            {headline}
+            <div
+              aria-hidden
+              className="pointer-events-none relative -mt-8 size-20 -rotate-6 text-accent @[560px]:size-24"
+            >
+              <svg
+                viewBox="0 0 28 18"
+                className="absolute -end-4 top-6 w-7 opacity-60 @[560px]:top-8"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+              >
+                <path d="M1 3q4.3-3 8.7 0t8.6 0 8.7 0M1 9q4.3-3 8.7 0t8.6 0 8.7 0M1 15q4.3-3 8.7 0t8.6 0 8.7 0" />
+              </svg>
+              <span
+                className="absolute inset-0 bg-current mask-contain mask-center mask-no-repeat"
+                style={{ maskImage: `url(${briefStamp})` }}
+              />
+            </div>
+          </div>
           {(insight || metrics) && (
             <div
               className={cn(
@@ -291,7 +321,7 @@ export function EditorialTemplate({
         ) : (
           <AnalysisSource question={data.question} trace={data.trace} />
         )}
-        {createdAt && (
+        {observatory && createdAt && (
           <time
             dateTime={createdAt}
             className="ms-auto inline-flex shrink-0 items-center gap-1.5 leading-6 tabular-nums"
