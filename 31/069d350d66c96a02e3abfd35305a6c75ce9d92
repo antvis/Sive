@@ -1,0 +1,28 @@
+src/main/ai/model.ts
+  s_48b51d7461d015::t_4a11879c82c17c 10-12,16,18-24,26-39
+  s_48b51d7461d015::t_4b569b2b468200 17
+src/shared/i18n/en-US.ts
+  s_48b51d7461d015::t_4a11879c82c17c 735
+src/shared/i18n/zh-CN.ts
+  s_48b51d7461d015::t_4a11879c82c17c 710
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "31069d350d66c96a02e3abfd35305a6c75ce9d92",
+  "prompts": {},
+  "sessions": {
+    "s_48b51d7461d015": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24a81-07d0-7ed3-9113-0e8a7f44bb96",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_4a11879c82c17c": 1,
+    "t_4b569b2b468200": 1
+  }
+}
