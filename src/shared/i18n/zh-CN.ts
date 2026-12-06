@@ -707,7 +707,7 @@ export const zhCN = {
   'settings.groups.application': '应用',
   'settings.groups.data': '数据管理',
   'settings.groups.general': '常规',
-  'settings.language.description': '选择界面语言',
+  'settings.language.description': '选择界面和 AI 生成内容的语言',
   'settings.language.title': '语言',
   'settings.models.actions.add': '添加服务',
   'settings.models.actions.fetchList': '获取可用模型',

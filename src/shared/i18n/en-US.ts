@@ -732,7 +732,7 @@ export const enUS = {
   'settings.groups.application': 'Application',
   'settings.groups.data': 'Data management',
   'settings.groups.general': 'General',
-  'settings.language.description': 'Choose the interface language',
+  'settings.language.description': 'Choose the language for the interface and AI responses',
   'settings.language.title': 'Language',
   'settings.models.actions.add': 'Add provider',
   'settings.models.actions.fetchList': 'Fetch available models',
