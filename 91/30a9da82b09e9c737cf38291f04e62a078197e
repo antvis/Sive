@@ -1,0 +1,26 @@
+src/main/services/analysis/index.ts
+  s_b268a86ecc76ec::t_b383380f4666c2 36,42,232,234-235,245
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9130a9da82b09e9c737cf38291f04e62a078197e",
+  "prompts": {},
+  "sessions": {
+    "s_b268a86ecc76ec": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e6f-8af7-7233-b1f3-b7df44e7d674",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0cbcde49e24e05": 3,
+    "t_98537343c45f20": 2,
+    "t_b383380f4666c2": 2,
+    "t_b9e387b3fd6d02": 2,
+    "t_d2b9ae74d607a2": 3
+  }
+}
