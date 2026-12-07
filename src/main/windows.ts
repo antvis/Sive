@@ -85,27 +85,24 @@ function loadRenderer(window: BrowserWindow, hash?: string) {
   return window.loadFile(path.join(__dirname, '../dist/index.html'), { hash });
 }
 
-function readWindowBounds(file: string) {
+function restoreWindowBounds(file: string | undefined): Rectangle | undefined {
+  if (!file) return undefined;
+
+  let bounds: Rectangle;
   try {
-    return boundsSchema.safeParse(JSON.parse(readFileSync(file, 'utf8'))).data;
+    bounds = boundsSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
   } catch {
     return undefined;
   }
-}
 
-function fitWindowBounds(
-  bounds: Rectangle,
-  { minWidth = 0, minHeight = 0 }: BrowserWindowConstructorOptions,
-) {
-  const { workArea } = screen.getDisplayMatching(bounds);
-  const width = Math.max(minWidth, Math.min(bounds.width, workArea.width));
-  const height = Math.max(minHeight, Math.min(bounds.height, workArea.height));
-  return {
-    x: Math.max(workArea.x, Math.min(bounds.x, workArea.x + workArea.width - width)),
-    y: Math.max(workArea.y, Math.min(bounds.y, workArea.y + workArea.height - height)),
-    width,
-    height,
-  };
+  // Require room to grab the title bar, even if some of the window is off-screen.
+  const titleBarY = bounds.y + 16;
+  const titleBarVisible = screen.getAllDisplays().some(({ workArea }) => {
+    const left = Math.max(bounds.x, workArea.x);
+    const right = Math.min(bounds.x + bounds.width, workArea.x + workArea.width);
+    return titleBarY >= workArea.y && titleBarY < workArea.y + workArea.height && right - left >= 96;
+  });
+  return titleBarVisible ? bounds : undefined;
 }
 
 export async function openAppWindow(kind: AppWindow) {
@@ -119,8 +116,7 @@ export async function openAppWindow(kind: AppWindow) {
   const { options, hash } = windowDefinitions[kind];
   const boundsFile =
     kind === 'workspace' ? path.join(app.getPath('userData'), 'workspace-window.json') : undefined;
-  const savedBounds = boundsFile ? readWindowBounds(boundsFile) : undefined;
-  const bounds = savedBounds && fitWindowBounds(savedBounds, options);
+  const bounds = restoreWindowBounds(boundsFile);
   const window = new BrowserWindow({ ...windowDefaults, ...options, ...bounds });
   windows.set(kind, window);
   window.once('ready-to-show', () => window.show());
