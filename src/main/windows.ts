@@ -1,7 +1,9 @@
 import { i18n } from './util/i18n';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { BrowserWindow } from 'electron';
-import type { BrowserWindowConstructorOptions, WebContents } from 'electron';
+import { app, BrowserWindow, screen } from 'electron';
+import type { BrowserWindowConstructorOptions, Rectangle, WebContents } from 'electron';
+import { z } from 'zod';
 
 type AppWindow = 'workspace' | 'settings';
 
@@ -57,6 +59,13 @@ const windowDefinitions: Record<AppWindow, { options: BrowserWindowConstructorOp
 
 const windows = new Map<AppWindow, BrowserWindow>();
 
+const boundsSchema = z.object({
+  x: z.int(),
+  y: z.int(),
+  width: z.int().positive(),
+  height: z.int().positive(),
+});
+
 export function isAppWindowOpen(kind: AppWindow) {
   return windows.has(kind);
 }
@@ -76,6 +85,29 @@ function loadRenderer(window: BrowserWindow, hash?: string) {
   return window.loadFile(path.join(__dirname, '../dist/index.html'), { hash });
 }
 
+function readWindowBounds(file: string) {
+  try {
+    return boundsSchema.safeParse(JSON.parse(readFileSync(file, 'utf8'))).data;
+  } catch {
+    return undefined;
+  }
+}
+
+function fitWindowBounds(
+  bounds: Rectangle,
+  { minWidth = 0, minHeight = 0 }: BrowserWindowConstructorOptions,
+) {
+  const { workArea } = screen.getDisplayMatching(bounds);
+  const width = Math.max(minWidth, Math.min(bounds.width, workArea.width));
+  const height = Math.max(minHeight, Math.min(bounds.height, workArea.height));
+  return {
+    x: Math.max(workArea.x, Math.min(bounds.x, workArea.x + workArea.width - width)),
+    y: Math.max(workArea.y, Math.min(bounds.y, workArea.y + workArea.height - height)),
+    width,
+    height,
+  };
+}
+
 export async function openAppWindow(kind: AppWindow) {
   const existing = windows.get(kind);
   if (existing) {
@@ -85,10 +117,26 @@ export async function openAppWindow(kind: AppWindow) {
   }
 
   const { options, hash } = windowDefinitions[kind];
-  const window = new BrowserWindow({ ...windowDefaults, ...options });
+  const boundsFile =
+    kind === 'workspace' ? path.join(app.getPath('userData'), 'workspace-window.json') : undefined;
+  const savedBounds = boundsFile ? readWindowBounds(boundsFile) : undefined;
+  const bounds = savedBounds && fitWindowBounds(savedBounds, options);
+  const window = new BrowserWindow({ ...windowDefaults, ...options, ...bounds });
   windows.set(kind, window);
   window.once('ready-to-show', () => window.show());
   window.once('closed', () => windows.delete(kind));
+
+  if (boundsFile) {
+    window.on('close', () => {
+      try {
+        const tempFile = `${boundsFile}.${process.pid}.tmp`;
+        writeFileSync(tempFile, JSON.stringify(window.getNormalBounds()));
+        renameSync(tempFile, boundsFile);
+      } catch (error) {
+        console.error('Failed to save the workspace window bounds.', error);
+      }
+    });
+  }
 
   const { webContents } = window;
 
