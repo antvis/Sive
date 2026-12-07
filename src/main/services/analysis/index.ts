@@ -33,12 +33,13 @@ type AnalysisTask = {
 };
 
 export class AnalysisService {
-  // Reuse each conversation's agent until its engine configuration or output language changes.
+  // Reuse each conversation's agent until its model, engine configuration or output language changes.
   private agents = new Map<
     string,
     {
       dataset: Pick<DatasetRow, 'id' | 'name'>;
       engineKey: string;
+      modelKey: string;
       language: Preferences['language'];
       agent: Promise<AnalysisAgent>;
     }
@@ -228,8 +229,10 @@ export class AnalysisService {
     const credentialKey =
       dataset.sourceConfig.type === 'supabase' ? dataset.sourceConfig.options.accessToken : '';
     const engineKey = JSON.stringify([engine, credentialKey]);
+    const modelKey = JSON.stringify([model.baseURL, model.model, model.apiKey]);
     const existing = this.agents.get(conversationId);
-    if (existing?.engineKey === engineKey && existing.language === language) return existing.agent;
+    if (existing?.engineKey === engineKey && existing.modelKey === modelKey && existing.language === language)
+      return existing.agent;
     if (existing) {
       this.agents.delete(conversationId);
       void existing.agent.then((agent) => agent.dispose()).catch(() => {});
@@ -239,7 +242,7 @@ export class AnalysisService {
       this.agents.delete(conversationId);
       throw error;
     });
-    this.agents.set(conversationId, { dataset, engineKey, language, agent });
+    this.agents.set(conversationId, { dataset, engineKey, modelKey, language, agent });
     return agent;
   }
 
