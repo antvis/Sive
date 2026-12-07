@@ -218,7 +218,6 @@ export function AnalysisPage({
                   else previewFullscreenButton.current?.focus({ preventScroll: true });
                   showDataset();
                 }}
-                previewOpen={!datasetCollapsed}
                 toolbar={toolbar}
                 chatId={chatId}
                 conversationId={conversationId}

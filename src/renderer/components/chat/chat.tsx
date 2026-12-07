@@ -26,7 +26,6 @@ type Props = {
   datasets: DatasetSummary[];
   onDatasetChange: (datasetId: string) => void;
   onOpenDatasetPreview: () => void;
-  previewOpen: boolean;
   toolbar: ReactNode;
   chatId: string;
   conversationId: string | null;
@@ -43,7 +42,6 @@ export function Chat({
   datasets,
   onDatasetChange,
   onOpenDatasetPreview,
-  previewOpen,
   toolbar,
   chatId,
   conversationId,
@@ -256,9 +254,8 @@ export function Chat({
             className={cn(
               'w-full max-w-(--chat-content-width)',
               starting
-                ? 'px-[clamp(14px,5%,40px)] pt-[calc(var(--workspace-titlebar-height)+clamp(24px,5.5vh,72px))] pb-10'
+                ? 'mx-auto px-[clamp(14px,5%,40px)] pt-[calc(var(--workspace-titlebar-height)+clamp(24px,5.5vh,72px))] pb-10'
                 : 'mx-auto px-4 pt-2 pb-4',
-              starting && !previewOpen && 'mx-auto',
             )}
           >
             {starting && (
@@ -266,7 +263,6 @@ export function Chat({
                 datasetName={datasetName}
                 datasetSourceType={dataset.sourceType}
                 onOpenDatasetPreview={onOpenDatasetPreview}
-                previewOpen={previewOpen}
                 showModelNotice={!activeModelId}
                 error={displayError}
               />

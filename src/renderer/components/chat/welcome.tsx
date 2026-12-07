@@ -8,7 +8,6 @@ type ChatWelcomeHeaderProps = {
   datasetName: string;
   datasetSourceType: string;
   onOpenDatasetPreview: () => void;
-  previewOpen: boolean;
   showModelNotice: boolean;
   error: string | undefined;
 };
@@ -17,20 +16,14 @@ export function ChatWelcomeHeader({
   datasetName,
   datasetSourceType,
   onOpenDatasetPreview,
-  previewOpen,
   showModelNotice,
   error,
 }: ChatWelcomeHeaderProps) {
   const i18n = useI18n();
   return (
-    <header
-      className={cn(
-        '@container/welcome isolate flex min-w-0 flex-col [--companion-height:clamp(64px,10vh,88px)] motion-safe:animate-fade-up',
-        previewOpen ? 'items-start text-left' : 'items-center text-center',
-      )}
-    >
+    <header className="@container/welcome isolate flex min-w-0 flex-col items-center text-center [--companion-height:clamp(64px,10vh,88px)] motion-safe:animate-fade-up">
       <div className="mb-[10px] h-[calc(var(--companion-height)+24px)] w-full">
-        {!previewOpen && <WelcomeCompanion />}
+        <WelcomeCompanion />
       </div>
       <h1
         data-draft-slide
