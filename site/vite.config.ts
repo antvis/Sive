@@ -1,7 +1,23 @@
-import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, type ViteDevServer } from 'vite';
+
+function serveChinesePage({ middlewares }: Pick<ViteDevServer, 'middlewares'>) {
+  middlewares.use((request, _response, next) => {
+    request.url = request.url?.replace(/^\/zh(?=\?|$)/, '/zh/');
+    next();
+  });
+}
 
 export default defineConfig({
+  appType: 'mpa',
   base: './',
+  plugins: [
+    {
+      name: 'chinese-page',
+      configureServer: serveChinesePage,
+      configurePreviewServer: serveChinesePage,
+    },
+  ],
   server: { port: 4173, strictPort: true },
   preview: { port: 4173, strictPort: true },
   css: {
@@ -17,6 +33,12 @@ export default defineConfig({
     },
   },
   build: {
+    rolldownOptions: {
+      input: [
+        fileURLToPath(new URL('./index.html', import.meta.url)),
+        fileURLToPath(new URL('./zh/index.html', import.meta.url)),
+      ],
+    },
     target: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
     cssMinify: 'lightningcss',
   },
