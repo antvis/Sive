@@ -8,9 +8,7 @@ type DatasetSourceDefinition = {
   color: string;
   logo: string;
   actionLabelKey: MessageKey;
-  action:
-    | { type: 'file'; format: string; extensions: readonly string[] }
-    | { type: 'connection' | 'import'; dialog: string };
+  action: { type: 'file'; extensions: readonly string[] } | { type: 'connection' | 'import'; dialog: string };
 };
 
 export const DATA_SOURCE_GROUPS = [
@@ -25,7 +23,7 @@ export const DATA_SOURCE_GROUPS = [
         descriptionKey: 'datasets.sources.csv.description',
         color: '#25804d',
         logo: './logos/csv.svg',
-        action: { type: 'file', format: 'csv', extensions: ['csv'] },
+        action: { type: 'file', extensions: ['csv'] },
         actionLabelKey: 'datasets.actions.chooseFile',
       },
       {
@@ -35,7 +33,7 @@ export const DATA_SOURCE_GROUPS = [
         descriptionKey: 'datasets.sources.json.description',
         color: '#8054b6',
         logo: './logos/json.svg',
-        action: { type: 'file', format: 'json', extensions: ['json'] },
+        action: { type: 'file', extensions: ['json'] },
         actionLabelKey: 'datasets.actions.chooseFile',
       },
       {
@@ -45,7 +43,7 @@ export const DATA_SOURCE_GROUPS = [
         descriptionKey: 'datasets.sources.excel.description',
         color: '#18734b',
         logo: './logos/excel.svg',
-        action: { type: 'file', format: 'xlsx', extensions: ['xlsx'] },
+        action: { type: 'file', extensions: ['xlsx'] },
         actionLabelKey: 'datasets.actions.chooseFile',
       },
       {
@@ -55,7 +53,7 @@ export const DATA_SOURCE_GROUPS = [
         descriptionKey: 'datasets.sources.parquet.description',
         color: '#a66a1c',
         logo: './logos/parquet.svg',
-        action: { type: 'file', format: 'parquet', extensions: ['parquet'] },
+        action: { type: 'file', extensions: ['parquet'] },
         actionLabelKey: 'datasets.actions.chooseFile',
       },
       {
@@ -111,7 +109,7 @@ export const DATA_SOURCE_GROUPS = [
         descriptionKey: 'datasets.sources.sqlite.description',
         color: '#28769a',
         logo: './logos/sqlite.svg',
-        action: { type: 'file', format: 'sqlite', extensions: ['sqlite', 'sqlite3', 'db'] },
+        action: { type: 'file', extensions: ['sqlite', 'sqlite3', 'db'] },
         actionLabelKey: 'datasets.actions.chooseFile',
       },
       {
@@ -181,8 +179,6 @@ export const DATA_SOURCE_GROUPS = [
 export type DatasetSource = (typeof DATA_SOURCE_GROUPS)[number]['sources'][number];
 
 export type DatasetSourceAction = DatasetSource['action'];
-
-export type LocalFileFormat = Extract<DatasetSourceAction, { type: 'file' }>['format'];
 
 const sources = DATA_SOURCE_GROUPS.flatMap<DatasetSource>((group) => group.sources);
 

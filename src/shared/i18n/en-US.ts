@@ -340,7 +340,6 @@ export const enUS = {
   'datasets.groups.saas': 'SaaS apps',
   'datasets.import.allFilesFilter': 'Data files',
   'datasets.import.fileDialogTitle': 'Choose a data file',
-  'datasets.import.formatFilter': '{0} files',
   'datasets.import.inProgress': 'Importing…',
   'datasets.metrics.columns': 'Columns',
   'datasets.metrics.dataVolume': 'Data volume',
@@ -445,7 +444,6 @@ export const enUS = {
   'errors.files.sourceNotFound':
     'The source file may have been moved, renamed, or deleted. Check the file or import it again.',
   'errors.files.unavailable': 'File unavailable. Check the source file or import it again.',
-  'errors.files.unsupportedFormat': 'Unsupported file format.',
   'errors.remoteFile.invalidSource':
     'Enter a valid HTTP(S) file URL and headers. URLs must not include a username, password or fragment (#). Header names must use valid HTTP characters, and values must not contain line breaks.',
   'errors.remoteFile.duplicateHeader': 'Header names must be unique (case-insensitive).',
