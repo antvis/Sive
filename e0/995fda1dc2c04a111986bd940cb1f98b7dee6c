@@ -1,0 +1,83 @@
+src/main/services/analysis/index.ts
+  s_d5439837c8bad0::t_3d5f0166b2ff5f 5,93-100,263,307
+  s_d5439837c8bad0::t_7c963a321304ea 254-261
+  s_d5439837c8bad0::t_21e8e2fc0423fd 249-253,262,264-269
+src/main/ai/agent.ts
+  s_d5439837c8bad0::t_21e8e2fc0423fd 38
+src/main/db/repository/index.ts
+  s_d5439837c8bad0::t_7fa153714bc400 2,13
+src/renderer/components/chat/tool-preview.ts
+  s_d5439837c8bad0::t_44e9dca7871d05 8,11-14
+src/renderer/pages/analysis/index.tsx
+  s_d5439837c8bad0::t_44e9dca7871d05 207
+src/shared/analysis-summary.ts
+  s_d5439837c8bad0::t_3d5f0166b2ff5f 1-27
+src/preload/index.ts
+  s_d5439837c8bad0::t_ea31cd59f62dbb 71-72
+src/renderer/components/chat/tools/analyze.tsx
+  s_d5439837c8bad0::t_fdac5b91f1fcd6 243-248,295-296,298-302,313-318,320-322,325-326,329-331,336-340,376-377,390-391,462
+  s_d5439837c8bad0::t_9f1864749439aa 402
+  s_d5439837c8bad0::t_97693bf5be0d9e 6,15-16,134,231-232,237,253-255,257,261,270-271,273,280,283,286,289,293-294,297,303-312,319,323-324,327-328,332-335,346-347,362-363,471-472
+src/main/db/schema/index.ts
+  s_d5439837c8bad0::t_4131de0a3d073a 23-26
+src/main/db/repository/analysis-result-repo.ts
+  s_d5439837c8bad0::t_7fa153714bc400 1,4-22
+  s_d5439837c8bad0::t_4131de0a3d073a 2-3
+src/main/db/schema/analysis-results.ts
+  s_d5439837c8bad0::t_7fa153714bc400 1-21
+src/shared/api.ts
+  s_d5439837c8bad0::t_3d5f0166b2ff5f 2,247
+tests/main/services/analysis.test.ts
+  s_d5439837c8bad0::t_5937c164c48f43 261-263,268-274
+  s_d5439837c8bad0::t_d292c5d872e105 160-162,164-168,171-173,175-177,181-184,195-202,210-220,226-230,236-249,251-253,276-283,285-293,296-303,306-311
+  s_d5439837c8bad0::t_546b6497558d18 16,64-65,77,204-206,259-260,264-267,275,284
+  s_d5439837c8bad0::t_fbc142c3e6e850 2-5,14-15,17,21,152-159,163,169-170,174,178-180,185-194,203,207-209,221-225,231-235,250,254-258,294-295,304-305,312-314
+  s_d5439837c8bad0::t_35b6077e35884d 315-317
+src/renderer/pages/analysis/AnalysisSidePanel.tsx
+  s_d5439837c8bad0::t_44e9dca7871d05 203-208
+src/shared/analysis-trace.ts
+  s_d5439837c8bad0::t_3d5f0166b2ff5f 1,3,55,57,61,66-67,81
+  s_d5439837c8bad0::t_7c963a321304ea 62-65,68
+  s_d5439837c8bad0::t_7fa153714bc400 2,56
+src/main/db/migrations/0003-add-analysis-results.ts
+  s_d5439837c8bad0::t_1d309389016589 1,3-4,15,22,27-31,37-62,73
+  s_d5439837c8bad0::t_baa078d092b6ee 17-20,63-72
+  s_d5439837c8bad0::t_1d0c09401d61e1 21,23-25,32-36
+  s_d5439837c8bad0::t_7fa153714bc400 2,5-14,16,26,74
+tests/main/db/migrations.test.ts
+  s_d5439837c8bad0::t_546b6497558d18 7,75-77
+  s_d5439837c8bad0::t_bc02428a0daea5 30-42,50-56,59-62
+  s_d5439837c8bad0::t_7c963a321304ea 5-6,21,23-29,43-49,57-58,63-74,78-81
+src/main/db/migrations/index.ts
+  s_d5439837c8bad0::t_7fa153714bc400 4,6
+tests/main/services/snippet/index.test.ts
+  s_d5439837c8bad0::t_546b6497558d18 3,29-30
+  s_d5439837c8bad0::t_046022d964d5fa 83-87
+src/main/ipc/index.ts
+  s_d5439837c8bad0::t_3d5f0166b2ff5f 270-273
+src/main/ai/snippet-agent.ts
+  s_d5439837c8bad0::t_3d5f0166b2ff5f 3,45
+  s_d5439837c8bad0::t_21e8e2fc0423fd 29-30,32,57
+src/main/ai/tools.ts
+  s_d5439837c8bad0::t_7c963a321304ea 5-13
+  s_d5439837c8bad0::t_9f1864749439aa 104
+  s_d5439837c8bad0::t_539e795e5effe0 126-130
+  s_d5439837c8bad0::t_3d5f0166b2ff5f 14,22,132-133,138
+  s_d5439837c8bad0::t_21e8e2fc0423fd 36-39,55,101,125,146,159,174-175
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e0995fda1dc2c04a111986bd940cb1f98b7dee6c",
+  "prompts": {},
+  "sessions": {
+    "s_d5439837c8bad0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e7d-25c7-7201-b821-12cf1967c64e",
+        "model": "gpt-6-astra"
+      },
+      "human_author": null
+    }
+  }
+}
