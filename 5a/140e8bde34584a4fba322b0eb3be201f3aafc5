@@ -1,0 +1,32 @@
+src/main/index.ts
+  s_35f6a32becf40e::t_0cbcde49e24e05 3
+  s_dae8f5b8d8081d::t_4f037c11a957a2 2,14-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5a140e8bde34584a4fba322b0eb3be201f3aafc5",
+  "prompts": {},
+  "sessions": {
+    "s_35f6a32becf40e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24a9e-0a9d-71b2-ae13-9302f91a7280",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    },
+    "s_dae8f5b8d8081d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24f5a-c739-7131-915f-1f1c6d1b46b9",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1e86141d0b53ac": 1,
+    "t_4f037c11a957a2": 1
+  }
+}
