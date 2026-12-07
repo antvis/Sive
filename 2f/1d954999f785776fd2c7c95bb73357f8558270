@@ -1,0 +1,32 @@
+src/shared/dataSource.ts
+  s_e80ceffbaa0578::t_692689a2be512d 11
+  s_e80ceffbaa0578::t_0c374e8086b3e7 26,36,46,56,112
+src/renderer/hooks/useImportLocal.ts
+  s_e80ceffbaa0578::t_0c374e8086b3e7 12
+src/main/ipc/index.ts
+  s_e80ceffbaa0578::t_0c374e8086b3e7 74-75,82
+src/preload/index.ts
+  s_e80ceffbaa0578::t_0c374e8086b3e7 20
+src/renderer/pages/datasets/DataSourcePicker.tsx
+  s_e80ceffbaa0578::t_0c374e8086b3e7 79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2f1d954999f785776fd2c7c95bb73357f8558270",
+  "prompts": {},
+  "sessions": {
+    "s_e80ceffbaa0578": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24f69-4f91-7f90-8f02-9e1ef7c97368",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0c374e8086b3e7": 1,
+    "t_692689a2be512d": 1
+  }
+}
