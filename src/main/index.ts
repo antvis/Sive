@@ -1,4 +1,6 @@
 import { app } from 'electron';
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
 import { captureException, flush } from '@sentry/electron/main';
 import { DBConnection } from './db';
 import { registerIpc } from './ipc';
@@ -8,6 +10,14 @@ import { createServices } from './services';
 import { initializeSentry } from './util/sentry';
 import { initializeAnalytics } from './util/analytics';
 import { appIconPath, closeAppWindow, isAppWindowOpen, openAppWindow } from './windows';
+
+// Set both paths before Electron initializes sessions or opens the database.
+if (!app.isPackaged) {
+  const directory = path.join(app.getPath('appData'), 'Sive-dev');
+  mkdirSync(directory, { recursive: true });
+  app.setPath('userData', directory);
+  app.setPath('sessionData', directory);
+}
 
 let database: DBConnection | undefined;
 
