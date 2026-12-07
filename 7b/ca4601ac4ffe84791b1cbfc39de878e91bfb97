@@ -1,0 +1,59 @@
+site/vite.config.ts
+  s_71d72ea0218582::t_5c4c4937277f0d 3-5,18,44
+site/content/blog/first-analysis.md
+  s_71d72ea0218582::t_3f424f7de62e95 1-17,19-50
+  s_71d72ea0218582::t_395bd26601d480 18
+site/zh/index.html
+  s_71d72ea0218582::t_5c4c4937277f0d 8,12,14,19,82-84,125,166,168-169,193-194,217,240,256-257,263,278-281
+  s_71d72ea0218582::t_ceb1bb42a86d95 282-283
+site/blog.config.ts
+  s_71d72ea0218582::t_3f424f7de62e95 1-49,52-53,55-137,139,141-156,158-171
+  s_71d72ea0218582::t_d77f0546c31922 50-51,54,138,140,157
+site/content/blog/verify-analysis.md
+  s_71d72ea0218582::t_3f424f7de62e95 1-46
+site/package.json
+  s_71d72ea0218582::t_3f424f7de62e95 15
+site/index.html
+  s_71d72ea0218582::t_3f424f7de62e95 22
+  s_71d72ea0218582::t_5c4c4937277f0d 17,85
+  s_71d72ea0218582::t_882ea36b10bbed 86-88
+site/editorial.css
+  s_71d72ea0218582::t_3f424f7de62e95 1-386
+site/content/posts.ts
+  s_71d72ea0218582::t_3f424f7de62e95 1-32
+site/main.ts
+  s_71d72ea0218582::t_395bd26601d480 44-45
+site/CONTENT.md
+  s_71d72ea0218582::t_395bd26601d480 9,12
+  s_71d72ea0218582::t_3f424f7de62e95 1-8,10-11,13-20
+site/content/blog/meet-sive.md
+  s_71d72ea0218582::t_3f424f7de62e95 1-35
+.gitignore
+  s_71d72ea0218582::t_3f424f7de62e95 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7bca4601ac4ffe84791b1cbfc39de878e91bfb97",
+  "prompts": {},
+  "sessions": {
+    "s_71d72ea0218582": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24faf-91d2-7f43-a5d7-16f57f1a9db8",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_395bd26601d480": 3,
+    "t_3f424f7de62e95": 3,
+    "t_42fee924abf6fc": 1,
+    "t_59f403004cec1b": 3,
+    "t_5c4c4937277f0d": 3,
+    "t_af5e46ab6ece2d": 1,
+    "t_d77f0546c31922": 3,
+    "t_e5a63c07ce3ec1": 1
+  }
+}
