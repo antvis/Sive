@@ -37,23 +37,28 @@ async function getInstallerUrl(platform: keyof typeof installerNames) {
 
 export function initInstallerDownloads() {
   const feedback = document.querySelector<HTMLElement>('#installer-feedback')!;
+  const messages =
+    document.documentElement.lang === 'zh-CN'
+      ? { loading: '正在获取', comingSoon: '待上线', unavailable: '暂不可下载' }
+      : { loading: 'Loading…', comingSoon: 'Coming soon', unavailable: 'Unavailable' };
+
   for (const platform of ['mac', 'windows'] as const) {
     for (const button of document.querySelectorAll<HTMLButtonElement>(`[data-installer="${platform}"]`)) {
       const status = button.querySelector<HTMLElement>('.installer-status')!;
       button.addEventListener('click', async () => {
         if (button.getAttribute('aria-disabled') === 'true') return;
         button.setAttribute('aria-disabled', 'true');
-        status.textContent = feedback.textContent = '正在获取';
+        status.textContent = feedback.textContent = messages.loading;
         status.hidden = false;
 
         let message = '';
         try {
           const url = await getInstallerUrl(platform);
           if (url) window.location.assign(url);
-          else message = '待上线';
+          else message = messages.comingSoon;
         } catch (error) {
           console.warn('Download link unavailable', error);
-          message = '暂不可下载';
+          message = messages.unavailable;
         } finally {
           button.removeAttribute('aria-disabled');
           status.textContent = feedback.textContent = message;

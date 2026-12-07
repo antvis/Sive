@@ -1,25 +1,35 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Sive 是 AntV 出品的开源 AI 数据管理与分析桌面工作台。连接你的数据，用自然语言提问，让洞察清晰浮现。"
+      content="Sive is AntV’s open-source AI desktop workbench for data management and analysis. Connect your data, ask questions in natural language, and visualize the results."
     />
     <meta name="theme-color" content="#ffffff" />
-    <meta property="og:title" content="Sive · AntV AI 数据管理与分析桌面工作台" />
-    <meta property="og:description" content="连接数据，自然提问从一个问题，到看得见的洞察" />
-    <title>Sive · AntV AI 数据管理与分析桌面工作台</title>
+    <meta property="og:title" content="Sive · AntV AI Desktop Workbench for Data Analysis" />
+    <meta
+      property="og:description"
+      content="Connect your data, ask questions in natural language, and visualize the results."
+    />
+    <title>Sive · AntV AI Desktop Workbench for Data Analysis</title>
+    <link rel="alternate" hreflang="en" href="https://sive.antv.vision/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://sive.antv.vision/zh/" />
     <link rel="icon" href="./assets/sive.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./main.ts"></script>
   </head>
   <body>
-    <a class="skip-link" href="#main">跳至主要内容</a>
+    <a class="skip-link" href="#main">Skip to main content</a>
     <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></symbol>
+        <symbol id="i-language" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <ellipse cx="12" cy="12" rx="4" ry="9" />
+          <path d="M3 12h18" />
+        </symbol>
         <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></symbol>
         <symbol id="i-apple" viewBox="0 0 24 24">
           <path
@@ -58,7 +68,7 @@
 
     <header class="header">
       <div class="nav-wrap">
-        <a class="logo" href="#" aria-label="AntV Sive 首页"
+        <a class="logo" href="#" aria-label="AntV Sive homepage"
           ><img
             src="https://mdn.alipayobjects.com/huamei_qa8qxu/afts/img/A*A-lcQbVTpjwAAAAAAAAAAAAADmJ7AQ/original"
             alt="AntV"
@@ -70,57 +80,20 @@
           ></a
         >
         <div class="header-actions">
-          <details class="download-menu nav-download" hidden>
-            <summary class="button nav-cta" aria-controls="download-options-nav">
-              下载 <svg class="icon"><use href="#i-download" /></svg>
-            </summary>
-            <div class="download-options" id="download-options-nav">
-              <p class="download-group-title">桌面端</p>
-              <div class="download-group">
-                <details class="platform-submenu">
-                  <summary class="platform-row" data-platform="mac">
-                    <svg class="icon filled"><use href="#i-apple" /></svg><span>Mac</span
-                    ><span class="current-device" hidden>当前设备</span
-                    ><span class="chevron" aria-hidden="true">›</span>
-                  </summary>
-                  <div class="platform-submenu-panel">
-                    <button class="platform-choice" type="button" disabled data-arch="x64">
-                      <span>Mac Intel 芯片</span><span class="coming-soon">待上线</span></button
-                    ><button class="platform-choice" type="button" data-installer="mac" data-arch="arm64">
-                      <span>Mac Apple 芯片</span><span class="coming-soon installer-status" hidden></span
-                      ><span class="current-chip" hidden aria-label="当前芯片"></span>
-                    </button>
-                  </div>
-                </details>
-                <details class="platform-submenu">
-                  <summary class="platform-row" data-platform="windows">
-                    <svg class="icon filled"><use href="#i-windows" /></svg><span>Windows</span
-                    ><span class="current-device" hidden>当前设备</span
-                    ><span class="chevron" aria-hidden="true">›</span>
-                  </summary>
-                  <div class="platform-submenu-panel">
-                    <button class="platform-choice" type="button" data-installer="windows" data-arch="x64">
-                      <span>Windows x64</span><span class="coming-soon installer-status" hidden></span
-                      ><span class="current-chip" hidden aria-label="当前芯片"></span></button
-                    ><button class="platform-choice" type="button" disabled data-arch="arm64">
-                      <span>Windows ARM64</span><span class="coming-soon">待上线</span>
-                    </button>
-                  </div>
-                </details>
-                <button class="platform-row" type="button" disabled data-platform="harmony-desktop">
-                  <img src="./assets/icons/harmony.svg" alt="" width="21" height="21" /><span>鸿蒙电脑版</span
-                  ><span class="current-device" hidden>当前设备</span><span class="coming-soon">待上线</span>
-                </button>
-                <button class="platform-row" type="button" disabled data-platform="linux">
-                  <img src="./assets/icons/linux.svg" alt="" width="21" height="21" /><span>Linux</span
-                  ><span class="current-device" hidden>当前设备</span><span class="coming-soon">待上线</span>
-                </button>
-              </div>
-            </div>
-          </details>
-          <a class="header-github" href="https://github.com/antvis/Sive" target="_blank" rel="noreferrer"
-            ><img src="./assets/icons/github.svg" alt="" width="19" height="19" />GitHub</a
+          <a class="button nav-cta nav-download" href="#download" hidden>
+            Download <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+          </a>
+          <a
+            class="header-github"
+            aria-label="GitHub"
+            href="https://github.com/antvis/Sive"
+            target="_blank"
+            rel="noreferrer"
+            ><img src="./assets/icons/github.svg" alt="" width="19" height="19" /><span>GitHub</span></a
           >
+          <a class="language-switch" href="/zh" hreflang="zh-CN" aria-label="Switch to Chinese" title="中文">
+            <svg class="icon" aria-hidden="true"><use href="#i-language" /></svg>
+          </a>
         </div>
       </div>
     </header>
@@ -129,74 +102,43 @@
       <section class="hero" aria-labelledby="hero-title">
         <div id="ambient-canvas" aria-hidden="true"></div>
         <div class="hero-copy">
-          <h1 id="hero-title" aria-label="数据理解、数据分析、数据可视化，交给 Sive">
+          <h1 id="hero-title" aria-label="Understand, analyze, and visualize data with Sive">
             <span class="rotating-capability" aria-hidden="true">
               <span class="hero-capability capability-understanding is-active">
                 <img src="./assets/icons/data-understanding-3d.png" alt="" width="512" height="512" />
-                <span>数据理解</span>
+                <span>Understand Data</span>
               </span>
               <span class="hero-capability capability-analysis">
                 <img src="./assets/icons/data-analysis-3d.png" alt="" width="512" height="512" />
-                <span>数据分析</span>
+                <span>Analyze Data</span>
               </span>
               <span class="hero-capability capability-visualization">
                 <img src="./assets/icons/data-visualization-3d.png" alt="" width="512" height="512" />
-                <span>数据可视化</span>
+                <span>Visualize Data</span>
               </span>
             </span>
-            <span class="slogan-secondary">交给 Sive</span>
+            <span class="slogan-secondary">with Sive</span>
           </h1>
           <p class="hero-description">
-            Sive 是 AntV 出品、基于 AVA 4.0 的 AI 数据管理与分析桌面工作台，开源、免费，注重数据安全，帮你连接文件和数据库，用自然语言完成分析，并把结果变成清晰的图表
+            Sive is a free, open-source AI desktop workbench built by AntV on AVA 4.0. Securely connect files
+            and databases, ask questions in natural language, and turn results into clear charts.
           </p>
-          <details class="download-menu hero-download">
-            <summary class="button primary-cta" aria-controls="download-options-hero">
-              立即下载 Sive <svg class="icon"><use href="#i-download" /></svg>
-            </summary>
-            <div class="download-options" id="download-options-hero">
-              <p class="download-group-title">桌面端</p>
-              <div class="download-group">
-                <details class="platform-submenu">
-                  <summary class="platform-row" data-platform="mac">
-                    <svg class="icon filled"><use href="#i-apple" /></svg><span>Mac</span
-                    ><span class="current-device" hidden>当前设备</span
-                    ><span class="chevron" aria-hidden="true">›</span>
-                  </summary>
-                  <div class="platform-submenu-panel">
-                    <button class="platform-choice" type="button" disabled data-arch="x64">
-                      <span>Mac Intel 芯片</span><span class="coming-soon">待上线</span></button
-                    ><button class="platform-choice" type="button" data-installer="mac" data-arch="arm64">
-                      <span>Mac Apple 芯片</span><span class="coming-soon installer-status" hidden></span
-                      ><span class="current-chip" hidden aria-label="当前芯片"></span>
-                    </button>
-                  </div>
-                </details>
-                <details class="platform-submenu">
-                  <summary class="platform-row" data-platform="windows">
-                    <svg class="icon filled"><use href="#i-windows" /></svg><span>Windows</span
-                    ><span class="current-device" hidden>当前设备</span
-                    ><span class="chevron" aria-hidden="true">›</span>
-                  </summary>
-                  <div class="platform-submenu-panel">
-                    <button class="platform-choice" type="button" data-installer="windows" data-arch="x64">
-                      <span>Windows x64</span><span class="coming-soon installer-status" hidden></span
-                      ><span class="current-chip" hidden aria-label="当前芯片"></span></button
-                    ><button class="platform-choice" type="button" disabled data-arch="arm64">
-                      <span>Windows ARM64</span><span class="coming-soon">待上线</span>
-                    </button>
-                  </div>
-                </details>
-                <button class="platform-row" type="button" disabled data-platform="harmony-desktop">
-                  <img src="./assets/icons/harmony.svg" alt="" width="21" height="21" /><span>鸿蒙电脑版</span
-                  ><span class="current-device" hidden>当前设备</span><span class="coming-soon">待上线</span>
-                </button>
-                <button class="platform-row" type="button" disabled data-platform="linux">
-                  <img src="./assets/icons/linux.svg" alt="" width="21" height="21" /><span>Linux</span
-                  ><span class="current-device" hidden>当前设备</span><span class="coming-soon">待上线</span>
-                </button>
-              </div>
-            </div>
-          </details>
+          <div class="download-buttons hero-download">
+            <button class="button download-platform" type="button" data-installer="mac">
+              <svg class="icon filled" aria-hidden="true"><use href="#i-apple" /></svg
+              ><span
+                >Download for macOS<small
+                  >Apple silicon<span class="installer-status" hidden></span></small></span
+              ><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+            </button>
+            <button class="button download-platform windows" type="button" data-installer="windows">
+              <svg class="icon filled" aria-hidden="true"><use href="#i-windows" /></svg
+              ><span
+                >Download for Windows<small
+                  >Windows x64<span class="installer-status" hidden></span></small></span
+              ><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+            </button>
+          </div>
         </div>
         <div class="hero-stage">
           <div class="hero-media">
@@ -204,7 +146,7 @@
               id="demo-overview"
               class="demo-image"
               src="./assets/demo-overview.png"
-              alt="Sive 数据分析工作台"
+              alt="Sive data analysis workbench"
               width="1440"
               height="900"
             />
@@ -213,18 +155,20 @@
       </section>
 
       <div class="story-intro" id="experience">
-        <h2>连接、分析、可视化</h2>
+        <h2>Connect, analyze, visualize</h2>
         <span class="scroll-hint" aria-hidden="true">↓</span>
       </div>
 
       <section class="demo-scene" id="connect" data-step="0" aria-labelledby="connect-title">
         <div class="scene-copy">
           <span class="chapter-label"
-            ><svg class="feature-icon" aria-hidden="true"><use href="#i-connect" /></svg>01 / 连接数据</span
+            ><svg class="feature-icon" aria-hidden="true"><use href="#i-connect" /></svg>01 / Connect
+            data</span
           >
-          <h2 id="connect-title">文件与数据库<br />一起分析</h2>
+          <h2 id="connect-title">Analyze files and databases together</h2>
           <p>
-            把本地文件和数据库接入同一个工作区，统一查看、管理和查询数据，并支持跨来源联合分析，让分散在不同文件或数据库中的数据可以一起使用
+            Bring local files and databases into one workspace. Browse, manage, and query your data in one
+            place, and combine sources in a single analysis.
           </p>
         </div>
         <div class="scene-demo scene-mint">
@@ -232,7 +176,7 @@
             id="demo-step-1"
             class="demo-image"
             src="./assets/demo-step-1.png"
-            alt="Sive 数据源选择界面"
+            alt="Data source selection in Sive"
             width="1440"
             height="900"
             loading="lazy"
@@ -243,14 +187,13 @@
       <section class="demo-scene scene-tinted" id="ask" data-step="1" aria-labelledby="ask-title">
         <div class="scene-copy">
           <span class="chapter-label"
-            ><svg class="feature-icon" aria-hidden="true"><use href="#i-conversation" /></svg>02 /
-            自然语言提问</span
+            ><svg class="feature-icon" aria-hidden="true"><use href="#i-conversation" /></svg>02 / Ask in
+            natural language</span
           >
-          <h2 id="ask-title">像聊天一样<br />完成数据分析</h2>
+          <h2 id="ask-title">Analyze data in a conversation</h2>
           <p>
-            用日常语言描述你想了解的数据，Sive
-            会理解需求、生成查询并执行分析，将结果直接呈现在对话中；你可以基于结果继续提问，逐步缩小范围、调整分析方向，不需要先学会写
-            SQL
+            Describe what you want to know in everyday language. Sive runs the query and shows the results in
+            the conversation. Ask follow-up questions to refine your analysis without writing SQL.
           </p>
         </div>
         <div class="scene-demo scene-peach">
@@ -258,7 +201,7 @@
             id="demo-step-2"
             class="demo-image"
             src="./assets/demo-step-2.png"
-            alt="Sive 自然语言分析对话"
+            alt="Natural-language analysis in Sive"
             width="1440"
             height="900"
             loading="lazy"
@@ -269,11 +212,13 @@
       <section class="demo-scene" id="analyze" data-step="2" aria-labelledby="analyze-title">
         <div class="scene-copy">
           <span class="chapter-label"
-            ><svg class="feature-icon" aria-hidden="true"><use href="#i-trace" /></svg>03 / 执行与溯源</span
+            ><svg class="feature-icon" aria-hidden="true"><use href="#i-trace" /></svg>03 / Trace your
+            analysis</span
           >
-          <h2 id="analyze-title">分析过程<br />每一步都可查</h2>
+          <h2 id="analyze-title">Inspect every step of the analysis</h2>
           <p>
-            每次分析都会保留调用的工具、执行的查询语句和返回的数据，你可以逐步查看数据如何被读取、计算和处理，并将结论与实际结果对照，核验分析依据和计算过程
+            Sive records the tools it uses, the queries it runs, and the data it returns. See how the data was
+            read and processed, and verify conclusions against the query results.
           </p>
         </div>
         <div class="scene-demo scene-blue">
@@ -281,7 +226,7 @@
             id="demo-step-3"
             class="demo-image"
             src="./assets/demo-step-3.png"
-            alt="Sive 分析查询与结果溯源"
+            alt="Query and result history in Sive"
             width="1440"
             height="900"
             loading="lazy"
@@ -292,11 +237,14 @@
       <section class="demo-scene scene-tinted" id="insight" data-step="3" aria-labelledby="insight-title">
         <div class="scene-copy">
           <span class="chapter-label"
-            ><svg class="feature-icon" aria-hidden="true"><use href="#i-chart" /></svg>04 / 看见洞察</span
+            ><svg class="feature-icon" aria-hidden="true"><use href="#i-chart" /></svg>04 / Visualize
+            insights</span
           >
-          <h2 id="insight-title">用合适的图表<br />看懂你的数据</h2>
+          <h2 id="insight-title">See what your data tells you</h2>
           <p>
-            根据数据结构和分析目标自动选择合适的图表，将查询结果转化为直观的可视化，帮助你看清数据中的关系与变化；图表和分析保存在同一段对话中，方便查看结果并继续探索
+            Sive picks charts based on your data and your question, making relationships and trends easier to
+            see. Charts stay with the analysis in the same conversation so you can come back and keep
+            exploring.
           </p>
         </div>
         <div class="scene-demo scene-lilac">
@@ -304,7 +252,7 @@
             id="demo-step-4"
             class="demo-image"
             src="./assets/demo-step-4.png"
-            alt="Sive 洞察 Snippet 界面"
+            alt="Chart snippets in Sive"
             width="1440"
             height="900"
             loading="lazy"
@@ -315,37 +263,39 @@
       <section class="section download" id="download" aria-labelledby="download-title">
         <div class="download-decor" aria-hidden="true"></div>
         <span class="download-mascot"><img src="./assets/sive.svg" alt="" /></span>
-        <p class="eyebrow">你的下一个发现，就从这里开始</p>
-        <h2 id="download-title">开始分析你的数据</h2>
-        <p>开源、免费就在你的桌面</p>
+        <p class="eyebrow">Your next discovery starts here</p>
+        <h2 id="download-title">Start analyzing your data</h2>
+        <p>Free and open source, right on your desktop</p>
         <div class="download-buttons">
           <button class="button download-platform" type="button" data-installer="mac">
-            <svg class="icon filled"><use href="#i-apple" /></svg
+            <svg class="icon filled" aria-hidden="true"><use href="#i-apple" /></svg
             ><span
-              >下载 macOS 版<small>Apple silicon<span class="installer-status" hidden></span></small></span
-            ><svg class="icon"><use href="#i-download" /></svg>
+              >Download for macOS<small
+                >Apple silicon<span class="installer-status" hidden></span></small></span
+            ><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
           </button>
           <button class="button download-platform windows" type="button" data-installer="windows">
-            <svg class="icon filled"><use href="#i-windows" /></svg
+            <svg class="icon filled" aria-hidden="true"><use href="#i-windows" /></svg
             ><span
-              >下载 Windows 版<small>Windows x64<span class="installer-status" hidden></span></small></span
-            ><svg class="icon"><use href="#i-download" /></svg>
+              >Download for Windows<small
+                >Windows x64<span class="installer-status" hidden></span></small></span
+            ><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
           </button>
         </div>
-        <span id="installer-feedback" role="status"></span>
-        <p class="download-note">MIT 开源</p>
+        <p class="download-note">MIT license</p>
       </section>
-      <nav class="chapter-progress" aria-label="演示章节">
-        <a href="#connect" aria-label="第 1 步：连接数据"><span></span></a
-        ><a href="#ask" aria-label="第 2 步：自然语言提问"><span></span></a
-        ><a href="#analyze" aria-label="第 3 步：执行与溯源"><span></span></a
-        ><a href="#insight" aria-label="第 4 步：看见洞察"><span></span></a>
+      <span id="installer-feedback" role="status"></span>
+      <nav class="chapter-progress" aria-label="Demo chapters">
+        <a href="#connect" aria-label="Step 1 – Connect data"><span></span></a
+        ><a href="#ask" aria-label="Step 2 – Ask in natural language"><span></span></a
+        ><a href="#analyze" aria-label="Step 3 – Trace your analysis"><span></span></a
+        ><a href="#insight" aria-label="Step 4 – Visualize insights"><span></span></a>
       </nav>
     </main>
     <footer class="footer">
       <div class="footer-main">
         <div class="footer-brand">
-          <a class="logo" href="#" aria-label="返回 AntV Sive 首页"
+          <a class="logo" href="#" aria-label="Back to the AntV Sive homepage"
             ><img
               src="https://mdn.alipayobjects.com/huamei_qa8qxu/afts/img/A*A-lcQbVTpjwAAAAAAAAAAAAADmJ7AQ/original"
               alt="AntV"
@@ -356,45 +306,43 @@
               ><img src="./assets/sive.svg" alt="" width="25" height="25" /><span>Sive</span></span
             ></a
           >
-          <p>AntV 开源 AI 数据管理与分析桌面工作台</p>
-          <a class="footer-powered" href="https://ava.antv.vision/zh/" target="_blank" rel="noreferrer"
-            >由 AVA 驱动 <span aria-hidden="true">↗</span></a
+          <p>AntV’s open-source AI desktop workbench for data management and analysis</p>
+          <a class="footer-powered" href="https://ava.antv.vision/" target="_blank" rel="noreferrer"
+            >Powered by AVA <span aria-hidden="true">↗</span></a
           >
         </div>
-        <nav class="footer-links" aria-label="页脚导航">
+        <nav class="footer-links" aria-label="Footer navigation">
           <div>
-            <h3>产品</h3>
-            <a href="#connect">连接数据</a><a href="#ask">对话分析</a><a href="#analyze">分析溯源</a
-            ><a href="#insight">图表洞察</a>
+            <h3>Product</h3>
+            <a href="#connect">Connect data</a><a href="#ask">Conversational analysis</a
+            ><a href="#analyze">Traceable analysis</a><a href="#insight">Data visualization</a>
           </div>
           <div>
-            <h3>项目</h3>
-            <a href="#download">下载 Sive</a
-            ><a
-              href="https://github.com/antvis/Sive/blob/main/README.zh-CN.md"
-              target="_blank"
-              rel="noreferrer"
-              >项目介绍</a
-            ><a href="https://github.com/antvis/Sive/releases" target="_blank" rel="noreferrer">版本更新</a
+            <h3>Project</h3>
+            <a href="#download">Download Sive</a
+            ><a href="https://github.com/antvis/Sive/blob/main/README.md" target="_blank" rel="noreferrer"
+              >Overview</a
+            ><a href="https://github.com/antvis/Sive/releases" target="_blank" rel="noreferrer">Releases</a
             ><a href="https://github.com/antvis/Sive/blob/main/LICENSE" target="_blank" rel="noreferrer"
-              >开源协议</a
+              >License</a
             >
           </div>
           <div>
-            <h3>社区</h3>
+            <h3>Community</h3>
             <a href="https://github.com/antvis/Sive" target="_blank" rel="noreferrer">GitHub</a
-            ><a href="https://github.com/antvis/Sive/issues" target="_blank" rel="noreferrer">问题与建议</a
+            ><a href="https://github.com/antvis/Sive/issues" target="_blank" rel="noreferrer"
+              >Issues and feedback</a
             ><a
-              href="https://github.com/antvis/Sive/blob/main/README.zh-CN.md#-参与贡献"
+              href="https://github.com/antvis/Sive/blob/main/README.md#-contributing"
               target="_blank"
               rel="noreferrer"
-              >参与贡献</a
+              >Contributing</a
             >
           </div>
           <div>
-            <h3>AntV 生态</h3>
+            <h3>AntV ecosystem</h3>
             <a href="https://antv.antgroup.com/" target="_blank" rel="noreferrer">AntV</a
-            ><a href="https://ava.antv.vision/zh/" target="_blank" rel="noreferrer">AVA</a
+            ><a href="https://ava.antv.vision/" target="_blank" rel="noreferrer">AVA</a
             ><a href="https://g2.antv.vision/" target="_blank" rel="noreferrer">G2</a
             ><a href="https://g6.antv.vision/" target="_blank" rel="noreferrer">G6</a
             ><a href="https://gpt-vis.antv.vision/" target="_blank" rel="noreferrer">GPT-Vis</a
