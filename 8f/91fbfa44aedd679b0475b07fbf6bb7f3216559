@@ -1,0 +1,26 @@
+src/main/windows.ts
+  s_e80ceffbaa0578::t_eea3f75399d231 88,98-105,119
+  s_e80ceffbaa0578::t_c787d9f4c565b6 89-90
+  s_e80ceffbaa0578::t_589640a8a5e9ca 91,93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8f91fbfa44aedd679b0475b07fbf6bb7f3216559",
+  "prompts": {},
+  "sessions": {
+    "s_e80ceffbaa0578": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24f69-4f91-7f90-8f02-9e1ef7c97368",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_589640a8a5e9ca": 6,
+    "t_c787d9f4c565b6": 6,
+    "t_eea3f75399d231": 2
+  }
+}
