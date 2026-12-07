@@ -81,7 +81,7 @@ function DatasetCard({ dataset, onOpen }: { dataset: DatasetSummary; onOpen: (id
   };
 
   return (
-    <article className="group/dataset relative isolate min-w-0 rounded-2xl border border-line bg-surface bg-linear-to-b from-accent-soft/35 to-surface to-65% p-5 shadow-card transition-[border-color,box-shadow] hover:border-accent/35 hover:shadow-card-raised">
+    <article className="group/dataset relative isolate min-w-0 rounded-2xl bg-surface bg-linear-to-b from-accent-soft/35 to-surface to-65% px-5 py-6 shadow-card transition-shadow hover:shadow-card-raised">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]"
@@ -119,7 +119,7 @@ function DatasetCard({ dataset, onOpen }: { dataset: DatasetSummary; onOpen: (id
             {dataset.name}
           </button>
         )}
-        <p className="m-0 mt-1 text-xs text-muted-foreground">
+        <p className="m-0 mt-2 text-xs text-muted-foreground">
           {sourceLabel}
           {dataset.localFile && (dataset.tableCount ?? 0) > 1
             ? i18n('datasets.tableCountSuffix', [dataset.tableCount])
@@ -140,13 +140,11 @@ function DatasetCard({ dataset, onOpen }: { dataset: DatasetSummary; onOpen: (id
           onDelete={() => setAction('delete')}
         />
       </header>
-      <dl className="m-0 mt-4 grid grid-cols-[1fr_1.4fr_0.8fr] gap-2 border-t border-line pt-4">
+      <dl className="m-0 mt-5 grid grid-cols-[1fr_1.4fr_0.8fr] gap-2 border-t border-line pt-5 text-muted-foreground">
         {stats.map(({ label, value }) => (
           <div key={label} className="min-w-0">
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="m-0 mt-0.5 text-lg leading-tight font-semibold wrap-anywhere text-ink tabular-nums">
-              {value}
-            </dd>
+            <dt className="text-xs">{label}</dt>
+            <dd className="m-0 mt-1 text-lg leading-tight wrap-anywhere tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
