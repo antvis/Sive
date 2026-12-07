@@ -18,7 +18,6 @@ import type {
   SqlCollection,
   SqlCollectionInput,
 } from './sql-collection';
-import type { LocalFileFormat } from './dataSource';
 import type { GitHubDeviceAuthorization, GitHubRepositoryPage, GitHubRepositoryListInput } from './github';
 
 import type { Snippet, SnippetSpec, SnippetContent, SnippetSaveInput, SnippetUpdateInput } from './schema';
@@ -192,7 +191,6 @@ export type WorkbenchApi = {
   workspaceGetState(): Promise<WorkspaceState>;
   workspaceOnChange(callback: () => void): () => void;
   datasetSelectLocal(
-    format?: LocalFileFormat,
     lastDirectory?: string,
   ): Promise<{ name: string; sourceConfig: DataSourceConfig; directory: string } | null>;
   datasetRefresh(id: string): Promise<void>;

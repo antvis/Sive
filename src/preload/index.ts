@@ -17,8 +17,7 @@ const api = {
     ipcRenderer.on('workspace:changed', listener);
     return () => ipcRenderer.removeListener('workspace:changed', listener);
   },
-  datasetSelectLocal: (format, lastDirectory) =>
-    ipcRenderer.invoke('datasetSelectLocal', format, lastDirectory),
+  datasetSelectLocal: (lastDirectory) => ipcRenderer.invoke('datasetSelectLocal', lastDirectory),
   datasetRefresh: (id) => ipcRenderer.invoke('datasetRefresh', id),
   datasetTest: (sourceConfig, authSessionId) =>
     ipcRenderer.invoke('datasetTest', sourceConfig, authSessionId),

@@ -21,7 +21,6 @@ import type {
 import { FILE_SOURCES } from '@shared/dataSource';
 import { analysisStartSchema } from '@shared/api';
 import { githubRepositoryListSchema, githubConnectionIdSchema } from '@shared/github';
-import type { LocalFileFormat } from '@shared/dataSource';
 import { setLocale, i18n } from '../util/i18n';
 import { localSource } from '../util/localFile';
 import { getStorageInfo, systemOpen } from '../util/system';
@@ -72,30 +71,21 @@ export function registerIpc(
     };
   });
 
-  ipcMain.handle('datasetSelectLocal', async (event, format?: LocalFileFormat, lastDirectory?: string) => {
-    const source = FILE_SOURCES.find((source) => source.action.format === format);
-    if (format !== undefined && !source) throw new Error(i18n('errors.files.unsupportedFormat'));
-    const formatName = source ? i18n(source.labelKey) : undefined;
-    const extensions = (source ? [source] : FILE_SOURCES).flatMap<string>(
-      (source) => source.action.extensions,
-    );
+  ipcMain.handle('datasetSelectLocal', async (event, lastDirectory?: string) => {
+    const extensions = FILE_SOURCES.flatMap<string>((source) => source.action.extensions);
     const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender)!, {
       title: i18n('datasets.import.fileDialogTitle'),
       defaultPath: typeof lastDirectory === 'string' && lastDirectory ? lastDirectory : undefined,
       properties: ['openFile'],
       filters: [
         {
-          name: formatName
-            ? i18n('datasets.import.formatFilter', [formatName])
-            : i18n('datasets.import.allFilesFilter'),
+          name: i18n('datasets.import.allFilesFilter'),
           extensions,
         },
       ],
     });
     if (result.canceled) return null;
     const filePath = result.filePaths[0];
-    if (format && !extensions.includes(path.extname(filePath).slice(1).toLowerCase()))
-      throw new Error(i18n('errors.files.expectedFormat', [formatName]));
     return {
       name: path.basename(filePath, path.extname(filePath)).trim(),
       sourceConfig: localSource(filePath),

@@ -76,7 +76,7 @@ export function DataSourcePicker() {
       case 'file':
         setImportingType(source.type);
         try {
-          await importLocal(action.format);
+          await importLocal();
         } finally {
           setImportingType(null);
         }

@@ -333,7 +333,6 @@ export const zhCN = {
   'datasets.groups.saas': 'SaaS 应用',
   'datasets.import.allFilesFilter': '数据文件',
   'datasets.import.fileDialogTitle': '选择数据文件',
-  'datasets.import.formatFilter': '{0} 文件',
   'datasets.import.inProgress': '正在导入…',
   'datasets.metrics.columns': '列数',
   'datasets.metrics.dataVolume': '数据量',
@@ -430,7 +429,6 @@ export const zhCN = {
   'errors.files.permissionDenied': '无法读取源文件，请检查文件权限。',
   'errors.files.sourceNotFound': '源文件不存在，可能已移动、改名或删除。请检查原文件或重新导入。',
   'errors.files.unavailable': '文件不可用，请检查原文件或重新导入。',
-  'errors.files.unsupportedFormat': '不支持的文件格式。',
   'errors.remoteFile.invalidSource':
     '请填写有效的 HTTP(S) 文件地址和请求头。地址不能包含用户名、密码或片段（#）；请求头名称只能使用合法 HTTP 字符，值不能包含换行。',
   'errors.remoteFile.duplicateHeader': '请求头名称不能重复（不区分大小写）。',
