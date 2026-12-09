@@ -1,0 +1,100 @@
+site/zh/index.html
+  s_84d2b2e0587ad8::t_48af94d2a8919e 280
+  s_71d72ea0218582::t_ceb1bb42a86d95 281-282
+  s_84d2b2e0587ad8::t_fc757675665352 279
+  s_71d72ea0218582::t_5c4c4937277f0d 8,12,14,82-84,125,166,168-169,193-194,217,240,256-257,263,278
+  s_84d2b2e0587ad8::t_8d524581ebc191 19
+site/vite.config.ts
+  s_71d72ea0218582::t_5c4c4937277f0d 3-5,18,44
+site/main.ts
+  s_71d72ea0218582::t_395bd26601d480 44-45
+site/tsconfig.json
+  s_84d2b2e0587ad8::t_19c23f1a007b85 6
+  s_84d2b2e0587ad8::t_fc757675665352 16-22
+  s_84d2b2e0587ad8::t_61588925696ed8 1-5,7-15,23
+site/content/posts.ts
+  s_71d72ea0218582::t_3f424f7de62e95 1-2,8,13-14,21,26-27
+  s_84d2b2e0587ad8::t_28340bbb970df0 3-7,10,19-20,23
+  s_84d2b2e0587ad8::t_edf1ec62f4546a 9,22
+  s_84d2b2e0587ad8::t_cfb1cfb30aef8f 17-18
+  s_84d2b2e0587ad8::t_2261ce6aabf4b9 11-12,24-25
+site/blog.config.ts
+  s_84d2b2e0587ad8::t_364df66d01bf4b 1,13-14,25
+  s_71d72ea0218582::t_3f424f7de62e95 2-4,8-12,15-24,26-27
+  s_71d72ea0218582::t_f099798d426005 5-7
+site/content/blog/antv-sive.md
+  s_84d2b2e0587ad8::t_6997715d821915 1-14,16-20,22-28,30-34,36-40,42-46,48-52,54-70,72-79
+  s_84d2b2e0587ad8::t_7980cd36b7c2ae 15
+  s_84d2b2e0587ad8::t_d544f7e3c7fa4c 21
+  s_84d2b2e0587ad8::t_b0827c23f3e984 29
+  s_84d2b2e0587ad8::t_f111834de6ce45 35
+  s_84d2b2e0587ad8::t_ce2e94a29aba95 41
+  s_84d2b2e0587ad8::t_14387638aa4611 47
+  s_84d2b2e0587ad8::t_594cffb0d583bc 53
+  s_84d2b2e0587ad8::t_867f6075708a66 71
+site/style.css
+  s_84d2b2e0587ad8::t_8d524581ebc191 134-147,655-656,659-664,1149-1167
+site/blog.css
+  s_84d2b2e0587ad8::t_8d524581ebc191 1-383
+site/index.html
+  s_84d2b2e0587ad8::t_fc757675665352 85
+  s_71d72ea0218582::t_882ea36b10bbed 86
+  s_84d2b2e0587ad8::t_6997715d821915 291
+  s_71d72ea0218582::t_5c4c4937277f0d 17,84
+  s_84d2b2e0587ad8::t_caa551e86e0951 289-290
+  s_84d2b2e0587ad8::t_3cbc461e84f730 292
+site/package.json
+  s_71d72ea0218582::t_3f424f7de62e95 20
+  s_84d2b2e0587ad8::t_61588925696ed8 11-12,15-18,21-23
+site/content/blog/feedback-rewards.md
+  s_84d2b2e0587ad8::t_28340bbb970df0 1-42,44-46,48,50-51
+  s_84d2b2e0587ad8::t_fa622b6c11c27e 43
+  s_84d2b2e0587ad8::t_fb3c5f7ff354e7 47
+  s_84d2b2e0587ad8::t_88e4a9b47e8f68 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3b492d0dfa6634f6d76d91ea9123a7e29d88da32",
+  "prompts": {},
+  "sessions": {
+    "s_71d72ea0218582": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24faf-91d2-7f43-a5d7-16f57f1a9db8",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    },
+    "s_84d2b2e0587ad8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a259b6-2c75-7ba3-9b26-e321671facbe",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_01560852cb17d6": 11,
+    "t_19c23f1a007b85": 11,
+    "t_2261ce6aabf4b9": 7,
+    "t_28340bbb970df0": 6,
+    "t_364df66d01bf4b": 8,
+    "t_48af94d2a8919e": 6,
+    "t_55e0b344bd3127": 9,
+    "t_61588925696ed8": 11,
+    "t_6997715d821915": 8,
+    "t_8107b65404d7f0": 14,
+    "t_8955f10804f64c": 1,
+    "t_8d524581ebc191": 9,
+    "t_8e552d1e8715ef": 13,
+    "t_9a0bf23b9b5dfc": 8,
+    "t_a14019772e02cc": 8,
+    "t_b7f857f92ac803": 13,
+    "t_cfb1cfb30aef8f": 6,
+    "t_e707198a1e5221": 11,
+    "t_edf1ec62f4546a": 15,
+    "t_fc757675665352": 15
+  }
+}
