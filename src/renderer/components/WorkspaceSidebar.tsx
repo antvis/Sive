@@ -286,7 +286,7 @@ export function WorkspaceSidebar({
   return (
     <aside
       id={WORKSPACE_SIDEBAR_ID}
-      className="flex min-h-0 min-w-[160px] flex-1 flex-col overflow-hidden rounded-2xl bg-surface pb-3 text-base text-sidebar-ink"
+      className="flex min-h-0 min-w-[160px] flex-1 flex-col overflow-hidden rounded-2xl bg-surface pb-3 text-base leading-normal text-sidebar-ink"
       aria-label={i18n('sidebar.regionLabel')}
       inert={inert}
     >
@@ -333,7 +333,7 @@ export function WorkspaceSidebar({
         <SidebarList className="[--sidebar-row-gap:0.15em] [--sidebar-row-height:auto] [&_[data-slot=sidebar-button]]:py-[0.45em]">
           <SidebarButton
             aria-current={(page === 'analysis' && !activeConversationId) || undefined}
-            className="[&[aria-current=true]]:bg-transparent [&[aria-current=true]]:text-sidebar-text aria-[current=true]:font-normal"
+            className="[&[aria-current=true]]:bg-transparent [&[aria-current=true]]:text-sidebar-text"
             disabled={!initialDatasetId}
             title={initialDatasetId ? i18n('sidebar.actions.newAnalysis') : i18n('datasets.addFirst')}
             onClick={() => createConversation()}
@@ -358,7 +358,7 @@ export function WorkspaceSidebar({
         </SidebarList>
       </nav>
       <nav
-        className="mx-2.5 mt-6 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto scrollbar-none"
+        className="mx-2.5 mt-6 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto scrollbar-none [--sidebar-row-height:28px] [&_[data-slot=sidebar-button]]:h-(--sidebar-row-height)"
         aria-label={i18n('sidebar.historyLabel')}
       >
         {groupSections
@@ -367,11 +367,11 @@ export function WorkspaceSidebar({
             <section key={id} className="flex shrink-0 flex-col" aria-labelledby={`sidebar-${id}-heading`}>
               <h2
                 id={`sidebar-${id}-heading`}
-                className="mb-1 flex min-h-[32px] shrink-0 items-center justify-between gap-1 ps-2 text-xs font-normal text-sidebar-text/80"
+                className="mb-1 flex min-h-[32px] shrink-0 items-center justify-between gap-1 ps-2 font-medium text-sidebar-text/80"
               >
                 {title}
               </h2>
-              <SidebarList className="[--sidebar-row-height:28px]">
+              <SidebarList>
                 {items.map((item) => {
                   if (item.type === 'conversation') {
                     const { conversation } = item;
@@ -457,7 +457,7 @@ export function WorkspaceSidebar({
                       </div>
                       <div id={groupId} className="mb-[4px]" hidden={!open}>
                         {open && (
-                          <SidebarList className="min-w-0 ps-[24px] [--sidebar-row-gap:1px] [--sidebar-row-height:26px]">
+                          <SidebarList className="min-w-0 ps-[24px] [--sidebar-row-gap:1px]">
                             {conversations.map((conversation) => (
                               <ConversationItem
                                 key={conversation.id}
@@ -486,7 +486,7 @@ export function WorkspaceSidebar({
             </section>
           ))}
         <section className="flex shrink-0 flex-col" aria-labelledby="sidebar-recent-heading">
-          <div className="group/recent mb-1 flex min-h-[32px] shrink-0 items-center justify-between gap-1 ps-2 text-xs font-normal text-sidebar-text/80">
+          <div className="group/recent mb-1 flex min-h-[32px] shrink-0 items-center justify-between gap-1 ps-2 font-medium text-sidebar-text/80">
             <h2 id="sidebar-recent-heading">{i18n('sidebar.sections.recent')}</h2>
             <Button
               variant="ghost"
@@ -500,7 +500,7 @@ export function WorkspaceSidebar({
               <SquarePenIcon className="size-[14px]" aria-hidden />
             </Button>
           </div>
-          <SidebarList className="[--sidebar-row-gap:2px] [--sidebar-row-height:28px]">
+          <SidebarList className="[--sidebar-row-gap:2px]">
             {recentConversations.map((conversation) => (
               <ConversationItem
                 key={conversation.id}

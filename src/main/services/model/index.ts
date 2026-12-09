@@ -150,8 +150,19 @@ export class ModelService {
         encryptedKey,
         updatedAt: now,
       };
-      if (existing) this.repositories.modelProviders.update(existing.id, values);
-      else this.repositories.modelProviders.insert({ ...values, id: randomUUID(), createdAt: now });
+      if (existing) {
+        this.repositories.modelProviders.update(existing.id, values);
+      } else {
+        const isFirstProvider = this.repositories.modelProviders.list().length === 0;
+        const { id } = this.repositories.modelProviders.insert({
+          ...values,
+          id: randomUUID(),
+          createdAt: now,
+        });
+        if (isFirstProvider) {
+          this.repositories.settings.saveActiveModel({ providerId: id, model: input.modelIds[0] });
+        }
+      }
     });
   }
 

@@ -120,6 +120,19 @@ function SettingsContent({ state }: { state: WorkspaceState }) {
     models: state.models.length,
     archived: state.archivedConversations.length,
   };
+  const heading = (
+    <>
+      <h1
+        id="settings-panel-title"
+        className={`m-0 text-3xl leading-tight font-semibold${section === 'models' ? '' : ' tracking-tight'}`}
+      >
+        {i18n(labelKey)}
+      </h1>
+      {descriptionKey && (
+        <p className="mt-2 mb-0 leading-[1.7] text-muted-foreground">{i18n(descriptionKey)}</p>
+      )}
+    </>
+  );
 
   return (
     <main className="grid min-h-0 flex-1 grid-cols-[clamp(160px,24%,208px)_minmax(0,1fr)] gap-(--workspace-gutter) overflow-hidden">
@@ -167,18 +180,11 @@ function SettingsContent({ state }: { state: WorkspaceState }) {
         aria-labelledby="settings-panel-title"
         className="min-h-0 min-w-0 overflow-y-auto rounded-2xl bg-surface px-[clamp(20px,5vw,40px)] pt-8 pb-8 [-webkit-app-region:no-drag]"
       >
-        <div className="mb-10 motion-safe:animate-fade-up">
-          <h1 id="settings-panel-title" className="m-0 text-3xl leading-tight font-semibold tracking-tight">
-            {i18n(labelKey)}
-          </h1>
-          {descriptionKey && (
-            <p className="mt-2 mb-0 leading-[1.7] text-muted-foreground">{i18n(descriptionKey)}</p>
-          )}
-        </div>
+        {section !== 'models' && <header className="mb-10 motion-safe:animate-fade-up">{heading}</header>}
         <div className="flex flex-col gap-8 motion-safe:animate-fade-up">
           {section === 'appearance' && <AppearanceSettings preferences={state.preferences} />}
           {section === 'models' && (
-            <ModelSettings models={state.models} activeModelId={state.activeModelId} />
+            <ModelSettings heading={heading} models={state.models} activeModelId={state.activeModelId} />
           )}
           {section === 'analysis' && <AnalysisSettings preferences={state.preferences} />}
           {section === 'storage' && <StorageSettings />}

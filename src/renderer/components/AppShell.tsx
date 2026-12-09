@@ -25,7 +25,7 @@ export type AnalysisFrameProps = {
 
 const SIDEBAR_MIN_WIDTH = 160;
 const SIDEBAR_MAX_WIDTH = 320;
-const SIDEBAR_DEFAULT_WIDTH = 224;
+const SIDEBAR_DEFAULT_WIDTH = 240;
 const SIDEBAR_WIDTH_KEY = 'sive.sidebar-width';
 
 export function AppShell({ page, activeDatasetId, renderAnalysis, children, ...sidebar }: AppShellProps) {

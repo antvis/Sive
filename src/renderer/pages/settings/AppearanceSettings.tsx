@@ -1,15 +1,18 @@
 import { MonitorIcon, MoonIcon, SunIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { MessageKey } from '@shared/i18n';
-import type { Preferences } from '@shared/api';
+import { INTERFACE_FONT_SIZES, type Preferences } from '@shared/api';
 import { useState } from 'react';
 import { SegmentedControl } from '../../components/ui/segmented-control';
-import { Slider } from '../../components/ui/slider';
 import { useI18n } from '../../i18n';
 import { errorMessage } from '../../utils';
 import { SettingGroup, SettingRow } from './SettingControls';
 
-const FONT_SIZES = [12, 13, 14, 16, 18, 20];
+const fontSizeLabels = [
+  'settings.appearance.fontSizeSmall',
+  'settings.appearance.fontSizeDefault',
+  'settings.appearance.fontSizeLarge',
+] as const;
 const languageOptions = [
   { value: 'zh-CN', label: '中文（简体）' },
   { value: 'en-US', label: 'English' },
@@ -83,33 +86,25 @@ export function AppearanceSettings({ preferences }: { preferences: Preferences }
           description={i18n('settings.appearance.fontSizeDescription')}
         >
           <div className="w-56 max-w-full">
-            <Slider
+            <input
+              type="range"
+              className="w-full accent-control-checked"
               aria-label={i18n('settings.appearance.fontSizeTitle')}
-              aria-valuetext={`${theme.fontSize}px`}
-              list="font-size-stops"
-              min={0}
-              max={FONT_SIZES.length - 1}
+              aria-valuetext={`${theme.fontSize} px`}
+              min={INTERFACE_FONT_SIZES.small}
+              max={INTERFACE_FONT_SIZES.large}
               step={1}
-              value={Math.max(0, FONT_SIZES.indexOf(theme.fontSize))}
-              disabled={saving}
+              value={theme.fontSize}
               onChange={(event) =>
-                void update({
-                  ...preferences,
-                  theme: { ...theme, fontSize: FONT_SIZES[Number(event.target.value)] },
-                })
+                void update({ ...preferences, theme: { ...theme, fontSize: event.currentTarget.valueAsNumber } })
               }
             />
-            <datalist id="font-size-stops">
-              {FONT_SIZES.map((size, index) => (
-                <option key={size} value={index} label={`${size}px`} />
+            <div aria-hidden className="grid grid-cols-3 text-center text-xs text-muted-foreground">
+              {fontSizeLabels.map((labelKey) => (
+                <span key={labelKey} className="first:text-start last:text-end">
+                  {i18n(labelKey)}
+                </span>
               ))}
-            </datalist>
-            <div className="relative flex justify-between text-xs text-muted-foreground">
-              <span>{i18n('settings.appearance.fontSizeSmall')}</span>
-              <span className="absolute left-[40%] -translate-x-1/2">
-                {i18n('settings.appearance.fontSizeDefault')}
-              </span>
-              <span>{i18n('settings.appearance.fontSizeLarge')}</span>
             </div>
           </div>
         </SettingRow>

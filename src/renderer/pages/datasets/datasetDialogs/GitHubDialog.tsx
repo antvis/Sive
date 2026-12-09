@@ -140,9 +140,9 @@ export function GitHubDialog({ datasetId, onClose }: ConnectionDialogProps) {
         <div className="grid gap-2 rounded-md border p-3 text-sm">
           <p className="m-0">{i18n('connections.github.deviceCodeDescription')}</p>
           <div className="flex items-center gap-2">
-            <code className="flex-1 text-center text-lg font-semibold tracking-widest">
+            <span className="flex-1 text-center text-lg font-semibold tracking-widest tabular-nums">
               {device.userCode}
-            </code>
+            </span>
             <Button type="button" onClick={() => void navigator.clipboard.writeText(device.userCode)}>
               {i18n('connections.github.copyDeviceCode')}
             </Button>
