@@ -19,6 +19,26 @@ describe('SettingsService', () => {
     expect(service.getPreferences()).toEqual(DEFAULT_PREFERENCES);
   });
 
+  it.each([
+    [undefined, 14],
+    [12, 13],
+    [13, 13],
+    [14, 14],
+    [16, 15],
+    [18, 15],
+    [20, 15],
+  ])('loads a stored font size of %s as %s', (stored, expected) => {
+    const now = new Date().toISOString();
+    createRepositories(testDb.database).settings.insert({
+      key: 'theme',
+      value: { mode: 'dark', fontSize: stored },
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    expect(service.getPreferences().theme).toEqual({ mode: 'dark', fontSize: expected });
+  });
+
   it('saves preferences as separate JSON records', () => {
     service.savePreferences({
       language: 'en-US',

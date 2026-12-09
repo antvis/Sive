@@ -2,7 +2,7 @@ import { useI18n } from '../../i18n';
 import type { MessageKey } from '@shared/i18n';
 import { CpuIcon, PencilIcon, PlusIcon, RotateCwIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -284,7 +284,15 @@ function ModelEditor({ model, onClose }: { model?: ModelProfile; onClose: () => 
   );
 }
 
-export function ModelSettings({ models, activeModelId }: { models: ModelProfile[]; activeModelId: string }) {
+export function ModelSettings({
+  heading,
+  models,
+  activeModelId,
+}: {
+  heading: ReactNode;
+  models: ModelProfile[];
+  activeModelId: string;
+}) {
   const i18n = useI18n();
   const [editing, setEditing] = useState<ModelProfile | 'new' | null>(null);
   const [deleting, setDeleting] = useState<ModelProfile | null>(null);
@@ -305,32 +313,38 @@ export function ModelSettings({ models, activeModelId }: { models: ModelProfile[
   };
 
   const addService = (
-    <Button variant="primary" onClick={() => setEditing('new')}>
-      <PlusIcon size={16} />
+    <Button variant="primary" className="shrink-0" onClick={() => setEditing('new')}>
+      <PlusIcon size={16} aria-hidden />
       {i18n('settings.models.actions.add')}
     </Button>
   );
 
   return (
-    <section>
-      {models.length > 0 && <div className="mb-5 flex justify-end">{addService}</div>}
+    <div>
+      <header className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 [&>p]:col-span-full [&>p]:mt-0">
+        {heading}
+        {models.length > 0 && <div className="col-start-2 row-start-1">{addService}</div>}
+      </header>
       {error && <p className="mt-0 text-sm text-danger">{error}</p>}
-      <div className="grid gap-3">
+      <div className="grid grid-cols-1 gap-3">
         {models.map((model) => (
-          <article key={model.id} className="group rounded-2xl bg-page p-4">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex min-w-0 items-center gap-2">
-                <h2 className="m-0 truncate text-base font-semibold">{model.name}</h2>
+          <article key={model.id} className="grid grid-cols-1 gap-3 rounded-lg bg-page p-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <div className="flex min-w-[min(100%,9rem)] flex-1 items-center gap-2">
+                <h2 className="m-0 truncate text-base font-semibold" title={model.name}>
+                  {model.name}
+                </h2>
                 {activeModelId === model.id && (
                   <Badge className="bg-accent text-accent-foreground">
                     {i18n('settings.models.defaultProvider')}
                   </Badge>
                 )}
               </div>
-              <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 max-sm:opacity-100">
+              <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 [&>button:hover]:bg-workspace-control">
                 {activeModelId !== model.id && (
                   <Button
                     variant="ghost"
+                    size="sm"
                     disabled={busy}
                     onClick={() =>
                       void perform(
@@ -365,38 +379,30 @@ export function ModelSettings({ models, activeModelId }: { models: ModelProfile[
               </div>
             </div>
 
-            <dl className="mt-4 grid gap-2 text-sm leading-5">
-              <div className="flex gap-3">
-                <dt className="w-16 shrink-0 text-muted-foreground">
-                  {i18n('settings.models.fields.urlTitle')}
-                </dt>
-                <dd className="m-0 min-w-0 break-all text-ink">{model.baseURL}</dd>
-              </div>
-              <div className="flex gap-3">
-                <dt className="w-16 shrink-0 text-muted-foreground">
-                  {i18n('settings.models.availableTitle')}
-                </dt>
-                <dd className="m-0 min-w-0 leading-5 text-ink">
-                  {model.modelIds.join('、')}
-                  <span className="ml-2 text-muted-foreground">
-                    {i18n('settings.models.availableCount', [model.modelIds.length])}
-                  </span>
-                </dd>
-              </div>
+            <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5 text-sm leading-5">
+              <dt className="text-muted-foreground">{i18n('settings.models.fields.urlTitle')}</dt>
+              <dd className="m-0 wrap-anywhere text-ink">{model.baseURL}</dd>
+              <dt className="text-muted-foreground">{i18n('settings.models.availableTitle')}</dt>
+              <dd className="m-0 wrap-anywhere text-ink">
+                {model.modelIds.join('、')}
+                <span className="ml-2 inline-block text-muted-foreground">
+                  {i18n('settings.models.availableCount', [model.modelIds.length])}
+                </span>
+              </dd>
             </dl>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-sm text-muted-foreground">
-                {i18n('settings.models.updatedAt', [new Date(model.updatedAt).toLocaleString(i18n.locale)])}
-              </span>
-              {activeModelId === model.id && (
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <div className="grid gap-1">
-                    <span>{i18n('settings.models.defaultModelTitle')}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {i18n('settings.models.defaultModelDescription')}
-                    </span>
-                  </div>
+            <time dateTime={model.updatedAt} className="text-xs text-muted-foreground">
+              {i18n('settings.models.updatedAt', [new Date(model.updatedAt).toLocaleString(i18n.locale)])}
+            </time>
+            {activeModelId === model.id && (
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line/80 pt-3">
+                <div className="grid min-w-[min(100%,9rem)] flex-1 gap-1 text-sm">
+                  <span className="font-medium">{i18n('settings.models.defaultModelTitle')}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {i18n('settings.models.defaultModelDescription')}
+                  </span>
+                </div>
+                <div className="w-42 max-w-full">
                   <SelectField
                     aria-label={i18n('settings.models.defaultModelTitle')}
                     value={model.model}
@@ -410,8 +416,8 @@ export function ModelSettings({ models, activeModelId }: { models: ModelProfile[
                     options={model.modelIds.map((id) => ({ value: id, label: id }))}
                   />
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </article>
         ))}
       </div>
@@ -456,6 +462,6 @@ export function ModelSettings({ models, activeModelId }: { models: ModelProfile[
           {i18n('settings.models.deleteDescription', [deleting?.name])}
         </p>
       </Modal>
-    </section>
+    </div>
   );
 }

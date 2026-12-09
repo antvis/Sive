@@ -30,6 +30,8 @@ export const PREVIEW_PAGE_SIZES = [50, 100, 200] as const;
 
 export const DEFAULT_PREVIEW_PAGE_SIZE = 100;
 
+export const INTERFACE_FONT_SIZES = { small: 13, default: 14, large: 15 } as const;
+
 export type Preferences = {
   language: 'zh-CN' | 'en-US';
   theme: { mode: 'light' | 'dark' | 'system'; fontSize: number };
@@ -42,7 +44,7 @@ export type Preferences = {
 
 export const DEFAULT_PREFERENCES = {
   language: 'zh-CN',
-  theme: { mode: 'system', fontSize: 13 },
+  theme: { mode: 'system', fontSize: INTERFACE_FONT_SIZES.default },
   agent: { maxSteps: 10 },
   strategy: { type: 'direct' },
   engine: {

@@ -144,7 +144,7 @@ function ProfileFields({ model, stats }: { model: Model; stats: ReturnType<typeo
                   return (
                     <tr key={field.name}>
                       <td className="break-words">
-                        <code>{field.name}</code>
+                        {field.name}
                       </td>
                       <td className="text-right break-words tabular-nums">{formatMetric(field.count)}</td>
                       <td className="text-right tabular-nums">
@@ -233,7 +233,7 @@ function ProfileFields({ model, stats }: { model: Model; stats: ReturnType<typeo
                   className="max-[520px]:grid max-[520px]:grid-cols-3 max-[520px]:border-b max-[520px]:border-border max-[520px]:py-2"
                 >
                   <td className="break-words max-[520px]:col-span-3">
-                    <code>{column.name}</code>
+                    {column.name}
                   </td>
                   {numericMetrics.map(([key, labelKey]) => {
                     const value = column.metrics[key];
@@ -306,7 +306,7 @@ export function ProfileTool({ profile: { models } }: { profile: Profile }) {
           const stats = summaries[index];
           const heading = (
             <>
-              <code className="min-w-0 break-words text-sm font-semibold">{model.name}</code>
+              <span className="min-w-0 break-words text-sm font-semibold">{model.name}</span>
               <span className="ml-auto text-xs text-muted-foreground">
                 {stats.rowCount === undefined
                   ? i18n('profile.summary.rowCountUnavailable')

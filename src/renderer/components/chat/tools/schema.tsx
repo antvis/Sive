@@ -47,10 +47,10 @@ function SchemaFields({ model }: { model: Schema['models'][number] }) {
           {columns.map((column) => (
             <tr key={column.name}>
               <td className="break-words">
-                <code>{column.name}</code>
+                {column.name}
               </td>
               <td className="break-words text-muted-foreground">
-                <code>{column.type}</code>
+                {column.type}
               </td>
               <td>
                 <span className="flex flex-wrap gap-x-1.5 gap-y-[3px]">
@@ -122,7 +122,7 @@ export function SchemaTool({ schema }: { schema: Schema }) {
       {models.length === 1 ? (
         <div data-schema-table={models[0].name} className="grid min-w-0 scroll-mt-4 gap-2">
           <p className="m-0 text-sm font-semibold">
-            <code>{models[0].name}</code>
+            {models[0].name}
           </p>
           <SchemaFields model={models[0]} />
         </div>
@@ -141,7 +141,7 @@ export function SchemaTool({ schema }: { schema: Schema }) {
                 className="scroll-mt-4"
               >
                 <CollapsibleRowTrigger>
-                  <code className="min-w-0 break-words text-sm font-semibold">{model.name}</code>
+                  <span className="min-w-0 break-words text-sm font-semibold">{model.name}</span>
                   <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                     {i18n('profile.summary.columnCount', [model.columns.length])}
                   </span>
@@ -178,9 +178,9 @@ export function SchemaTool({ schema }: { schema: Schema }) {
               {relationships.map((relationship) => (
                 <li key={relationship.name} className="min-w-0 py-2">
                   <div className="flex flex-wrap items-center gap-1.5 text-sm">
-                    <code className="break-words">{relationship.models[0]}</code>
+                    <span className="break-words">{relationship.models[0]}</span>
                     <span aria-hidden="true">{relationship.joinType === 'ONE_TO_ONE' ? '↔' : '→'}</span>
-                    <code className="break-words">{relationship.models[1]}</code>
+                    <span className="break-words">{relationship.models[1]}</span>
                     <span className="ml-1 text-xs text-muted-foreground">
                       {relationship.joinType === 'ONE_TO_ONE'
                         ? i18n('schema.relationships.oneToOne')

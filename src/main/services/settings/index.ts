@@ -2,7 +2,7 @@ import type { Repositories } from '../../db/repository';
 import type { DBConnection } from '../../db/repository/db-connection';
 import type { ActiveModel } from '../../db/repository/setting-repo';
 import type { Preferences } from '@shared/api';
-import { DEFAULT_PREFERENCES } from '../../../shared/api';
+import { DEFAULT_PREFERENCES, INTERFACE_FONT_SIZES } from '../../../shared/api';
 import type { DuckDBEngineConfig } from '../../../shared/api';
 
 // 界面语言
@@ -19,6 +19,11 @@ const ENGINE_KEY = 'engine';
 const DIAGNOSTICS_KEY = 'diagnostics';
 // 自动检查更新设置
 const AUTO_CHECK_UPDATES_KEY = 'autoCheckUpdates';
+
+function normalizeFontSize(fontSize: number = INTERFACE_FONT_SIZES.default) {
+  if (!Number.isFinite(fontSize)) return INTERFACE_FONT_SIZES.default;
+  return Math.min(INTERFACE_FONT_SIZES.large, Math.max(INTERFACE_FONT_SIZES.small, Math.round(fontSize)));
+}
 
 /**
  * Store several types of configurations separately,
@@ -55,7 +60,10 @@ export class SettingsService {
       boolean | undefined;
     return {
       language: language ?? DEFAULT_PREFERENCES.language,
-      theme: { ...DEFAULT_PREFERENCES.theme, ...theme },
+      theme: {
+        mode: theme?.mode ?? DEFAULT_PREFERENCES.theme.mode,
+        fontSize: normalizeFontSize(theme?.fontSize),
+      },
       agent: { ...DEFAULT_PREFERENCES.agent, ...agent },
       strategy: { ...DEFAULT_PREFERENCES.strategy, ...strategy },
       engine: { ...DEFAULT_PREFERENCES.engine, ...engine },
@@ -66,7 +74,10 @@ export class SettingsService {
 
   savePreferences(preferences: Preferences) {
     this.set(LANGUAGE_KEY, preferences.language);
-    this.set(THEME_KEY, preferences.theme);
+    this.set(THEME_KEY, {
+      ...preferences.theme,
+      fontSize: normalizeFontSize(preferences.theme.fontSize),
+    });
     this.set(AGENT_KEY, preferences.agent);
     this.set(STRATEGY_KEY, preferences.strategy);
     this.set(ENGINE_KEY, preferences.engine);
