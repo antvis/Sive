@@ -1,0 +1,27 @@
+src/renderer/components/chat/welcome.tsx
+  s_83f9e81e30f9c8::t_585e051bfbc223 24,26
+src/renderer/components/chat/chat.tsx
+  s_83f9e81e30f9c8::t_585e051bfbc223 257
+src/renderer/pages/datasets/index.tsx
+  s_83f9e81e30f9c8::t_7f13f6c30e99d3 252
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dbfa9ed4fe028178c17e228663ff49aeeb6aadf8",
+  "prompts": {},
+  "sessions": {
+    "s_83f9e81e30f9c8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24fd0-afd2-7190-a211-5b8040952cfe",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_585e051bfbc223": 1,
+    "t_7f13f6c30e99d3": 4
+  }
+}

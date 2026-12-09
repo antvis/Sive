@@ -1,0 +1,22 @@
+site/index.html
+  s_54b9edc31a2f7f::t_b3200ce5a4ccbb 105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7347ed09918048023a34418b386315b41c17c341",
+  "prompts": {},
+  "sessions": {
+    "s_54b9edc31a2f7f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24f81-209b-7573-a352-0a36377e7207",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_b3200ce5a4ccbb": 7
+  }
+}

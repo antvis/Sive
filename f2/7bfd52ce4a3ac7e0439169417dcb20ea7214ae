@@ -1,0 +1,73 @@
+src/renderer/pages/settings/AppearanceSettings.tsx
+  s_41cf3dd5b1b3b1::t_49b3334f6dcea2 4,15,97
+  s_41cf3dd5b1b3b1::t_115152f777d698 11-14,103-105
+  s_41cf3dd5b1b3b1::t_ebb126d6aae7e2 89-91,93-95,99,102,106
+src/renderer/index.html
+  s_91ecaba9c7802b::t_6799ac968c9d61 2
+tests/main/services/settings.test.ts
+  s_41cf3dd5b1b3b1::t_e83afd6ce96bd6 22-41
+src/renderer/components/ui/sidebar.tsx
+  s_91ecaba9c7802b::t_6799ac968c9d61 13,22
+src/renderer/components/WorkspaceSidebar.tsx
+  s_41cf3dd5b1b3b1::t_77d46dfc10c4a1 336,361,370,374,460,489
+  s_91ecaba9c7802b::t_6799ac968c9d61 289
+  s_41cf3dd5b1b3b1::t_4a040ad5739040 503
+src/renderer/styles.css
+  s_41cf3dd5b1b3b1::t_49b3334f6dcea2 42
+  s_41cf3dd5b1b3b1::t_77d46dfc10c4a1 60
+src/main/services/settings/index.ts
+  s_41cf3dd5b1b3b1::t_49b3334f6dcea2 5,23-27,63-66,77-80
+src/shared/api.ts
+  s_41cf3dd5b1b3b1::t_49b3334f6dcea2 33-34,47
+src/main/services/model/index.ts
+  s_91ecaba9c7802b::t_94f45835da1692 153-165
+src/renderer/components/AppShell.tsx
+  s_41cf3dd5b1b3b1::t_df7d6f2294fa6d 28
+src/renderer/components/chat/tools/profile.tsx
+  s_41cf3dd5b1b3b1::t_c3b9118003f6ae 147,236,309
+src/renderer/components/chat/tools/schema.tsx
+  s_41cf3dd5b1b3b1::t_46474e2627ba20 50,53,125,144,181,183
+src/renderer/pages/datasets/datasetDialogs/GitHubDialog.tsx
+  s_41cf3dd5b1b3b1::t_b6ff47df52cc61 143,145
+src/renderer/pages/settings/ModelSettings.tsx
+  s_91ecaba9c7802b::t_52e1b3bd096259 5,287-295,316-317,323-327,329,331-336,343,347,382-391,394-405,419-420,465
+src/renderer/pages/settings/index.tsx
+  s_91ecaba9c7802b::t_a5835ff4a18242 123-135,183,187
+src/renderer/pages/snippets/index.tsx
+  s_41cf3dd5b1b3b1::t_9801bb33a08bb9 69
+tests/main/services/model.test.ts
+  s_91ecaba9c7802b::t_2654c4deeede57 1-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f27bfd52ce4a3ac7e0439169417dcb20ea7214ae",
+  "prompts": {},
+  "sessions": {
+    "s_41cf3dd5b1b3b1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25858-a1fa-70d0-af4e-05b3b903c4ca",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    },
+    "s_91ecaba9c7802b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a258b3-062c-7873-8f75-3affbd0a5c06",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_115152f777d698": 16,
+    "t_304bbc4577a077": 25,
+    "t_49b3334f6dcea2": 11,
+    "t_6799ac968c9d61": 2,
+    "t_77d46dfc10c4a1": 5,
+    "t_8a79931004bd05": 24,
+    "t_e83afd6ce96bd6": 11
+  }
+}
