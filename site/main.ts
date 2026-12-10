@@ -5,16 +5,7 @@ document.querySelector<HTMLElement>('#year')!.textContent = String(new Date().ge
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function initScrollEffects() {
-  const navDownload = document.querySelector<HTMLElement>('.nav-download')!;
-  if (typeof IntersectionObserver !== 'function') {
-    navDownload.hidden = false;
-    return;
-  }
-
-  const heroCopyObserver = new IntersectionObserver(([entry]) => {
-    navDownload.hidden = entry.boundingClientRect.bottom > 0;
-  });
-  heroCopyObserver.observe(document.querySelector('.hero-copy')!);
+  if (typeof IntersectionObserver !== 'function') return;
 
   const scenes = [...document.querySelectorAll<HTMLElement>('.demo-scene')];
   const chapterNav = document.querySelector<HTMLElement>('.chapter-progress')!;
@@ -41,6 +32,8 @@ function initScrollEffects() {
     { threshold: 0.2 },
   );
   storyBounds.observe(document.querySelector<HTMLElement>('.hero')!);
+  const homeBlog = document.querySelector<HTMLElement>('.home-blog');
+  if (homeBlog) storyBounds.observe(homeBlog);
   storyBounds.observe(document.querySelector<HTMLElement>('.download')!);
 
   // Keep complete heading text in the DOM for layout and screen readers.

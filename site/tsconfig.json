@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node"],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": [
+    "blog.config.ts",
+    "layout.config.tsx",
+    "i18n.ts",
+    "vite.config.ts",
+    "content/**/*.ts",
+    "components/**/*.ts",
+    "components/**/*.tsx"
+  ]
+}

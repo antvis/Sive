@@ -4,10 +4,12 @@ pnpm-lock.yaml
 
 # Build and test outputs
 dist/
+/site/blog/
 dist-electron/
 release/
 coverage/
 *.tsbuildinfo
+artifacts/agent-evals
 
 # Local component preview
 /.debug/
