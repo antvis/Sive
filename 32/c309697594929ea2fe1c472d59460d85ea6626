@@ -1,0 +1,26 @@
+site/style.css
+  s_84d2b2e0587ad8::t_7449a9778be2aa 141,144,148-157,1096-1099,1136-1141
+site/components/header.tsx
+  s_84d2b2e0587ad8::t_d340756a0bfae4 15-19
+  s_84d2b2e0587ad8::t_7449a9778be2aa 20-23,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "32c309697594929ea2fe1c472d59460d85ea6626",
+  "prompts": {},
+  "sessions": {
+    "s_84d2b2e0587ad8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a259b6-2c75-7ba3-9b26-e321671facbe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_7449a9778be2aa": 21,
+    "t_d340756a0bfae4": 21
+  }
+}
