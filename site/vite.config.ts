@@ -1,5 +1,9 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type ViteDevServer } from 'vite';
+import { blog } from './blog.config.ts';
+import { siteLayout } from './layout.config.tsx';
+
+const { pages, plugin } = blog();
 
 function serveChinesePage({ middlewares }: Pick<ViteDevServer, 'middlewares'>) {
   middlewares.use((request, _response, next) => {
@@ -12,6 +16,8 @@ export default defineConfig({
   appType: 'mpa',
   base: './',
   plugins: [
+    siteLayout(),
+    plugin,
     {
       name: 'chinese-page',
       configureServer: serveChinesePage,
@@ -37,6 +43,7 @@ export default defineConfig({
       input: [
         fileURLToPath(new URL('./index.html', import.meta.url)),
         fileURLToPath(new URL('./zh/index.html', import.meta.url)),
+        ...pages.map((page) => fileURLToPath(new URL(page, import.meta.url))),
       ],
     },
     target: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],

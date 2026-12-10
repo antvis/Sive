@@ -5,16 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Sive 是 AntV 出品的开源 AI 数据管理与分析桌面工作台。连接你的数据，用自然语言提问，让洞察清晰浮现。"
+      content="Sive 是 AntV 出品、基于 AVA 的开源 AI 数据分析桌面工作台。连接文件和数据库，用自然语言分析，核对查询过程，将结果整理为图表与数据笔记。"
     />
     <meta name="theme-color" content="#ffffff" />
     <meta property="og:title" content="Sive · AntV AI 数据管理与分析桌面工作台" />
-    <meta property="og:description" content="连接数据，自然提问从一个问题，到看得见的洞察" />
+    <meta property="og:description" content="连接文件和数据库，用自然语言分析，让每个结论有据可查。" />
     <title>Sive · AntV AI 数据管理与分析桌面工作台</title>
+    <link rel="canonical" href="https://sive.antv.vision/zh/" />
     <link rel="alternate" hreflang="en" href="https://sive.antv.vision/" />
     <link rel="alternate" hreflang="zh-CN" href="https://sive.antv.vision/zh/" />
     <link rel="icon" href="../assets/sive.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="../blog.css" />
     <script type="module" src="../main.ts"></script>
   </head>
   <body>
@@ -22,11 +24,6 @@
     <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></symbol>
-        <symbol id="i-language" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9" />
-          <ellipse cx="12" cy="12" rx="4" ry="9" />
-          <path d="M3 12h18" />
-        </symbol>
         <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></symbol>
         <symbol id="i-apple" viewBox="0 0 24 24">
           <path
@@ -63,37 +60,7 @@
       </defs>
     </svg>
 
-    <header class="header">
-      <div class="nav-wrap">
-        <a class="logo" href="#" aria-label="AntV Sive 首页"
-          ><img
-            src="https://mdn.alipayobjects.com/huamei_qa8qxu/afts/img/A*A-lcQbVTpjwAAAAAAAAAAAAADmJ7AQ/original"
-            alt="AntV"
-            width="82"
-            height="28"
-          /><span class="logo-divider" aria-hidden="true"></span
-          ><span class="logo-product"
-            ><img src="../assets/sive.svg" alt="" width="25" height="25" /><span>Sive</span></span
-          ></a
-        >
-        <div class="header-actions">
-          <a class="button nav-cta nav-download" href="#download" hidden>
-            下载 <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
-          </a>
-          <a
-            class="header-github"
-            aria-label="GitHub"
-            href="https://github.com/antvis/Sive"
-            target="_blank"
-            rel="noreferrer"
-            ><img src="../assets/icons/github.svg" alt="" width="19" height="19" /><span>GitHub</span></a
-          >
-          <a class="language-switch" href="/" hreflang="en" aria-label="切换到英文" title="English">
-            <svg class="icon" aria-hidden="true"><use href="#i-language" /></svg>
-          </a>
-        </div>
-      </div>
-    </header>
+    <!-- site-header -->
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
@@ -249,6 +216,8 @@
         </div>
       </section>
 
+      <!-- blog-preview -->
+
       <section class="section download" id="download" aria-labelledby="download-title">
         <div class="download-decor" aria-hidden="true"></div>
         <span class="download-mascot"><img src="../assets/sive.svg" alt="" /></span>
@@ -279,70 +248,6 @@
         ><a href="#insight" aria-label="第 4 步：看见洞察"><span></span></a>
       </nav>
     </main>
-    <footer class="footer">
-      <div class="footer-main">
-        <div class="footer-brand">
-          <a class="logo" href="#" aria-label="返回 AntV Sive 首页"
-            ><img
-              src="https://mdn.alipayobjects.com/huamei_qa8qxu/afts/img/A*A-lcQbVTpjwAAAAAAAAAAAAADmJ7AQ/original"
-              alt="AntV"
-              width="82"
-              height="28"
-            /><span class="logo-divider" aria-hidden="true"></span
-            ><span class="logo-product"
-              ><img src="../assets/sive.svg" alt="" width="25" height="25" /><span>Sive</span></span
-            ></a
-          >
-          <p>AntV 开源 AI 数据管理与分析桌面工作台</p>
-          <a class="footer-powered" href="https://ava.antv.vision/zh/" target="_blank" rel="noreferrer"
-            >由 AVA 驱动 <span aria-hidden="true">↗</span></a
-          >
-        </div>
-        <nav class="footer-links" aria-label="页脚导航">
-          <div>
-            <h3>产品</h3>
-            <a href="#connect">连接数据</a><a href="#ask">对话分析</a><a href="#analyze">分析溯源</a
-            ><a href="#insight">图表洞察</a>
-          </div>
-          <div>
-            <h3>项目</h3>
-            <a href="#download">下载 Sive</a
-            ><a
-              href="https://github.com/antvis/Sive/blob/main/README.zh-CN.md"
-              target="_blank"
-              rel="noreferrer"
-              >项目介绍</a
-            ><a href="https://github.com/antvis/Sive/releases" target="_blank" rel="noreferrer">版本更新</a
-            ><a href="https://github.com/antvis/Sive/blob/main/LICENSE" target="_blank" rel="noreferrer"
-              >开源协议</a
-            >
-          </div>
-          <div>
-            <h3>社区</h3>
-            <a href="https://github.com/antvis/Sive" target="_blank" rel="noreferrer">GitHub</a
-            ><a href="https://github.com/antvis/Sive/issues" target="_blank" rel="noreferrer">问题与建议</a
-            ><a
-              href="https://github.com/antvis/Sive/blob/main/README.zh-CN.md#-参与贡献"
-              target="_blank"
-              rel="noreferrer"
-              >参与贡献</a
-            >
-          </div>
-          <div>
-            <h3>AntV 生态</h3>
-            <a href="https://antv.antgroup.com/" target="_blank" rel="noreferrer">AntV</a
-            ><a href="https://ava.antv.vision/zh/" target="_blank" rel="noreferrer">AVA</a
-            ><a href="https://g2.antv.vision/" target="_blank" rel="noreferrer">G2</a
-            ><a href="https://g6.antv.vision/" target="_blank" rel="noreferrer">G6</a
-            ><a href="https://gpt-vis.antv.vision/" target="_blank" rel="noreferrer">GPT-Vis</a
-            ><a href="https://infographic.antv.vision/" target="_blank" rel="noreferrer">Infographic</a>
-          </div>
-        </nav>
-      </div>
-      <div class="footer-bottom">
-        <span>© <span id="year">2026</span> AntV AI Visualization Team</span
-        ><span class="footer-tagline">See it Live, Share it Real.</span>
-      </div>
-    </footer>
+    <!-- site-footer -->
   </body>
 </html>

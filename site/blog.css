@@ -1,0 +1,366 @@
+/* Blog pages and homepage article previews. */
+.back-link,
+.post-read,
+.home-blog-heading > a {
+  color: var(--accent);
+}
+.home-blog,
+.article-page {
+  margin-inline: auto;
+}
+.home-blog {
+  width: min(1120px, calc(100% - 64px));
+  padding-block: 88px 32px;
+}
+.home-blog-heading {
+  margin-bottom: 36px;
+}
+.home-blog-heading h2 {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+.home-blog-heading p {
+  color: var(--muted);
+  margin-block: 12px 18px;
+  line-height: 1.8;
+}
+.home-blog-heading > a {
+  display: inline-block;
+  padding-block: 8px;
+  font-size: 14px;
+}
+.home-posts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+}
+.post-cover {
+  background: #f0f4f7;
+  border-radius: 12px;
+  padding: 20px;
+  overflow: hidden;
+}
+.post-cover img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: contain;
+  border-radius: 5px;
+}
+.post-copy h2 {
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+.post-copy > p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.85;
+  margin-top: 12px;
+}
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-block: 22px 12px;
+}
+.post-meta > :first-child {
+  color: var(--accent);
+}
+.post-read {
+  display: inline-flex;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 13px;
+}
+.post-link {
+  display: block;
+  border-radius: 12px;
+}
+.post-link:hover h2 {
+  color: var(--accent);
+}
+.article-page {
+  width: min(968px, calc(100% - 64px));
+  padding-top: 140px;
+  padding-bottom: 88px;
+}
+.blog-index {
+  width: min(800px, calc(100% - 80px));
+  min-height: 65vh;
+  margin-inline: auto;
+  padding-block: 128px 88px;
+}
+.blog-intro {
+  margin-bottom: 32px;
+}
+.blog-intro h1 {
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.blog-intro > p:last-child {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.post-list {
+  border-top: 1px solid var(--line);
+}
+.post-list .post-card {
+  padding-block: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.post-list .post-link {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+.post-list .post-cover {
+  padding: 0;
+  border-radius: 6px;
+}
+.post-list .post-cover img {
+  display: block;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border-radius: 0;
+}
+.post-list .post-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.post-list .post-meta {
+  order: 1;
+  gap: 8px 12px;
+  margin-block: 12px 0;
+  font-size: 11px;
+}
+.post-list .post-copy h2 {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+  line-height: 1.45;
+}
+.post-list .post-copy > p {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.post-list .post-read {
+  display: none;
+}
+.article-header {
+  max-width: 760px;
+  margin-bottom: 48px;
+}
+.back-link {
+  display: inline-block;
+  font-size: 14px;
+  padding-block: 10px;
+}
+.article-header h1 {
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.article-header > p {
+  font-size: 18px;
+  color: var(--muted);
+  line-height: 1.85;
+  margin-top: 20px;
+}
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 176px;
+  gap: 32px;
+  align-items: start;
+}
+.article-prose {
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+.article-prose p,
+.article-prose ul,
+.article-prose ol,
+.article-prose blockquote,
+.article-prose table {
+  margin-bottom: 24px;
+}
+.article-prose h2 {
+  margin-block: 40px 18px;
+  font-size: 25px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.article-prose h3 {
+  margin-block: 28px 12px;
+  font-size: 20px;
+}
+.article-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.article-prose img {
+  display: block;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-block: 32px;
+}
+.article-prose blockquote {
+  margin-inline: 0;
+  padding: 20px 24px;
+  border-left: 3px solid var(--accent);
+  background: #f3f6f9;
+}
+.article-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+.article-prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.article-prose th,
+.article-prose td {
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 16px;
+  min-width: 120px;
+}
+.article-prose pre {
+  overflow-x: auto;
+  padding: 20px;
+  background: #f3f6f9;
+  border-radius: 10px;
+}
+.article-toc {
+  position: sticky;
+  top: 110px;
+  border-left: 1px solid var(--line);
+  padding-inline-start: 16px;
+  overflow-wrap: anywhere;
+}
+.article-toc h2 {
+  font-size: 13px;
+  font-weight: 550;
+  margin-bottom: 16px;
+}
+.article-toc a {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  padding-block: 8px;
+}
+.article-toc a:hover {
+  color: var(--accent);
+}
+.related-posts {
+  border-top: 1px solid var(--line);
+  margin-block: 56px 28px;
+  padding-top: 32px;
+}
+.related-posts > h2 {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 24px;
+}
+.related-posts > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+.related-posts a {
+  display: block;
+  padding: 20px;
+  background: #f3f6f9;
+  border-radius: 10px;
+}
+.related-posts span {
+  font-size: 13px;
+  color: var(--accent);
+}
+.related-posts h3 {
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 500;
+  margin-block: 12px;
+}
+@media (max-width: 900px) {
+  .article-page {
+    max-width: 760px;
+  }
+  .article-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .article-toc {
+    position: static;
+    order: -1;
+  }
+}
+@media (max-width: 760px) {
+  .blog-index {
+    width: calc(100% - 40px);
+    padding-block: 108px 64px;
+  }
+  .blog-intro h1 {
+    font-size: 30px;
+  }
+  .post-list .post-card {
+    padding-block: 20px;
+  }
+  .post-list .post-link {
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+  }
+  .post-list .post-meta {
+    gap: 6px 10px;
+    font-size: 10px;
+  }
+  .post-list .post-copy h2 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 600px) {
+  .home-blog,
+  .article-page {
+    width: calc(100% - 40px);
+  }
+  .home-blog {
+    padding-top: 56px;
+  }
+  .home-posts,
+  .related-posts > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .article-page {
+    padding-block: 104px 56px;
+  }
+  .post-cover {
+    padding: 14px;
+  }
+  .article-header {
+    margin-bottom: 32px;
+  }
+  .article-header > p {
+    font-size: 16px;
+  }
+}
