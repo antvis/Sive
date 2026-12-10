@@ -34,7 +34,7 @@ type ExecutableTool<T extends Tool = Tool> = T & Required<Pick<T, 'execute'>>;
 
 type AnalysisTools = Record<'source' | 'schema' | 'profile' | 'semantic', ExecutableTool> & {
   analyze: ExecutableTool<Tool<{ query: string }, AnalysisToolOutput, ToolOptions>>;
-  visualize: ExecutableTool<Tool<{ analysisId: string }, SnippetContent | null>>;
+  visualize: ExecutableTool<Tool<{ analysisId: string; chartContext?: string }, SnippetContent | null>>;
 };
 
 export function createTools(
@@ -123,13 +123,35 @@ export function createTools(
     }),
     visualize: tool({
       description: 'Create a chart for a relevant analysis result using the analysisId returned by analyze.',
-      inputSchema: z.object({ analysisId: z.string().min(1) }),
-      async execute({ analysisId }, { abortSignal, messages }): Promise<SnippetContent | null> {
+      inputSchema: z.object({
+        analysisId: z.string().min(1),
+        chartContext: z
+          .string()
+          .trim()
+          .optional()
+          .describe('For follow-ups, describe what to keep from the previous chart. Omit for a new request.'),
+      }),
+      async execute({ analysisId, chartContext }, { abortSignal, messages }): Promise<SnippetContent | null> {
         const analysis = requireAnalysisResult(messages, analysisId);
-        const visualization = await ava.visualize(analysis);
-        if (!visualization) return null;
+        if (!analysis.data.length) return null;
 
         const question = getTextFromLastUserMessage(messages)?.trim() || analysis.query;
+        const query = [
+          `用户要求：${question}`,
+          chartContext && `沿用的绘图要求：${chartContext}`,
+          analysis.query !== question && `分析口径：${analysis.query}`,
+        ]
+          .filter(Boolean)
+          .join('\n\n');
+        const visualization = await ava.visualize({ query, data: analysis.data });
+        if (!visualization) {
+          throw new Error(
+            language === 'zh-CN'
+              ? '查询有数据，但未生成图表。'
+              : 'The query returned data, but no chart was generated.',
+          );
+        }
+
         const spec = visualization.config;
         const title = (typeof spec !== 'string' && spec.title) || question;
         const formatted = await generateSnippet({
@@ -152,7 +174,12 @@ export function createTools(
         };
       },
       toModelOutput({ output }) {
-        if (!output) return { type: 'json', value: null };
+        // Historical null outputs do not distinguish empty rows from a missing chart.
+        if (!output)
+          return {
+            type: 'text',
+            value: 'No chart was generated. If the linked analysis has no rows, report no matching data.',
+          };
         const { trace: _trace, ...content } = output;
         return { type: 'json', value: JSON.parse(JSON.stringify(content)) };
       },
