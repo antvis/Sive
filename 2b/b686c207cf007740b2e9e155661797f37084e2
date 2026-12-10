@@ -1,0 +1,36 @@
+src/main/ai/snippet-agent.ts
+  s_d8f799d9a5a53d::t_6494955c7cc074 3-4,37,40,43,62,64-65,74-75
+  s_d8f799d9a5a53d::t_223fed870c5064 50,54
+  s_d8f799d9a5a53d::t_96ff1e5b43386e 14,21,27-28,52,63,66-73
+src/main/ai/tools.ts
+  s_d8f799d9a5a53d::t_6494955c7cc074 160,163
+src/main/ai/agent.ts
+  s_d8f799d9a5a53d::t_e219807fc588dc 38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2bb686c207cf007740b2e9e155661797f37084e2",
+  "prompts": {},
+  "sessions": {
+    "s_d8f799d9a5a53d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ed2-722d-7ae0-8fee-daca2088094b",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_06ddf604dad6aa": 3,
+    "t_105e77abe036ca": 3,
+    "t_223fed870c5064": 3,
+    "t_2f2c598894fff1": 2,
+    "t_6494955c7cc074": 3,
+    "t_70016c5375ad04": 3,
+    "t_855d120ddd9349": 3,
+    "t_afacf608969615": 3,
+    "t_b716c997235f9b": 2
+  }
+}
