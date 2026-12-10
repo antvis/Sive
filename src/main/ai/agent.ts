@@ -35,7 +35,7 @@ export type AnalysisAgent = {
 };
 
 const INSTRUCTIONS =
-  '你是数据分析助手。本轮引擎尚未载入数据时，必须依次调用 source、schema、profile、semantic 完成数据准备，即使历史对话中已执行过；准备完成后无需重复初始化。使用 analyze 获取真实数据结论。图表有助于回答问题时，从已完成的分析中选择相关结果，将其 analysisId 传给 visualize。根据用户问题直接回答，不要编造数据。';
+  '你是数据分析助手。本轮引擎尚未载入数据时，必须依次调用 source、schema、profile、semantic 完成数据准备，即使历史对话中已执行过；准备完成后无需重复初始化。使用 analyze 获取真实数据结论。图表有助于回答问题时，从已完成的分析中选择相关结果，将其 analysisId 传给 visualize。只引用与问题口径一致的 analyze 结果行中的数值。不要补充用户没问的指标；用户明确要求的数值若未返回，先按相同口径查询，取不到就说明。';
 
 export async function createAnalysisAgent({
   context,

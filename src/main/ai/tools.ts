@@ -157,10 +157,10 @@ export function createTools(
         const formatted = await generateSnippet({
           model,
           question,
-          query: analysis.query,
+          analysis,
           title,
-          summary: analysis.text,
           spec,
+          language,
           abortSignal,
         });
         return {
