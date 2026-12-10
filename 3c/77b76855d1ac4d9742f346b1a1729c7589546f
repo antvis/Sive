@@ -1,0 +1,22 @@
+.gitignore
+  s_d8f799d9a5a53d::t_d35d8df10fd462 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3c77b76855d1ac4d9742f346b1a1729c7589546f",
+  "prompts": {},
+  "sessions": {
+    "s_d8f799d9a5a53d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ed2-722d-7ae0-8fee-daca2088094b",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_58f22666181767": 3
+  }
+}
