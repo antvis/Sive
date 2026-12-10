@@ -34,9 +34,7 @@ type ExecutableTool<T extends Tool = Tool> = T & Required<Pick<T, 'execute'>>;
 
 type AnalysisTools = Record<'source' | 'schema' | 'profile' | 'semantic', ExecutableTool> & {
   analyze: ExecutableTool<Tool<{ query: string }, AnalysisToolOutput, ToolOptions>>;
-  visualize: ExecutableTool<
-    Tool<{ analysisId: string; priorChartRequirements?: string }, SnippetContent | null>
-  >;
+  visualize: ExecutableTool<Tool<{ analysisId: string; chartContext?: string }, SnippetContent | null>>;
 };
 
 export function createTools(
@@ -127,25 +125,20 @@ export function createTools(
       description: 'Create a chart for a relevant analysis result using the analysisId returned by analyze.',
       inputSchema: z.object({
         analysisId: z.string().min(1),
-        priorChartRequirements: z
+        chartContext: z
           .string()
           .trim()
           .optional()
-          .describe(
-            'For follow-ups only: carry over chart requirements that still apply, such as the previous chart type, axes or grouping. Omit for a new request.',
-          ),
+          .describe('For follow-ups, describe what to keep from the previous chart. Omit for a new request.'),
       }),
-      async execute(
-        { analysisId, priorChartRequirements },
-        { abortSignal, messages },
-      ): Promise<SnippetContent | null> {
+      async execute({ analysisId, chartContext }, { abortSignal, messages }): Promise<SnippetContent | null> {
         const analysis = requireAnalysisResult(messages, analysisId);
         if (!analysis.data.length) return null;
 
         const question = getTextFromLastUserMessage(messages)?.trim() || analysis.query;
         const query = [
           `用户要求：${question}`,
-          priorChartRequirements && `沿用的绘图要求：${priorChartRequirements}`,
+          chartContext && `沿用的绘图要求：${chartContext}`,
           analysis.query !== question && `分析口径：${analysis.query}`,
         ]
           .filter(Boolean)
