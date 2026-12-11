@@ -19,6 +19,24 @@ export default defineConfig({
     siteLayout(),
     plugin,
     {
+      name: 'site-google-analytics',
+      apply: 'build',
+      transformIndexHtml: () => [
+        {
+          tag: 'script',
+          children: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          injectTo: 'head',
+        },
+        {
+          tag: 'script',
+          attrs: { async: true, src: 'https://www.googletagmanager.com/gtm.js?id=GTM-NNN8MN4X' },
+          injectTo: 'head',
+        },
+      ],
+    },
+    {
       name: 'chinese-page',
       configureServer: serveChinesePage,
       configurePreviewServer: serveChinesePage,
