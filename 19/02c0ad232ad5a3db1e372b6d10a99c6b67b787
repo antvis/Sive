@@ -1,0 +1,23 @@
+site/vite.config.ts
+  s_18417e7242d950::t_a755052e50509c 22-38
+  s_18417e7242d950::t_2d60a89d217838 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1902c0ad232ad5a3db1e372b6d10a99c6b67b787",
+  "prompts": {},
+  "sessions": {
+    "s_18417e7242d950": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2644d-95d1-7f10-b0fa-04af4027fb8d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_a755052e50509c": 1
+  }
+}
