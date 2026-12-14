@@ -1,6 +1,6 @@
 import { useI18n } from '../../i18n';
 import type { MessageKey } from '@shared/i18n';
-import { CpuIcon, PencilIcon, PlusIcon, RotateCwIcon, Trash2Icon } from 'lucide-react';
+import { CpuIcon, PlusIcon, RotateCwIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { toast } from 'sonner';
@@ -11,7 +11,7 @@ import { SelectField } from '../../components/ui/select';
 import type { ModelProfile, ModelTestProgress } from '../../types';
 import { errorMessage } from '../../utils';
 import { ModelPicker } from './ModelPicker';
-import { SettingField } from './SettingControls';
+import { SettingField, SettingsItemCard, SettingsListHeader } from './SettingControls';
 
 type Catalog = { baseURL: string; apiKey: string; ids: string[] };
 
@@ -321,64 +321,41 @@ export function ModelSettings({
 
   return (
     <div>
-      <header className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 [&>p]:col-span-full [&>p]:mt-0">
-        {heading}
-        {models.length > 0 && <div className="col-start-2 row-start-1">{addService}</div>}
-      </header>
+      <SettingsListHeader heading={heading} actions={models.length > 0 && addService} />
       {error && <p className="mt-0 text-sm text-danger">{error}</p>}
       <div className="grid grid-cols-1 gap-3">
         {models.map((model) => (
-          <article key={model.id} className="grid grid-cols-1 gap-3 rounded-lg bg-page p-4">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <div className="flex min-w-[min(100%,9rem)] flex-1 items-center gap-2">
-                <h2 className="m-0 truncate text-base font-semibold" title={model.name}>
-                  {model.name}
-                </h2>
-                {activeModelId === model.id && (
-                  <Badge className="bg-accent text-accent-foreground">
-                    {i18n('settings.models.defaultProvider')}
-                  </Badge>
-                )}
-              </div>
-              <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 [&>button:hover]:bg-workspace-control">
-                {activeModelId !== model.id && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={busy}
-                    onClick={() =>
-                      void perform(
-                        () => window.workbench.modelActivate(model.id),
-                        i18n('settings.models.notifications.defaultProviderUpdated'),
-                      )
-                    }
-                  >
-                    {i18n('settings.models.actions.setDefault')}
-                  </Button>
-                )}
+          <SettingsItemCard
+            key={model.id}
+            title={model.name}
+            disabled={busy}
+            onEdit={() => setEditing(model)}
+            onDelete={() => setDeleting(model)}
+            badge={
+              activeModelId === model.id && (
+                <Badge className="bg-accent text-accent-foreground">
+                  {i18n('settings.models.defaultProvider')}
+                </Badge>
+              )
+            }
+            actions={
+              activeModelId !== model.id && (
                 <Button
                   variant="ghost"
-                  size="icon-sm"
-                  aria-label={i18n('common.actions.editLabel', [model.name])}
-                  title={i18n('common.actions.editLabel', [model.name])}
+                  size="sm"
                   disabled={busy}
-                  onClick={() => setEditing(model)}
+                  onClick={() =>
+                    void perform(
+                      () => window.workbench.modelActivate(model.id),
+                      i18n('settings.models.notifications.defaultProviderUpdated'),
+                    )
+                  }
                 >
-                  <PencilIcon className="size-[16px]" aria-hidden />
+                  {i18n('settings.models.actions.setDefault')}
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={i18n('common.actions.deleteLabel', [model.name])}
-                  title={i18n('common.actions.deleteLabel', [model.name])}
-                  disabled={busy}
-                  onClick={() => setDeleting(model)}
-                >
-                  <Trash2Icon className="size-[16px]" aria-hidden />
-                </Button>
-              </div>
-            </div>
-
+              )
+            }
+          >
             <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5 text-sm leading-5">
               <dt className="text-muted-foreground">{i18n('settings.models.fields.urlTitle')}</dt>
               <dd className="m-0 wrap-anywhere text-ink">{model.baseURL}</dd>
@@ -418,7 +395,7 @@ export function ModelSettings({
                 </div>
               </div>
             )}
-          </article>
+          </SettingsItemCard>
         ))}
       </div>
       {!models.length && (

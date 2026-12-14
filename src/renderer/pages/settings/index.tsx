@@ -8,6 +8,7 @@ import {
   HardDriveIcon,
   InfoIcon,
   MonitorIcon,
+  PlugIcon,
   ShieldCheckIcon,
   XIcon,
 } from 'lucide-react';
@@ -21,6 +22,7 @@ import { AnalysisSettings } from './AnalysisSettings';
 import { AppearanceSettings } from './AppearanceSettings';
 import { ArchivedConversations } from './ArchivedConversations';
 import { ModelSettings } from './ModelSettings';
+import { McpSettings } from './McpSettings';
 import { PrivacySettings } from './PrivacySettings';
 import { StorageSettings } from './StorageSettings';
 
@@ -34,6 +36,11 @@ const sections = {
     labelKey: 'settings.pages.models.title',
     descriptionKey: 'settings.pages.models.description',
     icon: CpuIcon,
+  },
+  mcp: {
+    labelKey: 'settings.mcp.title',
+    descriptionKey: undefined,
+    icon: PlugIcon,
   },
   analysis: {
     labelKey: 'settings.pages.analysis.title',
@@ -74,7 +81,7 @@ type Section = keyof typeof sections;
 const groups: { labelKey: MessageKey; items: Section[] }[] = [
   {
     labelKey: 'settings.groups.general',
-    items: ['appearance', 'models', 'analysis'],
+    items: ['appearance', 'models', 'mcp', 'analysis'],
   },
   {
     labelKey: 'settings.groups.data',
@@ -120,11 +127,12 @@ function SettingsContent({ state }: { state: WorkspaceState }) {
     models: state.models.length,
     archived: state.archivedConversations.length,
   };
+  const hasListHeader = section === 'models' || section === 'mcp';
   const heading = (
     <>
       <h1
         id="settings-panel-title"
-        className={`m-0 text-3xl leading-tight font-semibold${section === 'models' ? '' : ' tracking-tight'}`}
+        className={`m-0 text-3xl leading-tight font-semibold${hasListHeader ? '' : ' tracking-tight'}`}
       >
         {i18n(labelKey)}
       </h1>
@@ -180,9 +188,10 @@ function SettingsContent({ state }: { state: WorkspaceState }) {
         aria-labelledby="settings-panel-title"
         className="min-h-0 min-w-0 overflow-y-auto rounded-2xl bg-surface px-[clamp(20px,5vw,40px)] pt-8 pb-8 [-webkit-app-region:no-drag]"
       >
-        {section !== 'models' && <header className="mb-10 motion-safe:animate-fade-up">{heading}</header>}
+        {!hasListHeader && <header className="mb-10 motion-safe:animate-fade-up">{heading}</header>}
         <div className="flex flex-col gap-8 motion-safe:animate-fade-up">
           {section === 'appearance' && <AppearanceSettings preferences={state.preferences} />}
+          {section === 'mcp' && <McpSettings heading={heading} />}
           {section === 'models' && (
             <ModelSettings heading={heading} models={state.models} activeModelId={state.activeModelId} />
           )}

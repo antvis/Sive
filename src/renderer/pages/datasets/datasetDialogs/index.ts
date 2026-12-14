@@ -18,4 +18,6 @@ export { FeishuBitableDialog } from './FeishuBitableDialog';
 
 export { TextImportDialog } from './TextImportDialog';
 
+export { McpImportDialog } from './McpImportDialog';
+
 export { RemoteFileDialog } from './RemoteFileDialog';

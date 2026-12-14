@@ -55,7 +55,9 @@ function SourceOption({
   );
 }
 
-export function DataSourcePicker() {
+export type ImportActions = { onImported: (id: string) => void };
+
+export function DataSourcePicker({ onImported }: ImportActions) {
   const i18n = useI18n();
   const { importing, importLocal } = useImportLocal();
   const [connection, setConnection] = useState<Extract<
@@ -131,7 +133,7 @@ export function DataSourcePicker() {
           </section>
         ))}
       </div>
-      {Dialog && <Dialog onClose={() => setConnection(null)} />}
+      {Dialog && <Dialog onClose={() => setConnection(null)} onImported={onImported} />}
     </>
   );
 }

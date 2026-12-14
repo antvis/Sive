@@ -11,6 +11,7 @@ import type { UIMessage, UIMessageChunk } from 'ai';
 import { isTextUIPart, validateUIMessages } from 'ai';
 import { z } from 'zod';
 import { getMessages } from './i18n';
+import type { McpConnection, McpConnectionInput, McpDataResult, McpDataTool } from './mcp';
 import type {
   SqlCollectionGenerateInput,
   SqlCollectionExecuteInput,
@@ -203,7 +204,7 @@ export type WorkbenchApi = {
     sourceConfig: DataSourceConfig,
     id?: string,
     authSessionId?: string,
-  ): Promise<void>;
+  ): Promise<string>;
   oAuthStart(type: DataSourceConfig['type']): Promise<SupabaseOAuthResult>;
   githubConnect(connectionId: string): Promise<GitHubDeviceAuthorization>;
   githubConnectWait(connectionId: string): Promise<{ login: string }>;
@@ -227,6 +228,15 @@ export type WorkbenchApi = {
   datasetDelete(id: string): Promise<void>;
   settingsOpen(): Promise<void>;
   settingsClose(): void;
+  mcpList(): Promise<McpConnection[]>;
+  mcpDataSources(): Promise<Pick<McpConnection, 'id' | 'name'>[]>;
+  mcpDataTools(id: string): Promise<McpDataTool[] | null>;
+  mcpFetchData(id: string, tool: string, argumentsJson: string): Promise<McpDataResult | null>;
+  mcpImportJson(): Promise<McpConnectionInput[] | null>;
+  mcpSave(input: McpConnectionInput): Promise<McpConnection[]>;
+  mcpDelete(id: string): Promise<McpConnection[]>;
+  mcpTest(input: McpConnectionInput): Promise<boolean>;
+  mcpChooseProxy(): Promise<string | null>;
   settingsSavePreferences(preferences: Preferences): Promise<void>;
   systemGetStorageInfo(): Promise<StorageInfo>;
   systemOpen(type: 'directory' | 'url', path: string): Promise<void>;

@@ -35,9 +35,13 @@ export class SettingRepo {
   }
 
   saveActiveModel(value: ActiveModel) {
+    this.set(ACTIVE_MODEL_KEY, value);
+  }
+
+  set(key: string, value: unknown) {
     const now = new Date().toISOString();
-    if (this.get(ACTIVE_MODEL_KEY)) this.update(ACTIVE_MODEL_KEY, { value, updatedAt: now });
-    else this.insert({ key: ACTIVE_MODEL_KEY, value, createdAt: now, updatedAt: now });
+    if (this.get(key)) this.update(key, { value, updatedAt: now });
+    else this.insert({ key, value, createdAt: now, updatedAt: now });
   }
 
   insert(values: SettingInsert) {

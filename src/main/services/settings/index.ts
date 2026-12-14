@@ -36,12 +36,7 @@ export class SettingsService {
   ) {}
 
   private set(key: string, value: unknown) {
-    const now = new Date().toISOString();
-    this.database.write(() => {
-      if (this.repositories.settings.get(key))
-        this.repositories.settings.update(key, { value, updatedAt: now });
-      else this.repositories.settings.insert({ key, value, createdAt: now, updatedAt: now });
-    });
+    this.database.write(() => this.repositories.settings.set(key, value));
   }
 
   getPreferences(): Preferences {

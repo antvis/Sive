@@ -6,7 +6,8 @@ import {
   sqlCollectionInputSchema,
 } from '@shared/sql-collection';
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
-import type { WebContents } from 'electron';
+import type { IpcMainInvokeEvent, WebContents } from 'electron';
+import { mcpConnectionInput } from '@shared/mcp';
 import type { DataSourceConfig, Semantic } from '@antv/ava';
 import type { SnippetSaveInput, SnippetUpdateInput } from '@shared/schema';
 import type { Services } from '../services';
@@ -51,6 +52,92 @@ export function registerIpc(
 
   ipcMain.handle('settingsOpen', () => settingsWindow.open());
   ipcMain.on('settingsClose', ({ sender }) => settingsWindow.close(sender));
+
+  const parseMcp = (input: unknown) => {
+    const parsed = mcpConnectionInput.safeParse(input);
+    if (!parsed.success) throw new Error(i18n('errors.mcp.invalid'));
+    return parsed.data;
+  };
+
+  const confirmAction = async (
+    event: IpcMainInvokeEvent,
+    message: string,
+    detail: string,
+    confirmLabel = i18n('mcpData.continue'),
+  ) => {
+    const { response } = await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender)!, {
+      type: 'question',
+      message,
+      detail,
+      buttons: [i18n('common.actions.cancel'), confirmLabel],
+      defaultId: 0,
+      cancelId: 0,
+    });
+    return response === 1;
+  };
+
+  const dataAccess = (event: IpcMainInvokeEvent) => ({
+    version: app.getVersion(),
+    confirmProxy: (file: string, url: string) =>
+      confirmAction(event, i18n('mcpData.startProxy'), `${file}\n${url}`),
+  });
+
+  ipcMain.handle('mcpList', () => services.mcp.list());
+
+  ipcMain.handle('mcpDataSources', () => services.mcp.listSources());
+
+  ipcMain.handle('mcpDataTools', (event, id: unknown) =>
+    services.mcp.listTools(z.uuid().parse(id), dataAccess(event)),
+  );
+
+  ipcMain.handle('mcpFetchData', (event, id: unknown, name: unknown, json: unknown) => {
+    const tool = z.string().min(1).max(256).parse(name);
+    return services.mcp.fetchData(
+      z.uuid().parse(id),
+      tool,
+      z.string().max(32768).parse(json),
+      dataAccess(event),
+      (source, args) =>
+        confirmAction(event, i18n('mcpData.unverified'), `${source}\n${tool}\n${JSON.stringify(args)}`),
+    );
+  });
+
+  ipcMain.handle('mcpImportJson', async (event) => {
+    const { filePaths, canceled } = await dialog.showOpenDialog(
+      BrowserWindow.fromWebContents(event.sender)!,
+      {
+        title: i18n('settings.mcp.importJson'),
+        filters: [{ name: 'JSON', extensions: ['json'] }],
+        properties: ['openFile', 'showHiddenFiles'],
+      },
+    );
+    return canceled || !filePaths[0] ? null : services.mcp.importConfig(filePaths[0]);
+  });
+
+  ipcMain.handle('mcpSave', (_event, input: unknown) => services.mcp.save(parseMcp(input)));
+
+  ipcMain.handle('mcpDelete', (_event, id: unknown) => services.mcp.remove(z.uuid().parse(id)));
+
+  ipcMain.handle('mcpTest', (event, input: unknown) => {
+    const parsed = parseMcp(input);
+    return services.mcp.test(parsed, app.getVersion(), (file) =>
+      confirmAction(
+        event,
+        i18n('settings.mcp.confirmProxy'),
+        i18n('settings.mcp.proxyDetails', [file, parsed.url]),
+        i18n('connections.actions.test'),
+      ),
+    );
+  });
+
+  ipcMain.handle('mcpChooseProxy', async (event) => {
+    const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender)!, {
+      title: i18n('settings.mcp.chooseProxy'),
+      properties: ['openFile', 'showHiddenFiles'],
+    });
+    return result.filePaths[0] ?? null;
+  });
+
   ipcMain.handle(
     'windowIsFullscreen',
     ({ sender }) => BrowserWindow.fromWebContents(sender)?.isFullScreen() ?? false,
@@ -146,12 +233,14 @@ export function registerIpc(
     'datasetSave',
     async (_event, name: string, sourceConfig: DataSourceConfig, id?: string, authSessionId?: string) => {
       if (id) await services.analysis.beginDatasetUpdate(id);
+      let savedId: string;
       try {
-        await services.dataset.save(name, sourceConfig, id, authSessionId);
+        savedId = (await services.dataset.save(name, sourceConfig, id, authSessionId)).id;
       } finally {
         if (id) services.analysis.endDatasetUpdate(id);
       }
       changed();
+      return savedId;
     },
   );
 

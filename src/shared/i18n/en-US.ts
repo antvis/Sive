@@ -202,6 +202,86 @@ export const enUS = {
   'common.units.seconds': 's',
   'connections.actions.save': 'Save connection',
   'connections.actions.test': 'Test connection',
+  'settings.mcp.title': 'MCP connections',
+  'mcpData.title': 'Import from MCP',
+  'mcpData.description': 'Fetch a snapshot from a saved MCP connection.',
+  'mcpData.discover': 'Load available tools',
+  'mcpData.noTools': 'No supported data retrieval tools were found on this connection.',
+  'mcpData.tool': 'Retrieval tool',
+  'mcpData.schema': 'Tool description and parameters',
+  'mcpData.args': 'Parameters (JSON object)',
+  'mcpData.editJson': 'Edit as JSON',
+  'mcpData.fetch': 'Fetch data',
+  'mcpData.response': 'View full response',
+  'mcpData.catalogNotice':
+    'This tool returns catalog information. Its records are not evidence that source table rows were retrieved.',
+  'mcpData.noReader':
+    'No compatible row reader with a table identifier was recognized. Inspect other tools or switch to a connection with data access.',
+  'mcpData.queryTable': 'Query this table',
+  'mcpData.reader': 'Row reader',
+  'mcpData.sourceRow': 'Use record number (of {0})',
+  'mcpData.useField': 'Source field for {0}',
+  'mcpData.manualTarget': 'Enter the table identifier manually',
+  'mcpData.reviewQuery': 'Review query parameters',
+  'mcpData.backToResult': 'Back to previous result',
+  'mcpData.importCatalog': 'Import catalog records',
+  'mcpData.records': 'Record list to import',
+  'mcpData.noRows':
+    'No record list was found. Importing as text saves the full response in one text cell, not as source table rows.',
+  'mcpData.emptyResponse':
+    'No importable records or text were returned. Try another tool or change the parameters.',
+  'mcpData.analyzeText': 'Import as text and analyze',
+  'mcpData.copy': 'Copy full response',
+  'mcpData.snapshot':
+    'Only this result is saved, not the entire source. Analysis and suggested questions may send dataset content to the configured model. Continue only if permitted.',
+  'mcpData.analyze': 'Import snapshot and analyze',
+  'mcpData.startProxy': 'Start this local proxy to access the selected MCP connection?',
+  'mcpData.unverified':
+    'This tool does not declare read-only access. Run it once only if you trust the service and have verified the operation.',
+  'mcpData.continue': 'Continue',
+  'mcpData.unavailable': 'This tool is no longer available for data retrieval.',
+  'mcpData.invalidArgs': 'Enter a valid JSON object for the tool parameters.',
+  'mcpData.toolFailed': 'The service could not complete this request.',
+  'mcpData.tooLarge': 'This result is too large to import. Narrow the query or request a smaller page.',
+  'settings.mcp.add': 'Add connection',
+  'settings.mcp.importJson': 'Import JSON file',
+  'settings.mcp.chooseServer': 'Choose a connection to import',
+  'errors.mcp.jsonSyntax':
+    'Invalid JSON. Use the original .json file without Markdown formatting or HTML escapes.',
+  'errors.mcp.jsonServers': 'The configuration must contain a nonempty mcpServers object.',
+  'errors.mcp.jsonServer':
+    'Cannot import “{0}”. Check its name, type and URL. Only SSE accepts an optional command; extra arguments and authentication fields are not supported.',
+  'errors.mcp.jsonSize': 'The configuration file must be 1 MiB or smaller.',
+  'errors.mcp.jsonRead': 'Could not read the configuration file. Check the file and its permissions.',
+  'settings.mcp.empty': 'No MCP connections',
+  'settings.mcp.name': 'Connection name',
+  'settings.mcp.url': 'Server URL',
+  'settings.mcp.urlHint':
+    'Enter an HTTPS URL (HTTP on localhost), or paste the Claude Code SSE proxy command from your administrator. Do not include passwords or tokens.',
+  'settings.mcp.proxyTransport': 'Local SSE proxy (stdio)',
+  'settings.mcp.proxyProgram': 'Proxy program',
+  'settings.mcp.chooseProxy': 'Choose an installed proxy',
+  'settings.mcp.proxyHint':
+    'Enter the installed proxy name. No reinstall is needed. If it is not found, select its executable.',
+  'settings.mcp.confirmProxy': 'Test the connection with this local proxy?',
+  'settings.mcp.proxyDetails':
+    'Program: {0}\nService: {1}\n\nOnly run programs you trust. The test performs an MCP handshake without calling any service tools.',
+  'settings.mcp.unsupportedCommand':
+    'Unrecognized SSE proxy command. Select a transport and enter the server URL manually.',
+  'errors.mcp.proxyMissing':
+    'Sive could not find an executable proxy named “{0}”. If it is already installed, use the folder button to select it instead of reinstalling.',
+  'errors.mcp.proxyFailed':
+    'The local proxy did not complete the handshake. Check the selected program, company network, and sign-in status.',
+  'settings.mcp.transport': 'Transport',
+  'settings.mcp.success': 'MCP handshake succeeded.',
+  'errors.mcp.invalid': 'Enter a name and a valid server URL without credentials or a fragment.',
+  'errors.mcp.failed': 'MCP handshake failed. Check the URL, network, and transport.',
+  'errors.mcp.timeout': 'The MCP server did not respond within 10 seconds.',
+  'errors.mcp.unauthorized':
+    'HTTP 401: Direct access requires authentication. If this service uses a local proxy, paste the Claude Code SSE proxy command from your administrator into Server URL.',
+  'errors.mcp.denied':
+    'HTTP 403: Direct access was refused. If your company provides a proxy, paste its Claude Code SSE proxy command into Server URL. Otherwise check your network and access permissions.',
+  'errors.mcp.missing': 'This connection no longer exists.',
   'connections.clickhouse.urlDescription':
     'Enter an HTTP(S) URL without query parameters. Enter the username and password below.',
   'connections.clickhouse.urlLabel': 'HTTP(S) URL',

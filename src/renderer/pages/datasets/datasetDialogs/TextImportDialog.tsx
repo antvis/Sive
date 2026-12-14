@@ -2,11 +2,11 @@ import { useI18n } from '../../../i18n';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '../../../components/ui/button';
-import { DataGrid } from '../../../components/DataGrid';
 import { Modal } from '../../../components/ui/dialog';
 import { Textarea } from '../../../components/ui/textarea';
 import { errorMessage } from '../../../utils';
 import { ConnectionField } from './ConnectionDialog';
+import { ImportPreview } from './ImportPreview';
 
 export function TextImportDialog({ onClose }: { onClose: () => void }) {
   const i18n = useI18n();
@@ -43,8 +43,6 @@ export function TextImportDialog({ onClose }: { onClose: () => void }) {
       setBusy(null);
     }
   };
-
-  const columns = [...new Set(rows?.flatMap((row) => Object.keys(row)))].map((name) => ({ name }));
 
   return (
     <Modal
@@ -87,14 +85,7 @@ export function TextImportDialog({ onClose }: { onClose: () => void }) {
           onValueChange={setName}
         />
         {rows ? (
-          <>
-            <p className="m-0 text-sm text-muted-foreground">
-              {i18n('datasets.textImport.previewDescription', [rows.length, Math.min(rows.length, 20)])}
-            </p>
-            <div className="flex h-48 min-w-0 overflow-hidden rounded-lg border">
-              <DataGrid rows={rows.slice(0, 20)} columns={columns} profile={undefined} resetKey={0} />
-            </div>
-          </>
+          <ImportPreview rows={rows} />
         ) : (
           <>
             <p className="m-0 text-sm text-muted-foreground">

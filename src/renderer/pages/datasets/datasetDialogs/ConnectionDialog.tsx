@@ -1,12 +1,13 @@
 import { useI18n } from '../../../i18n';
 import { useEffect, useId, useRef, useState } from 'react';
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { ComponentProps, InputHTMLAttributes, ReactNode } from 'react';
 import { toast } from 'sonner';
 import type { DataSourceConfig } from '@antv/ava';
 import type { DatasetDetail } from '@shared/api';
 import { Button } from '../../../components/ui/button';
 import { Modal } from '../../../components/ui/dialog';
 import { Input } from '../../../components/ui/input';
+import { SelectField } from '../../../components/ui/select';
 import { errorMessage } from '../../../utils';
 
 export type ConnectionDialogProps = {
@@ -36,6 +37,18 @@ export function ConnectionField({
         onChange={(event) => onValueChange(event.target.value)}
       />
     </label>
+  );
+}
+
+export function ConnectionSelect({
+  label,
+  ...props
+}: Omit<ComponentProps<typeof SelectField>, 'aria-label'> & { label: string }) {
+  return (
+    <div className="grid min-w-0 gap-1">
+      {label}
+      <SelectField aria-label={label} className="w-full" {...props} />
+    </div>
   );
 }
 

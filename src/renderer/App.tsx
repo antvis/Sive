@@ -115,6 +115,7 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
   const analysisDataset = datasets.find((dataset) => dataset.id === analysisDatasetId);
   const conversations = state?.conversations;
   const datasetCount = datasets.length;
+  const [pendingDataset, setPendingDataset] = useState<string | null>(null);
   const previousDatasetCount = useRef<number | undefined>(undefined);
   const { conversationsByDataset, recentConversations } = useMemo(() => {
     const conversationsByDataset = new Map<string, Conversation[]>(
@@ -165,6 +166,13 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
     if (datasetCount > 0 && (previous === undefined || datasetCount > previous)) setPage('datasets');
     previousDatasetCount.current = datasetCount;
   }, [datasetCount]);
+
+  // Saving returns the new ID independently of the workspace refresh notification.
+  useEffect(() => {
+    if (!pendingDataset || !datasets.some((dataset) => dataset.id === pendingDataset)) return;
+    openAnalysis(pendingDataset);
+    setPendingDataset(null);
+  }, [pendingDataset, datasets]);
 
   useEffect(() => {
     if (!state || !analysisDatasetId || analysisDataset) return;
@@ -217,7 +225,7 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
       onNavigate={setPage}
     >
       {fallback}
-      {state && page === 'welcome' && <WelcomePage />}
+      {state && page === 'welcome' && <WelcomePage onImported={setPendingDataset} />}
       {state && page === 'datasets' && (
         <DatasetsPage datasets={state.datasets} onAdd={() => setPage('welcome')} onOpen={openAnalysis} />
       )}

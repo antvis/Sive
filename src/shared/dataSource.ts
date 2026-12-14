@@ -168,6 +168,16 @@ export const DATA_SOURCE_GROUPS = [
         action: { type: 'connection', dialog: 'FeishuBitableDialog' },
         actionLabelKey: 'datasets.actions.configureConnection',
       },
+      {
+        type: 'mcp',
+        enable: true,
+        labelKey: 'settings.mcp.title',
+        descriptionKey: 'mcpData.description',
+        color: '#28769a',
+        logo: './logos/mcp.svg',
+        action: { type: 'import', dialog: 'McpImportDialog' },
+        actionLabelKey: 'mcpData.fetch',
+      },
     ],
   },
 ] as const satisfies readonly {
