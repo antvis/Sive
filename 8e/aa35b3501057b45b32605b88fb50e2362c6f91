@@ -1,0 +1,29 @@
+src/renderer/pages/settings/index.tsx
+  s_2111699d556751::t_03646a4f017c52 14-15,42,74
+src/renderer/components/DataSourceLogo.tsx
+  s_2111699d556751::t_0da79139ceba71 2,4,10-11
+  s_2111699d556751::t_03646a4f017c52 6-9,12-14
+  s_2111699d556751::t_28e741a9ba2310 5
+src/renderer/pages/settings/McpSettings.tsx
+  s_2111699d556751::t_03646a4f017c52 5,265,301
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8eaa35b3501057b45b32605b88fb50e2362c6f91",
+  "prompts": {},
+  "sessions": {
+    "s_2111699d556751": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2645e-cf07-7652-bad9-03edff2a5b9e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_03646a4f017c52": 21,
+    "t_0da79139ceba71": 21
+  }
+}
