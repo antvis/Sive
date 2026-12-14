@@ -55,9 +55,9 @@ function SourceOption({
   );
 }
 
-export type ImportActions = { onImported: (id: string) => void };
+export type ImportActions = { onMcpImport: () => void };
 
-export function DataSourcePicker({ onImported }: ImportActions) {
+export function DataSourcePicker({ onMcpImport }: ImportActions) {
   const i18n = useI18n();
   const { importing, importLocal } = useImportLocal();
   const [connection, setConnection] = useState<Extract<
@@ -71,6 +71,9 @@ export function DataSourcePicker({ onImported }: ImportActions) {
     if (!source.enable || importing) return;
     const { action } = source;
     switch (action.type) {
+      case 'mcp':
+        onMcpImport();
+        return;
       case 'connection':
       case 'import':
         setConnection(action);
@@ -133,7 +136,7 @@ export function DataSourcePicker({ onImported }: ImportActions) {
           </section>
         ))}
       </div>
-      {Dialog && <Dialog onClose={() => setConnection(null)} onImported={onImported} />}
+      {Dialog && <Dialog onClose={() => setConnection(null)} />}
     </>
   );
 }

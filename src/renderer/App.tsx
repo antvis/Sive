@@ -12,6 +12,7 @@ import { useWorkspace } from './hooks/useWorkspace';
 import { useI18n } from './i18n';
 import { AnalysisPage } from './pages/analysis';
 import { DatasetsPage } from './pages/datasets';
+import { McpImportDialog } from './pages/datasets/datasetDialogs';
 import { SettingsWindow } from './pages/settings';
 import { SnippetsPage } from './pages/snippets';
 import { WelcomePage } from './pages/WelcomePage';
@@ -116,6 +117,7 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
   const conversations = state?.conversations;
   const datasetCount = datasets.length;
   const [pendingDataset, setPendingDataset] = useState<string | null>(null);
+  const [mcpImport, setMcpImport] = useState<{ connectionId?: string }>();
   const previousDatasetCount = useRef<number | undefined>(undefined);
   const { conversationsByDataset, recentConversations } = useMemo(() => {
     const conversationsByDataset = new Map<string, Conversation[]>(
@@ -166,6 +168,8 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
     if (datasetCount > 0 && (previous === undefined || datasetCount > previous)) setPage('datasets');
     previousDatasetCount.current = datasetCount;
   }, [datasetCount]);
+
+  useEffect(() => window.workbench.mcpOnOpenImport((connectionId) => setMcpImport({ connectionId })), []);
 
   // Saving returns the new ID independently of the workspace refresh notification.
   useEffect(() => {
@@ -225,7 +229,14 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
       onNavigate={setPage}
     >
       {fallback}
-      {state && page === 'welcome' && <WelcomePage onImported={setPendingDataset} />}
+      {state && page === 'welcome' && <WelcomePage onMcpImport={() => setMcpImport({})} />}
+      {state && mcpImport && (
+        <McpImportDialog
+          request={mcpImport}
+          onImported={setPendingDataset}
+          onClose={() => setMcpImport(undefined)}
+        />
+      )}
       {state && page === 'datasets' && (
         <DatasetsPage datasets={state.datasets} onAdd={() => setPage('welcome')} onOpen={openAnalysis} />
       )}

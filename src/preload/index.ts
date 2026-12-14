@@ -3,6 +3,14 @@ import { contextBridge, ipcRenderer } from 'electron';
 import type { IpcRendererEvent } from 'electron';
 import type { ModelTestProgress, WorkbenchApi } from './api';
 
+// The settings window can reopen the workspace before React has subscribed.
+let pendingImport: string | undefined;
+let openImport: ((id: string) => void) | undefined;
+ipcRenderer.on('mcp:open-import', (_event, id: string) => {
+  if (openImport) openImport(id);
+  else pendingImport = id;
+});
+
 const api = {
   isMacOS: process.platform === 'darwin',
   windowIsFullscreen: () => ipcRenderer.invoke('windowIsFullscreen'),
@@ -43,8 +51,18 @@ const api = {
   settingsOpen: () => ipcRenderer.invoke('settingsOpen'),
   settingsClose: () => ipcRenderer.send('settingsClose'),
   mcpList: () => ipcRenderer.invoke('mcpList'),
+  mcpOpenImport: (id) => ipcRenderer.invoke('mcpOpenImport', id),
+  mcpOnOpenImport: (callback) => {
+    openImport = callback;
+    if (pendingImport) callback(pendingImport);
+    pendingImport = undefined;
+    return () => {
+      if (openImport === callback) openImport = undefined;
+    };
+  },
   mcpDataSources: () => ipcRenderer.invoke('mcpDataSources'),
   mcpDataTools: (id) => ipcRenderer.invoke('mcpDataTools', id),
+  mcpDataClose: (id) => ipcRenderer.send('mcpDataClose', id),
   mcpFetchData: (id, tool, args) => ipcRenderer.invoke('mcpFetchData', id, tool, args),
   mcpImportJson: () => ipcRenderer.invoke('mcpImportJson'),
   mcpSave: (input) => ipcRenderer.invoke('mcpSave', input),

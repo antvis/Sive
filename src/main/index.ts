@@ -9,7 +9,7 @@ import { updateApplicationMenu } from './menu';
 import { createServices } from './services';
 import { initializeSentry } from './util/sentry';
 import { initializeAnalytics } from './util/analytics';
-import { appIconPath, closeAppWindow, isAppWindowOpen, openAppWindow } from './windows';
+import { appIconPath, closeAppWindow, isAppWindowOpen, openAppWindow, openMcpImport } from './windows';
 
 // Set both paths before Electron initializes sessions or opens the database.
 if (!app.isPackaged) {
@@ -37,6 +37,7 @@ async function initialize() {
   registerIpc(services, {
     open: () => openAppWindow('settings'),
     close: (sender) => closeAppWindow('settings', sender),
+    openMcpImport,
   });
   await openAppWindow('workspace');
   services.update.setAutomatic(preferences.autoCheckUpdates);

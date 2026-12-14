@@ -229,11 +229,14 @@ export type WorkbenchApi = {
   settingsOpen(): Promise<void>;
   settingsClose(): void;
   mcpList(): Promise<McpConnection[]>;
+  mcpOpenImport(id: string): Promise<void>;
+  mcpOnOpenImport(callback: (id: string) => void): () => void;
   mcpDataSources(): Promise<Pick<McpConnection, 'id' | 'name'>[]>;
   mcpDataTools(id: string): Promise<McpDataTool[] | null>;
+  mcpDataClose(id: string): void;
   mcpFetchData(id: string, tool: string, argumentsJson: string): Promise<McpDataResult | null>;
   mcpImportJson(): Promise<McpConnectionInput[] | null>;
-  mcpSave(input: McpConnectionInput): Promise<McpConnection[]>;
+  mcpSave(input: McpConnectionInput): Promise<McpConnection>;
   mcpDelete(id: string): Promise<McpConnection[]>;
   mcpTest(input: McpConnectionInput): Promise<boolean>;
   mcpChooseProxy(): Promise<string | null>;

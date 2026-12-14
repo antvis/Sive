@@ -19,29 +19,32 @@ async function createMcpService() {
 }
 
 describe('MCP data import', () => {
-  const access = { version: '1', confirmProxy: async () => false };
+  const access = { owner: 1, version: '1', confirmProxy: async () => false };
+  const close = vi.fn(async () => {});
   const callTool = vi.fn<Client['callTool']>();
   let service: McpService;
   let id: string;
 
   beforeEach(async () => {
     service = await createMcpService();
-    id = service.save({ name: 'Example', transport: 'sse', url: 'https://example.test/sse' })[0].id;
+    id = service.save({ name: 'Example', transport: 'sse', url: 'https://example.test/sse' }).id;
     const client = {
       callTool: callTool.mockReset(),
       listTools: async () => ({
         tools: [{ name: 'retrieve_assets' }, { name: 'get_edit', annotations: { readOnlyHint: false } }],
       }),
     } as unknown as Client;
-    const spy = vi
-      .spyOn(mcpClient, 'withMcpClient')
-      .mockImplementation((_, _version, _proxy, action) => action(client));
-    return () => spy.mockRestore();
+    const spy = vi.spyOn(mcpClient, 'openMcpClient').mockResolvedValue({ client, close: close.mockClear() });
+    await service.listTools(id, access);
+    return () => {
+      service.closeImport(access.owner);
+      spy.mockRestore();
+    };
   });
 
   async function fetchResult(response: Awaited<ReturnType<Client['callTool']>>) {
     callTool.mockResolvedValueOnce(response);
-    const result = await service.fetchData(id, 'retrieve_assets', '{}', access, async () => true);
+    const result = await service.fetchData(id, 'retrieve_assets', '{}', access.owner, async () => true);
     if (!result) throw new Error('Expected MCP data');
     return result;
   }
@@ -111,10 +114,67 @@ describe('MCP data import', () => {
 
   it('never calls a blocked or unconfirmed tool', async () => {
     const decline = vi.fn(async () => false);
-    await expect(service.fetchData(id, 'get_edit', '{}', access, decline)).rejects.toThrow();
+    await expect(service.fetchData(id, 'get_edit', '{}', access.owner, decline)).rejects.toThrow();
     expect(decline).not.toHaveBeenCalled();
-    await expect(service.fetchData(id, 'retrieve_assets', '{}', access, decline)).resolves.toBeNull();
+    await expect(service.fetchData(id, 'retrieve_assets', '{}', access.owner, decline)).resolves.toBeNull();
     expect(decline).toHaveBeenCalledOnce();
+    expect(callTool).not.toHaveBeenCalled();
+  });
+
+  it('reuses discovery for refresh and fetch only within the active import window', async () => {
+    await service.listTools(id, access);
+    await fetchResult({ content: [] });
+    expect(mcpClient.openMcpClient).toHaveBeenCalledOnce();
+    await expect(service.fetchData(id, 'retrieve_assets', '{}', 2, async () => true)).rejects.toThrow();
+    service.closeImport(access.owner, id);
+    await expect(
+      service.fetchData(id, 'retrieve_assets', '{}', access.owner, async () => true),
+    ).rejects.toThrow();
+    expect(close).toHaveBeenCalledOnce();
+    expect(callTool).toHaveBeenCalledOnce();
+  });
+
+  it('expires idle imports and allows a fresh discovery after canceling proxy access', async () => {
+    vi.useFakeTimers();
+    try {
+      await service.listTools(id, access);
+      await vi.advanceTimersByTimeAsync(5 * 60_000);
+      expect(close).toHaveBeenCalledOnce();
+      await expect(
+        service.fetchData(id, 'retrieve_assets', '{}', access.owner, async () => true),
+      ).rejects.toThrow();
+      vi.mocked(mcpClient.openMcpClient).mockResolvedValueOnce(null);
+      await expect(service.listTools(id, access)).resolves.toBeNull();
+      await expect(service.listTools(id, access)).resolves.toHaveLength(1);
+      expect(callTool).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not let cleanup of the previous connection close its replacement', async () => {
+    const next = service.save({ name: 'New', transport: 'sse', url: 'https://example.test/other' });
+    await service.listTools(next.id, access);
+    service.closeImport(access.owner, id);
+    expect(close).toHaveBeenCalledOnce();
+    await expect(
+      service.fetchData(id, 'retrieve_assets', '{}', access.owner, async () => true),
+    ).rejects.toThrow();
+    await expect(service.listTools(next.id, access)).resolves.toHaveLength(1);
+    expect(mcpClient.openMcpClient).toHaveBeenCalledTimes(2);
+  });
+
+  it('invalidates a session when its connection is edited or removed', async () => {
+    service.save({ ...service.list()[0], name: 'Renamed' });
+    await expect(
+      service.fetchData(id, 'retrieve_assets', '{}', access.owner, async () => true),
+    ).rejects.toThrow();
+    await service.listTools(id, access);
+    service.remove(id);
+    await expect(
+      service.fetchData(id, 'retrieve_assets', '{}', access.owner, async () => true),
+    ).rejects.toThrow();
+    expect(close).toHaveBeenCalledTimes(2);
     expect(callTool).not.toHaveBeenCalled();
   });
 
@@ -152,14 +212,14 @@ describe('SettingsService', () => {
 
   it('keeps manually configured MCP connections local and separate from preferences', () => {
     const mcp = new McpService(testDb.database, createRepositories(testDb.database));
-    const [entry] = mcp.save(
+    const entry = mcp.save(
       mcpConnectionInput.parse({
         name: 'First',
         transport: 'sse',
         url: 'https://example.test/sse?catalog=A',
       }),
     );
-    const [updated] = mcp.save({ ...entry, name: 'Edited' });
+    const updated = mcp.save({ ...entry, name: 'Edited' });
     const reopened = new McpService(testDb.database, createRepositories(testDb.database));
     expect(reopened.list()).toEqual([updated]);
     expect(reopened.listSources()).toEqual([{ id: entry.id, name: 'Edited' }]);

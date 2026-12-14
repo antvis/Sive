@@ -14,7 +14,7 @@ import {
 import type { Repositories } from '../../db/repository';
 import type { DBConnection } from '../../db/repository/db-connection';
 import { i18n } from '../../util/i18n';
-import { testMcpConnection, withMcpClient } from '../../util/mcp';
+import { openMcpClient, testMcpConnection } from '../../util/mcp';
 
 const CONNECTIONS_KEY = 'mcpConnections';
 const MAX_CONFIG_BYTES = 1024 * 1024;
@@ -31,8 +31,15 @@ const server = z.strictObject({
 });
 
 type DataAccess = {
+  owner: number;
   version: string;
   confirmProxy: (file: string, url: string) => Promise<boolean>;
+};
+
+type ImportSession = {
+  connection: McpConnection;
+  opening: ReturnType<typeof openMcpClient>;
+  idle?: NodeJS.Timeout;
 };
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -173,6 +180,8 @@ async function fetchMcpData(
 }
 
 export class McpService {
+  private sessions = new Map<number, ImportSession>();
+
   constructor(
     private database: DBConnection,
     private repositories: Repositories,
@@ -197,16 +206,18 @@ export class McpService {
       if (input.id) {
         const index = connections.findIndex(({ id }) => id === input.id);
         if (index < 0) throw new Error(i18n('errors.mcp.missing'));
+        this.invalidate(input.id);
         connections[index] = entry;
       } else {
         connections.push(entry);
       }
       this.repositories.settings.set(CONNECTIONS_KEY, connections);
-      return connections;
+      return entry;
     });
   }
 
   remove(id: string) {
+    this.invalidate(id);
     return this.database.write(() => {
       const next = this.list().filter((item) => item.id !== id);
       this.repositories.settings.set(CONNECTIONS_KEY, next);
@@ -214,41 +225,90 @@ export class McpService {
     });
   }
 
-  private withDataClient<T>(
-    id: string,
-    access: DataAccess,
-    action: (client: Client, name: string) => Promise<T>,
-  ) {
-    const connection = this.list().find((item) => item.id === id);
-    if (!connection) throw new Error(i18n('errors.mcp.missing'));
-    return withMcpClient(
-      connection,
-      access.version,
-      (file) => access.confirmProxy(file, connection.url),
-      (client) => action(client, connection.name),
-    );
+  private invalidate(id: string) {
+    for (const owner of this.sessions.keys()) this.closeImport(owner, id);
   }
 
-  listTools(id: string, access: DataAccess): Promise<McpDataTool[] | null> {
-    return this.withDataClient(id, access, async (client) =>
-      (await listDataTools(client)).map(({ name, description, inputSchema }) => ({
+  closeImport(owner: number, id?: string) {
+    const session = this.sessions.get(owner);
+    if (!session || (id && session.connection.id !== id)) return;
+    this.sessions.delete(owner);
+    clearTimeout(session.idle);
+    void session.opening.then((opened) => opened?.close()).catch(() => {});
+  }
+
+  private expireWhenIdle(owner: number, session: ImportSession) {
+    if (this.sessions.get(owner) !== session) return;
+    clearTimeout(session.idle);
+    session.idle = setTimeout(() => this.closeImport(owner), 5 * 60_000);
+    session.idle.unref();
+  }
+
+  async listTools(id: string, access: DataAccess): Promise<McpDataTool[] | null> {
+    const { owner } = access;
+    let session = this.sessions.get(owner);
+    if (session?.connection.id !== id) {
+      this.closeImport(owner);
+      const connection = this.list().find((item) => item.id === id);
+      if (!connection) throw new Error(i18n('errors.mcp.missing'));
+      session = {
+        connection,
+        opening: openMcpClient(
+          connection,
+          access.version,
+          async (file) =>
+            this.sessions.get(owner) === session &&
+            (await access.confirmProxy(file, connection.url)) &&
+            this.sessions.get(owner) === session,
+        ),
+      };
+      this.sessions.set(owner, session);
+    }
+    clearTimeout(session.idle);
+    try {
+      const opened = await session.opening;
+      if (this.sessions.get(owner) !== session) return null;
+      if (!opened) {
+        this.closeImport(owner);
+        return null;
+      }
+      const tools = await listDataTools(opened.client);
+      if (this.sessions.get(owner) !== session) return null;
+      this.expireWhenIdle(owner, session);
+      return tools.map(({ name, description, inputSchema }) => ({
         name,
         description: description ?? '',
         inputSchema,
-      })),
-    );
+      }));
+    } catch (cause) {
+      if (this.sessions.get(owner) === session) this.closeImport(owner);
+      throw cause;
+    }
   }
 
-  fetchData(
+  async fetchData(
     id: string,
     tool: string,
     json: string,
-    access: DataAccess,
+    owner: number,
     confirmUnverified: (name: string, args: Record<string, unknown>) => Promise<boolean>,
   ) {
     const args = parseMcpArguments(json);
-    return this.withDataClient(id, access, (client, name) =>
-      fetchMcpData(client, tool, args, () => confirmUnverified(name, args)),
-    );
+    const session = this.sessions.get(owner);
+    if (session?.connection.id !== id) throw new Error(i18n('mcpData.reconnect'));
+    const opened = await session.opening;
+    if (!opened || this.sessions.get(owner) !== session) return null;
+    clearTimeout(session.idle);
+    try {
+      return await fetchMcpData(
+        opened.client,
+        tool,
+        args,
+        async () =>
+          (await confirmUnverified(session.connection.name, args)) && this.sessions.get(owner) === session,
+      );
+    } finally {
+      this.expireWhenIdle(owner, session);
+    }
   }
 }

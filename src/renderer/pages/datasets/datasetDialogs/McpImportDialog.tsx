@@ -1,21 +1,27 @@
-import { useEffect, useState } from 'react';
-import { CopyIcon } from 'lucide-react';
+import { useEffect, useEffectEvent, useState } from 'react';
+import { CopyIcon, RefreshCwIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import type { McpConnection, McpDataResult, McpDataTool } from '@shared/mcp';
+import { McpLogo } from '../../../components/DataSourceLogo';
 import { Button } from '../../../components/ui/button';
-import { Modal } from '../../../components/ui/dialog';
+import { AlertDialog, Modal } from '../../../components/ui/dialog';
 import { Spinner } from '../../../components/ui/spinner';
 import { Textarea } from '../../../components/ui/textarea';
 import { useI18n } from '../../../i18n';
 import { errorMessage } from '../../../utils';
 import { mcpResultKind } from '../../../utils/mcp';
+import { McpConnectionActions } from '../../settings/McpConnectionEditor';
 import { ConnectionField, ConnectionSelect } from './ConnectionDialog';
 import { ImportPreview } from './ImportPreview';
 import { McpRowQuery } from './McpRowQuery';
 
 type ArgumentField = { key: string; label: string; required: boolean; value: string };
 
-type Operation = 'discover' | 'fetch' | 'save';
+const LAST_CONNECTION = 'sive.mcp.last-connection';
+
+type Operation = 'fetch' | 'save';
+
+type Source = Pick<McpConnection, 'id' | 'name'>;
 
 type Query = {
   tool?: McpDataTool;
@@ -57,21 +63,25 @@ function createQuery(tool?: McpDataTool, preset: Record<string, string> = {}): Q
 }
 
 export function McpImportDialog({
+  request,
   onClose,
   onImported,
 }: {
+  request: { connectionId?: string };
   onClose: () => void;
   onImported: (id: string) => void;
 }) {
   const i18n = useI18n();
-  const [sources, setSources] = useState<Pick<McpConnection, 'id' | 'name'>[]>();
+  const [sources, setSources] = useState<Source[]>();
+  const [switchRequest, setSwitchRequest] = useState<{ target: Source; items: Source[] }>();
   const [id, setId] = useState('');
   const [tools, setTools] = useState<McpDataTool[]>();
   const [query, setQuery] = useState<Query>(createQuery);
   const [previous, setPrevious] = useState<Query>();
   const [pending, setPending] = useState<Operation | null>(null);
+  const [discovering, setDiscovering] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   const busy = pending !== null;
-  const discovering = pending === 'discover';
   const fetching = pending === 'fetch';
   const [error, setError] = useState('');
   const { tool, args, result, tableIndex, name } = query;
@@ -90,23 +100,6 @@ export function McpImportDialog({
           2,
         );
 
-  useEffect(() => {
-    let live = true;
-    window.workbench
-      .mcpDataSources()
-      .then((items) => {
-        if (!live) return;
-        setSources(items);
-        setId(items[0]?.id ?? '');
-      })
-      .catch((cause) => {
-        if (live) setError(errorMessage(cause));
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
-
   const changeQuery = (next: Query, back?: Query) => {
     setQuery(next);
     setPrevious(back);
@@ -114,10 +107,101 @@ export function McpImportDialog({
   };
 
   const changeConnection = (value: string) => {
+    if (value === id) return;
     setId(value);
     setTools(undefined);
     changeQuery(createQuery());
   };
+
+  const created = ({ id, name }: McpConnection) => {
+    setSources((current) => [...(current ?? []), { id, name }]);
+    changeConnection(id);
+  };
+
+  const loadSources = useEffectEvent((items: Source[]) => {
+    const target = items.find((item) => item.id === request.connectionId);
+    if (id && target && target.id !== id) {
+      setSwitchRequest({ target, items });
+      return;
+    }
+    setSwitchRequest(undefined);
+    if (request.connectionId && !target) {
+      if (!id) setSources(items);
+      setError(i18n('errors.mcp.missing'));
+      return;
+    }
+    setSources(items);
+    if (target) {
+      changeConnection(target.id);
+      return;
+    }
+    let last: string | null = null;
+    try {
+      last = localStorage.getItem(LAST_CONNECTION);
+    } catch {
+      // Browser storage may be disabled.
+    }
+    changeConnection(items.find((item) => item.id === last)?.id ?? items[0]?.id ?? '');
+  });
+
+  useEffect(() => {
+    let live = true;
+    void window.workbench
+      .mcpDataSources()
+      .then((items) => {
+        if (live) loadSources(items);
+      })
+      .catch((cause) => {
+        if (live) setError(errorMessage(cause));
+      });
+    return () => {
+      live = false;
+    };
+  }, [request]);
+
+  useEffect(() => {
+    if (!id) return;
+    return () => window.workbench.mcpDataClose(id);
+  }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+    let live = true;
+    setDiscovering(true);
+    setError('');
+    void window.workbench
+      .mcpDataTools(id)
+      .then((items) => {
+        if (!live) return;
+        if (!items) {
+          setError(i18n('mcpData.reconnect'));
+          return;
+        }
+        setTools(items);
+        setQuery((current) => {
+          const match = items.find((item) => item.name === current.tool?.name);
+          if (match && JSON.stringify(match.inputSchema) === JSON.stringify(current.tool?.inputSchema)) {
+            return { ...current, tool: match };
+          }
+          return createQuery(match ?? items[0]);
+        });
+        setPrevious(undefined);
+        try {
+          localStorage.setItem(LAST_CONNECTION, id);
+        } catch {
+          // Discovery still works without a persisted selection.
+        }
+      })
+      .catch((cause) => {
+        if (live) setError(errorMessage(cause));
+      })
+      .finally(() => {
+        if (live) setDiscovering(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [id, refresh]);
 
   const run = async (operation: Operation, action: () => Promise<void>) => {
     setPending(operation);
@@ -130,14 +214,6 @@ export function McpImportDialog({
       setPending(null);
     }
   };
-
-  const discover = () =>
-    run('discover', async () => {
-      const items = await window.workbench.mcpDataTools(id);
-      if (items === null) return;
-      setTools(items);
-      changeQuery(createQuery(items[0]));
-    });
 
   const fetchData = () =>
     run('fetch', async () => {
@@ -184,7 +260,7 @@ export function McpImportDialog({
             >
               <CopyIcon size={16} />
             </Button>
-            <Button variant="primary" disabled={busy || !name.trim()} onClick={save}>
+            <Button variant="primary" disabled={busy || discovering || !name.trim()} onClick={save}>
               {i18n(
                 table
                   ? kind === 'catalog'
@@ -199,48 +275,83 @@ export function McpImportDialog({
         ))
       }
     >
+      {switchRequest && !busy && (
+        <AlertDialog
+          open
+          title={i18n('mcpData.switchConnection')}
+          description={i18n('mcpData.switchPrompt', [switchRequest.target.name])}
+          onOpenChange={(open) => !open && setSwitchRequest(undefined)}
+          cancel={<Button>{i18n('common.actions.cancel')}</Button>}
+        >
+          <Button
+            variant="primary"
+            onClick={() => {
+              setSources(switchRequest.items);
+              changeConnection(switchRequest.target.id);
+              setSwitchRequest(undefined);
+            }}
+          >
+            {i18n('mcpData.switchConnection')}
+          </Button>
+        </AlertDialog>
+      )}
       <fieldset disabled={busy} aria-busy={busy} className="m-0 grid min-w-0 gap-3 border-0 p-0 text-sm">
-        {sources?.length === 0 ? (
-          <>
-            <p>{i18n('settings.mcp.empty')}</p>
+        {sources?.length === 0 && (
+          <div className="grid justify-items-center gap-3 py-6 text-center">
+            <McpLogo size={32} className="text-accent" />
+            <p className="m-0 text-base font-medium">{i18n('settings.mcp.empty')}</p>
+            <McpConnectionActions layout="empty" disabled={busy} onSaved={created} onError={setError} />
+          </div>
+        )}
+        {!!sources?.length && (
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+            <ConnectionSelect
+              label={i18n('settings.mcp.title')}
+              value={id}
+              disabled={busy}
+              onChange={changeConnection}
+              options={[
+                ...(!id ? [{ value: '', label: i18n('mcpData.chooseConnection') }] : []),
+                ...sources.map(({ id, name }) => ({ value: id, label: name })),
+              ]}
+            />
+            <div className="flex h-8 items-center">
+              <McpConnectionActions layout="compact" disabled={busy} onSaved={created} onError={setError} />
+            </div>
+          </div>
+        )}
+        {id && (
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+            <ConnectionSelect
+              label={i18n('mcpData.tool')}
+              value={toolName}
+              disabled={busy || discovering || !tools?.length}
+              onChange={(value) => changeQuery(createQuery(tools?.find((t) => t.name === value)))}
+              options={
+                tools?.length
+                  ? tools.map(({ name }) => ({ value: name, label: name }))
+                  : [{ value: '', label: discovering ? i18n('mcpData.discover') : i18n('mcpData.refresh') }]
+              }
+            />
             <Button
-              onClick={() => {
-                onClose();
-                void window.workbench.settingsOpen();
-              }}
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              title={i18n('mcpData.refresh')}
+              aria-label={i18n('mcpData.refresh')}
+              aria-busy={discovering}
+              disabled={busy || discovering}
+              onClick={() => setRefresh((n) => n + 1)}
             >
-              {i18n('settings.title')}
-            </Button>
-          </>
-        ) : (
-          sources && (
-            <>
-              <ConnectionSelect
-                label={i18n('settings.mcp.title')}
-                value={id}
-                disabled={busy}
-                onChange={changeConnection}
-                options={sources.map((item) => ({ value: item.id, label: item.name }))}
-              />
-              {!tools?.length && (
-                <Button onClick={discover} disabled={busy} aria-busy={discovering}>
-                  {discovering && <Spinner aria-hidden className="motion-reduce:animate-none" />}
-                  {i18n('mcpData.discover')}
-                </Button>
+              {discovering ? (
+                <Spinner aria-hidden className="motion-reduce:animate-none" />
+              ) : (
+                <RefreshCwIcon aria-hidden />
               )}
-              {!discovering && tools?.length === 0 && <p>{i18n('mcpData.noTools')}</p>}
-            </>
-          )
+            </Button>
+          </div>
         )}
-        {!!tools?.length && (
-          <ConnectionSelect
-            label={i18n('mcpData.tool')}
-            value={toolName}
-            disabled={busy}
-            onChange={(value) => changeQuery(createQuery(tools.find((t) => t.name === value)))}
-            options={tools.map(({ name }) => ({ value: name, label: name }))}
-          />
-        )}
+        {!discovering && tools?.length === 0 && <p>{i18n('mcpData.noTools')}</p>}
         {previous && <Button onClick={() => changeQuery(previous)}>{i18n('mcpData.backToResult')}</Button>}
         {tool && (
           <>
@@ -286,7 +397,9 @@ export function McpImportDialog({
             )}
             <Button
               disabled={
-                busy || (Array.isArray(args) && args.some(({ required, value }) => required && !value.trim()))
+                busy ||
+                discovering ||
+                (Array.isArray(args) && args.some(({ required, value }) => required && !value.trim()))
               }
               aria-busy={fetching}
               onClick={fetchData}

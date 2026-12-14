@@ -8,7 +8,10 @@ type DatasetSourceDefinition = {
   color: string;
   logo: string;
   actionLabelKey: MessageKey;
-  action: { type: 'file'; extensions: readonly string[] } | { type: 'connection' | 'import'; dialog: string };
+  action:
+    | { type: 'file'; extensions: readonly string[] }
+    | { type: 'connection' | 'import'; dialog: string }
+    | { type: 'mcp' };
 };
 
 export const DATA_SOURCE_GROUPS = [
@@ -175,7 +178,7 @@ export const DATA_SOURCE_GROUPS = [
         descriptionKey: 'mcpData.description',
         color: '#28769a',
         logo: './logos/mcp.svg',
-        action: { type: 'import', dialog: 'McpImportDialog' },
+        action: { type: 'mcp' },
         actionLabelKey: 'mcpData.fetch',
       },
     ],

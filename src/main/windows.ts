@@ -75,6 +75,11 @@ export function closeAppWindow(kind: AppWindow, sender: WebContents) {
   if (window?.webContents.id === sender.id) window.close();
 }
 
+export async function openMcpImport(id: string) {
+  await openAppWindow('workspace');
+  windows.get('workspace')?.webContents.send('mcp:open-import', id);
+}
+
 function loadRenderer(window: BrowserWindow, hash?: string) {
   if (process.env.ELECTRON_RENDERER_URL) {
     const url = new URL(process.env.ELECTRON_RENDERER_URL);

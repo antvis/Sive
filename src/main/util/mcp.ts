@@ -35,11 +35,10 @@ async function resolveProxy(command: string) {
   throw new Error(i18n('errors.mcp.proxyMissing', [command]));
 }
 
-export async function withMcpClient<T>(
+export async function openMcpClient(
   input: McpConnectionInput,
   version: string,
   confirmProxy: ((file: string) => Promise<boolean>) | undefined,
-  action: (client: Client) => Promise<T>,
 ) {
   const url = new URL(input.url);
   const executable = input.transport === 'sse-proxy' ? await resolveProxy(input.command) : undefined;
@@ -47,7 +46,6 @@ export async function withMcpClient<T>(
   const handshake = new AbortController();
   const deadline = handshake.signal;
   const timer = setTimeout(() => handshake.abort(), 10000);
-  let connected = false;
   let responseStatus: number | undefined;
   const options = {
     fetch: async (resource: string | URL, init?: RequestInit) => {
@@ -68,6 +66,14 @@ export async function withMcpClient<T>(
     { name: 'Sive', version },
     input.transport === 'streamable-http' ? { versionNegotiation: { mode: 'auto' } } : {},
   );
+
+  const close = async () => {
+    if (transport instanceof StreamableHTTPClientTransport && transport.sessionId) {
+      await transport.terminateSession().catch(() => {});
+    }
+    await client.close().catch(() => {});
+  };
+
   try {
     // An SSE endpoint can open its stream without ever announcing the POST endpoint.
     await Promise.race([
@@ -76,22 +82,18 @@ export async function withMcpClient<T>(
         deadline.addEventListener('abort', () => reject(deadline.reason), { once: true }),
       ),
     ]);
-    connected = true;
+    return { client, close };
+  } catch {
+    const status = responseStatus;
     clearTimeout(timer);
-    return await action(client);
-  } catch (error) {
-    if (connected) throw error;
+    await close();
     if (deadline.aborted) throw new Error(i18n('errors.mcp.timeout'));
-    if (responseStatus === 401) throw new Error(i18n('errors.mcp.unauthorized'));
-    if (responseStatus === 403) throw new Error(i18n('errors.mcp.denied'));
+    if (status === 401) throw new Error(i18n('errors.mcp.unauthorized'));
+    if (status === 403) throw new Error(i18n('errors.mcp.denied'));
     if (executable) throw new Error(i18n('errors.mcp.proxyFailed'));
     throw new Error(i18n('errors.mcp.failed'));
   } finally {
     clearTimeout(timer);
-    if (transport instanceof StreamableHTTPClientTransport && transport.sessionId) {
-      await transport.terminateSession().catch(() => {});
-    }
-    await client.close().catch(() => {});
   }
 }
 
@@ -100,5 +102,8 @@ export async function testMcpConnection(
   version: string,
   confirmProxy?: (file: string) => Promise<boolean>,
 ) {
-  return (await withMcpClient(input, version, confirmProxy, async () => true)) === true;
+  const session = await openMcpClient(input, version, confirmProxy);
+  if (!session) return false;
+  await session.close();
+  return true;
 }

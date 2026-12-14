@@ -32,7 +32,11 @@ export const WORKSPACE_CHANGED_CHANNEL = 'workspace:changed';
 
 export function registerIpc(
   services: Services,
-  settingsWindow: { open: () => Promise<void>; close: (sender: WebContents) => void },
+  settingsWindow: {
+    open: () => Promise<void>;
+    close: (sender: WebContents) => void;
+    openMcpImport: (id: string) => Promise<void>;
+  },
 ) {
   let revision = 0;
 
@@ -76,19 +80,34 @@ export function registerIpc(
     return response === 1;
   };
 
-  const dataAccess = (event: IpcMainInvokeEvent) => ({
-    version: app.getVersion(),
-    confirmProxy: (file: string, url: string) =>
-      confirmAction(event, i18n('mcpData.startProxy'), `${file}\n${url}`),
-  });
-
   ipcMain.handle('mcpList', () => services.mcp.list());
+
+  ipcMain.handle('mcpOpenImport', (_event, id: unknown) => settingsWindow.openMcpImport(z.uuid().parse(id)));
 
   ipcMain.handle('mcpDataSources', () => services.mcp.listSources());
 
-  ipcMain.handle('mcpDataTools', (event, id: unknown) =>
-    services.mcp.listTools(z.uuid().parse(id), dataAccess(event)),
-  );
+  const importWindows = new WeakSet<WebContents>();
+  ipcMain.handle('mcpDataTools', (event, id: unknown) => {
+    const sender = event.sender;
+    const owner = sender.id;
+    if (!importWindows.has(sender)) {
+      const close = () => services.mcp.closeImport(owner);
+      sender.once('destroyed', close);
+      sender.on('render-process-gone', close);
+      sender.on('did-start-loading', close);
+      importWindows.add(sender);
+    }
+    return services.mcp.listTools(z.uuid().parse(id), {
+      owner,
+      version: app.getVersion(),
+      confirmProxy: (file, url) => confirmAction(event, i18n('mcpData.startProxy'), `${file}\n${url}`),
+    });
+  });
+
+  ipcMain.on('mcpDataClose', (event, id: unknown) => {
+    const parsed = z.uuid().safeParse(id);
+    if (parsed.success) services.mcp.closeImport(event.sender.id, parsed.data);
+  });
 
   ipcMain.handle('mcpFetchData', (event, id: unknown, name: unknown, json: unknown) => {
     const tool = z.string().min(1).max(256).parse(name);
@@ -96,7 +115,7 @@ export function registerIpc(
       z.uuid().parse(id),
       tool,
       z.string().max(32768).parse(json),
-      dataAccess(event),
+      event.sender.id,
       (source, args) =>
         confirmAction(event, i18n('mcpData.unverified'), `${source}\n${tool}\n${JSON.stringify(args)}`),
     );
