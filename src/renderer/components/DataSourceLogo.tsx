@@ -1,5 +1,17 @@
 import { DatabaseIcon } from 'lucide-react';
+import mcpLogo from '@assets/logos/mcp.svg?inline';
 import { findDatasetSource, inferDatasetSourceType } from '@shared/dataSource';
+import { cn } from '../lib/utils';
+
+export function McpLogo({ size, className }: { size: number; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn('inline-block shrink-0 bg-current', className)}
+      style={{ width: size, height: size, mask: `url("${mcpLogo}") center / contain no-repeat` }}
+    />
+  );
+}
 
 export function DataSourceLogo({
   type,

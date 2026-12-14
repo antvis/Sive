@@ -1,5 +1,4 @@
 import type { MessageKey } from '@shared/i18n';
-import type { LucideIcon } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import {
   ArchiveIcon,
@@ -8,12 +7,12 @@ import {
   HardDriveIcon,
   InfoIcon,
   MonitorIcon,
-  PlugIcon,
   ShieldCheckIcon,
   XIcon,
 } from 'lucide-react';
 import { useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
+import { McpLogo } from '../../components/DataSourceLogo';
 import { Button } from '../../components/ui/button';
 import { SidebarButton } from '../../components/ui/sidebar';
 import type { WorkspaceState } from '../../types';
@@ -40,7 +39,7 @@ const sections = {
   mcp: {
     labelKey: 'settings.mcp.title',
     descriptionKey: undefined,
-    icon: PlugIcon,
+    icon: McpLogo,
   },
   analysis: {
     labelKey: 'settings.pages.analysis.title',
@@ -72,7 +71,7 @@ const sections = {
   {
     labelKey: MessageKey;
     descriptionKey: MessageKey | undefined;
-    icon: LucideIcon;
+    icon: ComponentType<{ size: number; className?: string }>;
   }
 >;
 

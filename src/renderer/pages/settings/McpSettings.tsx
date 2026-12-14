@@ -2,6 +2,7 @@ import { FileInputIcon, FolderOpenIcon, PlugIcon, PlusIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react';
 import { mcpConnectionInput, type McpConnection, type McpConnectionInput } from '@shared/mcp';
 import { useI18n } from '../../i18n';
+import { McpLogo } from '../../components/DataSourceLogo';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Modal } from '../../components/ui/dialog';
@@ -261,7 +262,7 @@ export function McpSettings({ heading }: { heading: ReactNode }) {
       {!connections && !error && <p role="status">{i18n('common.status.loading')}</p>}
       {connections?.length === 0 && (
         <div className="grid justify-items-center gap-3 px-6 py-14 text-center">
-          <PlugIcon size={32} className="text-accent" aria-hidden />
+          <McpLogo size={32} className="text-accent" />
           <h2 className="m-0 text-base font-medium">{i18n('settings.mcp.empty')}</h2>
           <div className="mt-2">{actions}</div>
         </div>
@@ -297,7 +298,7 @@ export function McpSettings({ heading }: { heading: ReactNode }) {
                 className="h-auto justify-start whitespace-normal wrap-anywhere text-left"
                 onClick={() => edit(item)}
               >
-                <PlugIcon />
+                <McpLogo size={16} />
                 {item.name}
               </Button>
             ))}
