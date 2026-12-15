@@ -102,6 +102,17 @@ export type ToolOutputProps = ComponentProps<"div"> & {
   errorText: ToolPart["errorText"];
 };
 
+function parseToolValue(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  const first = value.trimStart()[0];
+  if (first !== "{" && first !== "[") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+}
+
 export const ToolOutput = ({
   className,
   output,
@@ -112,14 +123,14 @@ export const ToolOutput = ({
     return null;
   }
 
-  let Output = <div>{output as ReactNode}</div>;
+  const value = parseToolValue(output);
+  let Output = <div>{value as ReactNode}</div>;
 
-  if (typeof output === "object" && !isValidElement(output)) {
-    Output = (
-      <CodeBlock code={JSON.stringify(output, null, 2)} language="json" />
-    );
-  } else if (typeof output === "string") {
-    Output = <CodeBlock code={output} language="json" />;
+  if (typeof value === "object" && !isValidElement(value)) {
+    const code = JSON.stringify(value, (_, item) => parseToolValue(item), 2);
+    Output = <CodeBlock code={code} language="json" />;
+  } else if (typeof value === "string") {
+    Output = <CodeBlock code={value} language="json" />;
   }
 
   return (
