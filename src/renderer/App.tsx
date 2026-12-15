@@ -196,7 +196,7 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
                 datasetCollapsed={datasetCollapsed}
                 onDatasetCollapsedChange={setDatasetCollapsed}
                 onConversationChange={confirmConversation}
-                savedMessageIds={state.snippets.map((snippet) => snippet.messageId)}
+                snippets={state.snippets}
                 models={state.models}
                 activeModelId={state.activeModelId}
                 preferences={state.preferences}

@@ -264,19 +264,21 @@ export function registerIpc(
   });
 
   ipcMain.handle('snippetSave', (_event, input: SnippetSaveInput) => {
+    z.string().min(1).parse(input.messageId);
+    z.string().min(1).parse(input.toolCallId);
     const result = services.snippet.save(input);
     changed();
     return result;
   });
 
-  ipcMain.handle('snippetRemove', (_event, messageId: string) => {
-    services.snippet.remove(messageId);
+  ipcMain.handle('snippetRemove', (_event, snippetId: string) => {
+    services.snippet.remove(z.string().min(1).parse(snippetId));
     changed();
   });
 
-  ipcMain.handle('snippetUpdate', (_event, messageId: string, input: SnippetUpdateInput) => {
+  ipcMain.handle('snippetUpdate', (_event, snippetId: string, input: SnippetUpdateInput) => {
     z.string().min(1).nullable().optional().parse(input.themeId);
-    services.snippet.update(messageId, input);
+    services.snippet.update(z.string().min(1).parse(snippetId), input);
     changed();
   });
 

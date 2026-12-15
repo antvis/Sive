@@ -22,7 +22,7 @@ export class SnippetService {
         this.repositories.messages.get(input.messageId),
         i18n('errors.snippet.messageNotFound'),
       );
-      const existing = this.repositories.snippets.getByMessageId(input.messageId);
+      const existing = this.repositories.snippets.getByChart(input.messageId, input.toolCallId);
       if (existing) return existing;
 
       const analysisId = input.trace?.toolCallId;
@@ -35,6 +35,7 @@ export class SnippetService {
       return this.repositories.snippets.insert({
         id: randomUUID(),
         messageId: input.messageId,
+        toolCallId: input.toolCallId,
         trace,
         question: input.question,
         intent: input.intent,
@@ -50,15 +51,12 @@ export class SnippetService {
     });
   }
 
-  update(messageId: string, input: SnippetUpdateInput) {
+  update(snippetId: string, input: SnippetUpdateInput) {
     this.database.write(() => {
-      const snippet = required(
-        this.repositories.snippets.getByMessageId(messageId),
-        i18n('errors.snippet.notFound'),
-      );
+      required(this.repositories.snippets.get(snippetId), i18n('errors.snippet.notFound'));
       const title = input.title?.trim();
       if (title === '') throw new Error(i18n('errors.snippetTitleRequired'));
-      this.repositories.snippets.update(snippet.id, {
+      this.repositories.snippets.update(snippetId, {
         title,
         summary: input.summary?.trim(),
         templateId: input.templateId,
@@ -67,10 +65,7 @@ export class SnippetService {
     });
   }
 
-  remove(messageId: string) {
-    this.database.write(() => {
-      const snippet = this.repositories.snippets.getByMessageId(messageId);
-      if (snippet) this.repositories.snippets.remove(snippet.id);
-    });
+  remove(snippetId: string) {
+    this.database.write(() => this.repositories.snippets.remove(snippetId));
   }
 }

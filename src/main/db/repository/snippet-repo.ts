@@ -18,11 +18,17 @@ export class SnippetRepo {
       .get();
   }
 
-  getByMessageId(messageId: string) {
+  getByChart(messageId: string, toolCallId: string) {
     return this.db
       .select()
       .from(snippets)
-      .where(and(eq(snippets.messageId, messageId), isNull(snippets.deletedAt)))
+      .where(
+        and(
+          eq(snippets.messageId, messageId),
+          eq(snippets.toolCallId, toolCallId),
+          isNull(snippets.deletedAt),
+        ),
+      )
       .get();
   }
 

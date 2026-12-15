@@ -11,11 +11,13 @@ import { ToolCallView } from '../tool-call';
 function VisualizeTool({
   visualization,
   messageId,
+  toolCallId,
   saved,
   isStreaming,
 }: {
   visualization: SnippetContent;
   messageId: string;
+  toolCallId: string;
   saved: boolean;
   isStreaming: boolean;
 }) {
@@ -26,7 +28,7 @@ function VisualizeTool({
     if (savingRef.current || saved || isStreaming) return;
     savingRef.current = true;
     try {
-      await window.workbench.snippetSave({ messageId, ...visualization });
+      await window.workbench.snippetSave({ ...visualization, messageId, toolCallId });
       toast.success(i18n('snippet.notifications.saved'));
     } finally {
       savingRef.current = false;
@@ -55,6 +57,7 @@ export function VisualizeToolCall({
       <VisualizeTool
         visualization={visualization}
         messageId={messageId}
+        toolCallId={call.toolCallId}
         saved={saved}
         isStreaming={isStreaming}
       />

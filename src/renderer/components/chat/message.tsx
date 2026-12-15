@@ -17,12 +17,12 @@ export function isVisibleAssistantPart(part: ChatMessage['parts'][number]) {
 function StreamContent({
   parts,
   messageId,
-  saved,
+  savedToolCallIds,
   isStreaming,
 }: {
   parts: ChatMessage['parts'];
   messageId: string;
-  saved: boolean;
+  savedToolCallIds?: ReadonlySet<string>;
   isStreaming: boolean;
 }) {
   return (
@@ -35,7 +35,7 @@ function StreamContent({
               key={part.toolCallId}
               call={part}
               messageId={messageId}
-              saved={saved}
+              saved={savedToolCallIds?.has(part.toolCallId) ?? false}
               isStreaming={isStreaming}
             />
           );
@@ -93,11 +93,11 @@ function UserMessageContent({ text }: { text: string }) {
 
 export function PreviewMessage({
   message,
-  savedMessageIds = [],
+  savedToolCallIds,
   isStreaming = false,
 }: {
   message: ChatMessage;
-  savedMessageIds?: string[];
+  savedToolCallIds?: ReadonlySet<string>;
   isStreaming?: boolean;
 }) {
   const isUser = message.role === 'user';
@@ -124,7 +124,7 @@ export function PreviewMessage({
             <StreamContent
               parts={parts}
               messageId={message.id}
-              saved={savedMessageIds.includes(message.id)}
+              savedToolCallIds={savedToolCallIds}
               isStreaming={isStreaming}
             />
           )}

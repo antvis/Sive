@@ -248,8 +248,8 @@ export type WorkbenchApi = {
     callback: (subscriptionId: string, messageId: string, chunk: AnalysisStreamChunk) => void,
   ): () => void;
   snippetSave(input: SnippetSaveInput): Promise<Snippet>;
-  snippetUpdate(messageId: string, input: SnippetUpdateInput): Promise<void>;
-  snippetRemove(messageId: string): Promise<void>;
+  snippetUpdate(snippetId: string, input: SnippetUpdateInput): Promise<void>;
+  snippetRemove(snippetId: string): Promise<void>;
   snippetExport(input: SnippetExportInput): Promise<boolean>;
   conversationRename(id: string, title: string): Promise<void>;
   conversationArchive(id: string): Promise<void>;

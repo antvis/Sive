@@ -34,7 +34,7 @@ export function SnippetsPage({ snippets }: { snippets: Snippet[] }) {
     if (!deleting || busy) return;
     setBusy(true);
     try {
-      await window.workbench.snippetRemove(deleting.messageId);
+      await window.workbench.snippetRemove(deleting.id);
       setDeleting(null);
       toast.success(i18n('snippet.notifications.deleted'));
     } catch (cause) {
@@ -80,7 +80,7 @@ export function SnippetsPage({ snippets }: { snippets: Snippet[] }) {
                       themeId={snippet.themeId}
                       createdAt={snippet.createdAt}
                       onUpdate={async (input) => {
-                        await window.workbench.snippetUpdate(snippet.messageId, input);
+                        await window.workbench.snippetUpdate(snippet.id, input);
                         toast.success(i18n('snippet.notifications.updated'));
                       }}
                       onDelete={() => setDeleting(snippet)}

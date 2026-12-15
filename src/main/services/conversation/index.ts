@@ -62,9 +62,9 @@ export class ConversationService {
           i18n('errors.conversation.notFound'),
         );
         if (!conversation.archivedAt) throw new Error(i18n('errors.conversation.archiveBeforePurge'));
-        for (const message of this.repositories.messages.listByConversationId(id)) {
-          const snippet = this.repositories.snippets.getByMessageId(message.id);
-          if (snippet) this.repositories.snippets.remove(snippet.id);
+        const messageIds = this.repositories.messages.listByConversationId(id).map((message) => message.id);
+        for (const snippetId of this.repositories.snippets.listIdsByMessageIds(messageIds)) {
+          this.repositories.snippets.remove(snippetId);
         }
         this.repositories.messages.removeByConversationId(id);
         this.repositories.conversations.remove(id);

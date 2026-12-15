@@ -1,5 +1,5 @@
 import { useI18n } from '../../i18n';
-import type { ChatMessage } from '@shared/api';
+import type { ChatMessage, Snippet } from '@shared/api';
 import { LoaderCircleIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { Conversation, ConversationContent, ConversationScrollButton } from '../ai-elements/conversation';
@@ -8,16 +8,26 @@ import { getMessagesForDisplay } from './util';
 
 type Props = {
   messages: ChatMessage[];
-  savedMessageIds: string[];
+  snippets: Snippet[];
   historyLoading: boolean;
   isStreaming: boolean;
   error?: string;
 };
 
-export function Messages({ messages, savedMessageIds, historyLoading, isStreaming, error }: Props) {
+export function Messages({ messages, snippets, historyLoading, isStreaming, error }: Props) {
   const i18n = useI18n();
   const latestMessage = messages.at(-1);
   const displayMessages = useMemo(() => getMessagesForDisplay(messages), [messages]);
+  const savedCallsByMessage = useMemo(() => {
+    const calls = new Map<string, Set<string>>();
+    for (const { messageId, toolCallId } of snippets) {
+      if (!toolCallId) continue;
+      const ids = calls.get(messageId) ?? new Set<string>();
+      ids.add(toolCallId);
+      calls.set(messageId, ids);
+    }
+    return calls;
+  }, [snippets]);
 
   return (
     <Conversation className="min-h-0 touch-pan-y">
@@ -35,7 +45,7 @@ export function Messages({ messages, savedMessageIds, historyLoading, isStreamin
             <PreviewMessage
               key={message.id}
               message={message}
-              savedMessageIds={savedMessageIds}
+              savedToolCallIds={savedCallsByMessage.get(message.id)}
               isStreaming={isStreaming && message.id === latestMessage?.id}
             />
           ))

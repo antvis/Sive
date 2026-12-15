@@ -1,6 +1,10 @@
 import { dirname } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { initializeWorkspace } from '../../../src/main/db/migrations/0001-initialize-workspace';
+import { addSnippetThemeId } from '../../../src/main/db/migrations/0002-add-snippet-theme-id';
+import { migrateDatabase } from '../../../src/main/db/migrations';
 import { DBConnection } from '../../../src/main/db/repository/db-connection';
+import { SnippetRepo } from '../../../src/main/db/repository/snippet-repo';
 import { createTestDb } from '../../helpers/db';
 
 describe('database migrations', () => {
@@ -15,9 +19,66 @@ describe('database migrations', () => {
   it('sets the schema version when creating a database', () => {
     const client = testDb.database.connection.$client;
 
-    expect(client.pragma('user_version', { simple: true })).toBe(2);
-    expect(client.prepare('SELECT theme_id FROM snippets').columns()).toHaveLength(1);
+    expect(client.pragma('user_version', { simple: true })).toBe(3);
+    expect(client.prepare('SELECT theme_id, tool_call_id FROM snippets').columns()).toHaveLength(2);
   });
+
+  it.each([
+    { spec: { type: 'column', data: [] }, other: 'Other', trace: null },
+    { spec: 'Summary', other: 'Other', trace: null },
+    { spec: 'Summary', other: 'Summary', trace: { toolCallId: 'analysis-1' } },
+  ])(
+    'links a v2 snippet to the matching chart after editing and reopening: $spec',
+    async ({ spec, other, trace }) => {
+      const client = testDb.database.connection.$client;
+      client.exec('DROP TABLE snippets');
+      initializeWorkspace(client);
+      addSnippetThemeId(client);
+      client.pragma('user_version = 2');
+      const parts = [other, spec].map((chart, index) => ({
+        type: 'tool-visualize',
+        state: 'output-available',
+        toolCallId: `chart-${index}`,
+        input: { analysisId: `analysis-${index}` },
+        output: { title: 'Original', spec: chart },
+      }));
+      client
+        .prepare(
+          `
+        INSERT INTO messages (id, conversation_id, sequence, role, parts, created_at, updated_at)
+        VALUES ('m', 'c', 0, 'assistant', ?, 'created', 'updated')
+      `,
+        )
+        .run(JSON.stringify(parts));
+      client
+        .prepare(
+          `
+        INSERT INTO snippets (id, message_id, question, intent, title, summary, spec, trace, tags, metrics,
+          template_id, theme_id, created_at, updated_at)
+        VALUES ('s', 'm', 'q', 'intent', 'Edited', 'summary', ?, ?, '[]', '[]', 'pop', 'midnight', 'created', 'updated')
+      `,
+        )
+        .run(JSON.stringify(spec), trace && JSON.stringify(trace));
+
+      migrateDatabase(client);
+      const reopened = await DBConnection.connect(dirname(client.name));
+      try {
+        const repo = new SnippetRepo(reopened);
+        const saved = repo.getByChart('m', 'chart-1');
+        expect(saved).toMatchObject({
+          id: 's',
+          title: 'Edited',
+          templateId: 'pop',
+          themeId: 'midnight',
+          spec,
+        });
+        repo.insert({ ...saved!, id: 's2', toolCallId: 'chart-0', spec: other });
+        expect(repo.list()).toHaveLength(2);
+      } finally {
+        reopened.close();
+      }
+    },
+  );
 
   it('rejects a database created with a newer schema version', async () => {
     const client = testDb.database.connection.$client;

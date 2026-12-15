@@ -1,5 +1,6 @@
 import { useI18n } from '../../i18n';
 import { PanelRightIcon } from 'lucide-react';
+import type { Snippet } from '@shared/api';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Group, Panel, usePanelRef } from 'react-resizable-panels';
@@ -31,7 +32,7 @@ type Props = AnalysisFrameProps & {
   conversationId: string | null;
   datasetCollapsed: boolean;
   onDatasetCollapsedChange: (collapsed: boolean) => void;
-  savedMessageIds: string[];
+  snippets: Snippet[];
   onConversationChange: (id: string) => void;
   models: ModelProfile[];
   activeModelId: string;
@@ -50,7 +51,7 @@ export function AnalysisPage({
   conversationId,
   datasetCollapsed,
   onDatasetCollapsedChange,
-  savedMessageIds,
+  snippets,
   onConversationChange,
   models,
   activeModelId,
@@ -222,7 +223,7 @@ export function AnalysisPage({
                 chatId={chatId}
                 conversationId={conversationId}
                 visible={!fullscreen}
-                savedMessageIds={savedMessageIds}
+                snippets={snippets}
                 onConversationChange={onConversationChange}
                 models={models}
                 activeModelId={activeModelId}
