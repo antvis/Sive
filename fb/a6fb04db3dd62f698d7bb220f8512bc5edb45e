@@ -2,6 +2,7 @@ src/shared/schema.ts
   s_b704746f520493::t_fac5771d02c3d4 14
   s_b704746f520493::t_1a47b65b48bd9b 3,9,11
   s_b704746f520493::t_e06a68cd2e13d9 10,12-13
+  s_b704746f520493::t_73a7aa5b8f96dd 6
 src/shared/api.ts
   s_b704746f520493::t_fac5771d02c3d4 20,149
   s_b704746f520493::t_81ffdbddf1a0e2 15-16,21-26
@@ -13,11 +14,13 @@ src/main/services/dataset/index.ts
   s_b704746f520493::t_e06a68cd2e13d9 59,287,394
   s_b704746f520493::t_239adbc652d6bd 352
   s_b704746f520493::t_43e8d453288303 6,94-96,374,393,395-411,438,443
+  s_b704746f520493::t_73a7aa5b8f96dd 5,14
 assets/logos/mcp.svg
   s_b704746f520493::t_b868df462e5c68 1-5
 src/main/db/schema/datasets.ts
   s_b704746f520493::t_1a47b65b48bd9b 37,40
   s_b704746f520493::t_fac5771d02c3d4 38,41
+  s_b704746f520493::t_73a7aa5b8f96dd 2
 src/renderer/pages/analysis/DatasetPanel.tsx
   s_b704746f520493::t_5fdb97e2733ce6 221,223-224,228-231,235-241
   s_b704746f520493::t_e06a68cd2e13d9 222
@@ -55,6 +58,7 @@ src/main/ai/tools.ts
   s_b704746f520493::t_e980d0cc879bc8 56,63,119
   s_b704746f520493::t_8d7b702276bb3c 15,49,57,106,118
   s_b704746f520493::t_95186f7caab3c7 37-38,40,51-55,104
+  s_b704746f520493::t_73a7aa5b8f96dd 5
 src/shared/dataSource.ts
   s_b704746f520493::t_5fdb97e2733ce6 152-160
   s_b704746f520493::t_18a1ca424258f6 151
@@ -96,7 +100,9 @@ src/main/util/mcp.ts
     "t_239adbc652d6bd": 5,
     "t_3113504371e959": 2,
     "t_43e8d453288303": 1,
+    "t_4e973220605869": 10,
     "t_5fdb97e2733ce6": 1,
+    "t_73a7aa5b8f96dd": 10,
     "t_7944e5b1c101c7": 2,
     "t_81ffdbddf1a0e2": 2,
     "t_84e3b9129f27b4": 3,
