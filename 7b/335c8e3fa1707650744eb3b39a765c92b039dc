@@ -1,0 +1,70 @@
+src/renderer/components/chat/chat.tsx
+  s_3767eb594455dd::t_500b0e8e559afc 3,33,49,246
+src/shared/api.ts
+  s_3767eb594455dd::t_500b0e8e559afc 251-252
+src/main/db/schema/snippets.ts
+  s_3767eb594455dd::t_778dbe7b5616ca 4,13-16,49-52
+src/renderer/pages/analysis/index.tsx
+  s_3767eb594455dd::t_500b0e8e559afc 3,35,54,226
+src/renderer/components/chat/tools/visualize.tsx
+  s_3767eb594455dd::t_500b0e8e559afc 14,20,31,60
+src/preload/index.ts
+  s_3767eb594455dd::t_500b0e8e559afc 80-81
+tests/main/services/snippet/index.test.ts
+  s_3767eb594455dd::t_30398d6b2d08ce 6,35,94,101-132,136,138,146,149,152,165,186
+src/main/services/snippet/index.ts
+  s_3767eb594455dd::t_778dbe7b5616ca 25,38,54,56,59,68-69
+src/main/db/migrations/index.ts
+  s_3767eb594455dd::t_778dbe7b5616ca 4,6
+src/main/services/conversation/index.ts
+  s_3767eb594455dd::t_778dbe7b5616ca 65-67
+src/main/ipc/index.ts
+  s_3767eb594455dd::t_500b0e8e559afc 267-268,274-275,279,281
+tests/main/db/repository/snippet-repo.test.ts
+  s_3767eb594455dd::t_50e5eca4cd03b6 56-60
+  s_3767eb594455dd::t_30398d6b2d08ce 55,66-69,71-75
+src/renderer/components/chat/messages.tsx
+  s_3767eb594455dd::t_500b0e8e559afc 2,11,17,21-30,48
+src/renderer/App.tsx
+  s_3767eb594455dd::t_500b0e8e559afc 199
+src/renderer/pages/snippets/index.tsx
+  s_3767eb594455dd::t_500b0e8e559afc 37,83
+src/renderer/components/chat/message.tsx
+  s_3767eb594455dd::t_500b0e8e559afc 20,25,38,96,100,127
+tests/main/db/migrations.test.ts
+  s_3767eb594455dd::t_30398d6b2d08ce 3-5,7,22-23,31,33-37,39-41,43-44,48-49,57,62-67,76-81
+  s_3767eb594455dd::t_fbe038a1a0e7c3 26-30,32,38,42,56,58,75
+  s_3767eb594455dd::t_50e5eca4cd03b6 45-47,50-55,59-61,68-74
+  s_3767eb594455dd::t_c7d7dddff525ff 82
+src/main/db/repository/snippet-repo.ts
+  s_3767eb594455dd::t_50e5eca4cd03b6 25-31
+  s_3767eb594455dd::t_778dbe7b5616ca 21
+src/main/db/migrations/0003-allow-multiple-chart-snippets.ts
+  s_3767eb594455dd::t_fbe038a1a0e7c3 37-39
+  s_3767eb594455dd::t_778dbe7b5616ca 1-36,40-49
+src/shared/schema.ts
+  s_3767eb594455dd::t_778dbe7b5616ca 32,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "7b335c8e3fa1707650744eb3b39a765c92b039dc",
+  "prompts": {},
+  "sessions": {
+    "s_3767eb594455dd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27481-50ce-7091-b081-28c03a56a4e5",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_30398d6b2d08ce": 1,
+    "t_500b0e8e559afc": 1,
+    "t_50e5eca4cd03b6": 1,
+    "t_778dbe7b5616ca": 1,
+    "t_fbe038a1a0e7c3": 1
+  }
+}
