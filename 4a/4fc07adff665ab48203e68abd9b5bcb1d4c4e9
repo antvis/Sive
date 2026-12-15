@@ -1,0 +1,92 @@
+src/main/ipc/index.ts
+  s_b704746f520493::t_9e562173f0a01c 107-111,113
+  s_b704746f520493::t_204ec6fec0ca46 112
+  s_b704746f520493::t_9208a8bfa5f9cd 114,119
+  s_b704746f520493::t_b9231e1fbc222d 164-166
+src/main/util/mcp.ts
+  s_b704746f520493::t_4a980949c09eea 57,59-60
+  s_b704746f520493::t_81669e50e87dc9 49,53-56,58,61-64,68
+src/main/db/schema/datasets.ts
+  s_b704746f520493::t_204ec6fec0ca46 2,40,43
+  s_b704746f520493::t_9e562173f0a01c 15
+src/shared/i18n/en-US.ts
+  s_b704746f520493::t_81669e50e87dc9 355
+  s_b704746f520493::t_1cd7c172c0c922 490-491
+  s_b704746f520493::t_4a980949c09eea 352,359-360
+src/main/services/dataset/index.ts
+  s_b704746f520493::t_204ec6fec0ca46 96,397,406,466-471,473-474,497-498,501,509
+  s_b704746f520493::t_4a980949c09eea 6,55
+  s_b704746f520493::t_9208a8bfa5f9cd 396,398,472,476-490,499,503-504,507-508,510-511
+  s_b704746f520493::t_b9231e1fbc222d 290,400-401,405,419
+  s_b704746f520493::t_9e562173f0a01c 56,288,393,399,402,430,433,449,475,491,495-496
+  s_b704746f520493::t_c657386e2fad0b 492-494
+src/renderer/pages/analysis/AnalysisSidePanel.tsx
+  s_b704746f520493::t_9c572d711b323f 24
+  s_b704746f520493::t_9208a8bfa5f9cd 51,119,125,145,202
+src/renderer/hooks/useMcpTools.ts
+  s_b704746f520493::t_9c572d711b323f 1,3-6,10-12,14-16,21-27,29-30,32-37
+  s_b704746f520493::t_9208a8bfa5f9cd 13,28,31
+  s_b704746f520493::t_e919b52a369a4e 2,7-9,17-20
+src/renderer/pages/datasets/datasetDialogs/ConnectionDialog.tsx
+  s_b704746f520493::t_e919b52a369a4e 10,106-107
+src/renderer/pages/datasets/index.tsx
+  s_b704746f520493::t_336a1543f5422a 35-38
+  s_b704746f520493::t_70e7077e8de565 28,30-32,39-41
+  s_b704746f520493::t_a0d3823e4d1158 33-34
+src/shared/api.ts
+  s_b704746f520493::t_204ec6fec0ca46 18,150,218
+  s_b704746f520493::t_b9231e1fbc222d 211
+  s_b704746f520493::t_9208a8bfa5f9cd 219
+  s_b704746f520493::t_4a980949c09eea 139
+src/renderer/pages/analysis/index.tsx
+  s_b704746f520493::t_9c572d711b323f 27
+src/shared/schema.ts
+  s_b704746f520493::t_204ec6fec0ca46 10
+src/renderer/pages/analysis/DatasetPanel.tsx
+  s_b704746f520493::t_9208a8bfa5f9cd 8,150
+  s_b704746f520493::t_159c4936c3fa78 266
+  s_b704746f520493::t_3335288e67a9cb 4,14,170-171,174-180
+  s_b704746f520493::t_9c572d711b323f 16-17,214-265,267-273
+src/shared/i18n/zh-CN.ts
+  s_b704746f520493::t_4a980949c09eea 344,351-352
+  s_b704746f520493::t_81669e50e87dc9 347
+  s_b704746f520493::t_3335288e67a9cb 473
+src/preload/index.ts
+  s_b704746f520493::t_204ec6fec0ca46 33
+  s_b704746f520493::t_29cee1b6bcc329 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "4a4fc07adff665ab48203e68abd9b5bcb1d4c4e9",
+  "prompts": {},
+  "sessions": {
+    "s_b704746f520493": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27860-dd71-7a33-97a3-585672bf3c1a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_159c4936c3fa78": 26,
+    "t_1cd7c172c0c922": 20,
+    "t_204ec6fec0ca46": 26,
+    "t_29cee1b6bcc329": 23,
+    "t_3335288e67a9cb": 20,
+    "t_336a1543f5422a": 32,
+    "t_4a980949c09eea": 29,
+    "t_5835cb41edc03b": 21,
+    "t_70e7077e8de565": 32,
+    "t_81669e50e87dc9": 27,
+    "t_9208a8bfa5f9cd": 32,
+    "t_9c572d711b323f": 26,
+    "t_9e1577c2ff906f": 26,
+    "t_9e562173f0a01c": 31,
+    "t_b9231e1fbc222d": 28,
+    "t_c657386e2fad0b": 31,
+    "t_e919b52a369a4e": 28
+  }
+}
