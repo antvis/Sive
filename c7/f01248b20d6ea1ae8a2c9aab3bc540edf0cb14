@@ -1,0 +1,29 @@
+src/renderer/components/chat/messages.tsx
+  s_3767eb594455dd::t_b28e3d9dbdf9ed 38
+src/renderer/components/chat/message.tsx
+  s_3767eb594455dd::t_b28e3d9dbdf9ed 7,20,25,38,96,100,127
+src/renderer/components/chat/tools/visualize.tsx
+  s_3767eb594455dd::t_b28e3d9dbdf9ed 5,15,21,26-28,47,52,64
+src/renderer/components/chat/tools/index.tsx
+  s_3767eb594455dd::t_b28e3d9dbdf9ed 1,65,70,78
+  s_3767eb594455dd::t_bb82aca80c84b3 77,79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "c7f01248b20d6ea1ae8a2c9aab3bc540edf0cb14",
+  "prompts": {},
+  "sessions": {
+    "s_3767eb594455dd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27481-50ce-7091-b081-28c03a56a4e5",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_b28e3d9dbdf9ed": 5
+  }
+}
