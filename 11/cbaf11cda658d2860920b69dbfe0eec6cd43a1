@@ -1,0 +1,28 @@
+src/shared/tool-output.ts
+  s_b704746f520493::t_8d34c19717dcfc 1-16
+src/main/ai/mcp-tools.ts
+  s_b704746f520493::t_8d34c19717dcfc 2,29,35,37
+  s_b704746f520493::t_3c88d131c21710 30-31
+src/renderer/components/ai-elements/tool.tsx
+  s_b704746f520493::t_8d34c19717dcfc 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "11cbaf11cda658d2860920b69dbfe0eec6cd43a1",
+  "prompts": {},
+  "sessions": {
+    "s_b704746f520493": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27860-dd71-7a33-97a3-585672bf3c1a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_3c88d131c21710": 15,
+    "t_8d34c19717dcfc": 15
+  }
+}
