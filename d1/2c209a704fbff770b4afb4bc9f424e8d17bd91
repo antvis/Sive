@@ -1,0 +1,117 @@
+src/shared/schema.ts
+  s_b704746f520493::t_fac5771d02c3d4 12
+  s_b704746f520493::t_1a47b65b48bd9b 3,6-7,9
+  s_b704746f520493::t_e06a68cd2e13d9 8,10-11
+src/shared/api.ts
+  s_b704746f520493::t_fac5771d02c3d4 24,153
+  s_b704746f520493::t_81ffdbddf1a0e2 22-23,25-30
+  s_b704746f520493::t_1a47b65b48bd9b 147
+src/renderer/pages/datasets/datasetDialogs/McpDialog.tsx
+  s_b704746f520493::t_84e3b9129f27b4 22
+  s_b704746f520493::t_5fdb97e2733ce6 1-21,23-43
+src/main/services/dataset/index.ts
+  s_b704746f520493::t_e06a68cd2e13d9 58,285,392
+  s_b704746f520493::t_239adbc652d6bd 5,350
+  s_b704746f520493::t_43e8d453288303 6-7,93-95,372,391,393-409,436,441
+assets/logos/mcp.svg
+  s_b704746f520493::t_b868df462e5c68 1-5
+src/main/db/schema/datasets.ts
+  s_b704746f520493::t_1a47b65b48bd9b 37,40
+  s_b704746f520493::t_fac5771d02c3d4 2,38,41
+src/renderer/pages/analysis/DatasetPanel.tsx
+  s_b704746f520493::t_5fdb97e2733ce6 221,223-224,228-231,235-241
+  s_b704746f520493::t_e06a68cd2e13d9 222
+  s_b704746f520493::t_81ffdbddf1a0e2 225-227,232-234
+src/shared/i18n/en-US.ts
+  s_b704746f520493::t_84e3b9129f27b4 243
+  s_b704746f520493::t_e391e112e7d6a2 481
+  s_b704746f520493::t_81ffdbddf1a0e2 244-247,483-484
+  s_b704746f520493::t_b868df462e5c68 242,248-250,358,377-378,479-480,482,485-488
+src/main/ai/mcp-tools.ts
+  s_b704746f520493::t_e391e112e7d6a2 1,32
+  s_b704746f520493::t_e980d0cc879bc8 25-26,34
+  s_b704746f520493::t_7944e5b1c101c7 35,37-38
+  s_b704746f520493::t_3113504371e959 36,45
+  s_b704746f520493::t_8d7b702276bb3c 2-24,27-31,33,39-44,46-61,63-67
+  s_b704746f520493::t_95186f7caab3c7 62
+src/main/ai/agent.ts
+  s_b704746f520493::t_239adbc652d6bd 53
+  s_b704746f520493::t_0693f1e258d551 8-9,40-42,50,55,57-62,65,67-77,81,83,96-99
+  s_b704746f520493::t_7944e5b1c101c7 78-80
+src/renderer/pages/datasets/datasetDialogs/index.ts
+  s_b704746f520493::t_5fdb97e2733ce6 17-18
+src/main/util/engine.ts
+  s_b704746f520493::t_239adbc652d6bd 1-2
+src/main/ipc/index.ts
+  s_b704746f520493::t_1a47b65b48bd9b 10
+src/shared/i18n/zh-CN.ts
+  s_b704746f520493::t_b868df462e5c68 238,240-244,349,368-369,462-463,465-470
+  s_b704746f520493::t_84e3b9129f27b4 239
+  s_b704746f520493::t_e391e112e7d6a2 464
+src/renderer/pages/datasets/index.tsx
+  s_b704746f520493::t_e06a68cd2e13d9 29-30
+  s_b704746f520493::t_81ffdbddf1a0e2 28,31-46
+src/renderer/components/chat/tools/index.tsx
+  s_b704746f520493::t_e391e112e7d6a2 8,81-88
+src/main/ai/tools.ts
+  s_b704746f520493::t_bbcf3da0d9bf23 5-12
+  s_b704746f520493::t_e980d0cc879bc8 63,70,123
+  s_b704746f520493::t_8d7b702276bb3c 13,22,56,64,110,122
+  s_b704746f520493::t_95186f7caab3c7 44-45,47,58-62,108
+src/shared/dataSource.ts
+  s_b704746f520493::t_5fdb97e2733ce6 142-150
+  s_b704746f520493::t_18a1ca424258f6 141
+src/renderer/pages/datasets/datasetDialogs/ConnectionDialog.tsx
+  s_b704746f520493::t_84e3b9129f27b4 49,58,168
+  s_b704746f520493::t_5fdb97e2733ce6 5
+src/main/services/sql-collection/index.ts
+  s_b704746f520493::t_239adbc652d6bd 3,43,77
+src/main/util/localFile.ts
+  s_b704746f520493::t_1a47b65b48bd9b 4
+src/main/util/mcp.ts
+  s_b704746f520493::t_e980d0cc879bc8 106,108
+  s_b704746f520493::t_e391e112e7d6a2 13,19-21,44-46,49-50,52,60,66,77,87-92,95-99
+  s_b704746f520493::t_7944e5b1c101c7 1-5,7,14-18,61-63,93-94,101-104,107,118-119,123-126
+  s_b704746f520493::t_fac5771d02c3d4 6,105
+  s_b704746f520493::t_a39a0cdbb3b725 9-12,22,28-37,41-43,47-48,51,55-57,59,64-65,67,69,71-76,78-86,127
+  s_b704746f520493::t_3113504371e959 68
+  s_b704746f520493::t_ffbe942c17e79f 23-27,38-40,53-54,58,70,100,109-117,120-122
+  s_b704746f520493::t_95186f7caab3c7 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "d12c209a704fbff770b4afb4bc9f424e8d17bd91",
+  "prompts": {},
+  "sessions": {
+    "s_b704746f520493": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27860-dd71-7a33-97a3-585672bf3c1a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0693f1e258d551": 1,
+    "t_1a47b65b48bd9b": 1,
+    "t_239adbc652d6bd": 5,
+    "t_3113504371e959": 2,
+    "t_43e8d453288303": 1,
+    "t_5fdb97e2733ce6": 1,
+    "t_7944e5b1c101c7": 2,
+    "t_81ffdbddf1a0e2": 2,
+    "t_84e3b9129f27b4": 3,
+    "t_8d7b702276bb3c": 1,
+    "t_95186f7caab3c7": 2,
+    "t_a39a0cdbb3b725": 1,
+    "t_b868df462e5c68": 1,
+    "t_bbcf3da0d9bf23": 5,
+    "t_e06a68cd2e13d9": 5,
+    "t_e391e112e7d6a2": 2,
+    "t_e980d0cc879bc8": 5,
+    "t_fac5771d02c3d4": 5,
+    "t_ffbe942c17e79f": 9
+  }
+}
