@@ -18,16 +18,6 @@ export function Messages({ messages, snippets, historyLoading, isStreaming, erro
   const i18n = useI18n();
   const latestMessage = messages.at(-1);
   const displayMessages = useMemo(() => getMessagesForDisplay(messages), [messages]);
-  const savedCallsByMessage = useMemo(() => {
-    const calls = new Map<string, Set<string>>();
-    for (const { messageId, toolCallId } of snippets) {
-      if (!toolCallId) continue;
-      const ids = calls.get(messageId) ?? new Set<string>();
-      ids.add(toolCallId);
-      calls.set(messageId, ids);
-    }
-    return calls;
-  }, [snippets]);
 
   return (
     <Conversation className="min-h-0 touch-pan-y">
@@ -45,7 +35,7 @@ export function Messages({ messages, snippets, historyLoading, isStreaming, erro
             <PreviewMessage
               key={message.id}
               message={message}
-              savedToolCallIds={savedCallsByMessage.get(message.id)}
+              snippets={snippets}
               isStreaming={isStreaming && message.id === latestMessage?.id}
             />
           ))

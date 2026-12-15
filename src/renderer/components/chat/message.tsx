@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { isTextUIPart, isToolUIPart } from 'ai';
 import { Message, MessageContent, MessageResponse } from '../ai-elements/message';
 import { Button } from '../ui/button';
-import type { ChatMessage } from '@shared/api';
+import type { ChatMessage, Snippet } from '@shared/api';
 import { MessageActions } from './message-actions';
 import { ChatToolCall } from './tools';
 import { getTextFromUIMessage } from './util';
@@ -17,12 +17,12 @@ export function isVisibleAssistantPart(part: ChatMessage['parts'][number]) {
 function StreamContent({
   parts,
   messageId,
-  savedToolCallIds,
+  snippets,
   isStreaming,
 }: {
   parts: ChatMessage['parts'];
   messageId: string;
-  savedToolCallIds?: ReadonlySet<string>;
+  snippets: Snippet[];
   isStreaming: boolean;
 }) {
   return (
@@ -35,7 +35,7 @@ function StreamContent({
               key={part.toolCallId}
               call={part}
               messageId={messageId}
-              saved={savedToolCallIds?.has(part.toolCallId) ?? false}
+              snippets={snippets}
               isStreaming={isStreaming}
             />
           );
@@ -93,11 +93,11 @@ function UserMessageContent({ text }: { text: string }) {
 
 export function PreviewMessage({
   message,
-  savedToolCallIds,
+  snippets,
   isStreaming = false,
 }: {
   message: ChatMessage;
-  savedToolCallIds?: ReadonlySet<string>;
+  snippets: Snippet[];
   isStreaming?: boolean;
 }) {
   const isUser = message.role === 'user';
@@ -124,7 +124,7 @@ export function PreviewMessage({
             <StreamContent
               parts={parts}
               messageId={message.id}
-              savedToolCallIds={savedToolCallIds}
+              snippets={snippets}
               isStreaming={isStreaming}
             />
           )}
