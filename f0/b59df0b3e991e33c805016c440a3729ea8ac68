@@ -1,0 +1,64 @@
+src/shared/api.ts
+  s_b704746f520493::t_cb8a9711fae2c2 150,218
+src/shared/i18n/en-US.ts
+  s_b704746f520493::t_010e629ac8c815 179,358-359,361,491-492
+  s_b704746f520493::t_e788e75cb8636b 186,360
+src/main/ai/agent.ts
+  s_b704746f520493::t_a5afff7ee65b0e 77
+  s_b704746f520493::t_8be178f9bff8b8 78-82
+  s_b704746f520493::t_9cb660d7c17c39 23
+  s_b704746f520493::t_cdd6fb474eb63b 68-76
+src/shared/i18n/zh-CN.ts
+  s_b704746f520493::t_e788e75cb8636b 185,352
+  s_b704746f520493::t_010e629ac8c815 178,350-351,353,474-475
+src/main/services/analysis/index.ts
+  s_b704746f520493::t_9cb660d7c17c39 183,256,261,267
+src/preload/index.ts
+  s_b704746f520493::t_cb8a9711fae2c2 33-34
+src/main/db/schema/datasets.ts
+  s_b704746f520493::t_cb8a9711fae2c2 14
+src/main/services/dataset/index.ts
+  s_b704746f520493::t_cb8a9711fae2c2 59-60,63,165,446-447,479-491
+  s_b704746f520493::t_cdd6fb474eb63b 61-62
+  s_b704746f520493::t_ce2522f66a010c 492-494
+src/main/ai/mcp-tools.ts
+  s_b704746f520493::t_8be178f9bff8b8 15,66-73
+  s_b704746f520493::t_9cb660d7c17c39 1-2,18-19,25-28,61-62,65,74
+src/renderer/pages/analysis/DatasetPanel.tsx
+  s_b704746f520493::t_5a95493900273c 331,343
+  s_b704746f520493::t_546f57a4ff142b 182-183
+  s_b704746f520493::t_010e629ac8c815 149-161,315-319,321-326,328-330,332-342,345,347-377
+  s_b704746f520493::t_e788e75cb8636b 4-11
+  s_b704746f520493::t_8be178f9bff8b8 168-170,184-195,310-314,320,327
+  s_b704746f520493::t_d4b8b1f52dea0a 344
+  s_b704746f520493::t_9b72e356a3b860 378-379
+src/main/ipc/index.ts
+  s_b704746f520493::t_cb8a9711fae2c2 107-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "f0b59df0b3e991e33c805016c440a3729ea8ac68",
+  "prompts": {},
+  "sessions": {
+    "s_b704746f520493": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27860-dd71-7a33-97a3-585672bf3c1a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_010e629ac8c815": 17,
+    "t_546f57a4ff142b": 19,
+    "t_5a95493900273c": 17,
+    "t_8be178f9bff8b8": 19,
+    "t_9cb660d7c17c39": 17,
+    "t_a5afff7ee65b0e": 19,
+    "t_cb8a9711fae2c2": 17,
+    "t_cdd6fb474eb63b": 17,
+    "t_e788e75cb8636b": 18
+  }
+}
