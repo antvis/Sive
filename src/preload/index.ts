@@ -30,6 +30,8 @@ const api = {
   githubConnectCancel: (connectionId) => ipcRenderer.invoke('githubConnectCancel', connectionId),
   githubRepositories: (input) => ipcRenderer.invoke('githubRepositories', input),
   datasetGet: (id) => ipcRenderer.invoke('datasetGet', id),
+  datasetSetMcpToolEnabled: (id, name, enabled) =>
+    ipcRenderer.invoke('datasetSetMcpToolEnabled', id, name, enabled),
   datasetPreview: (id, table, options) => ipcRenderer.invoke('datasetPreview', id, table, options),
   datasetSuggest: (id) => ipcRenderer.invoke('datasetSuggest', id),
   sqlCollectionExecute: (input) => ipcRenderer.invoke('sqlCollectionExecute', input),

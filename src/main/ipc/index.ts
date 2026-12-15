@@ -104,6 +104,16 @@ export function registerIpc(
 
   ipcMain.handle('datasetGet', (_event, id: string) => services.dataset.getDetail(id));
 
+  ipcMain.handle('datasetSetMcpToolEnabled', (_event, id: unknown, name: unknown, enabled: unknown) => {
+    const disabled = services.dataset.setMcpToolEnabled(
+      z.string().min(1).parse(id),
+      z.string().min(1).parse(name),
+      z.boolean().parse(enabled),
+    );
+    changed();
+    return disabled;
+  });
+
   ipcMain.handle('datasetTest', (_event, sourceConfig: DataSourceConfig, authSessionId?: string) =>
     services.dataset.test(sourceConfig, authSessionId),
   );

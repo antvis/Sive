@@ -147,6 +147,7 @@ export type DatasetSummary = {
 
 export type DatasetDetail = DatasetSummary & {
   sourceConfig: StoredSourceConfig;
+  disabledMcpTools?: string[];
   schema: Schema;
   profile: Profile;
   semantic: DatasetSemantic;
@@ -214,6 +215,7 @@ export type WorkbenchApi = {
   githubConnectCancel(connectionId: string): Promise<void>;
   githubRepositories(input: GitHubRepositoryListInput): Promise<GitHubRepositoryPage>;
   datasetGet(id: string): Promise<DatasetDetail | null>;
+  datasetSetMcpToolEnabled(id: string, name: string, enabled: boolean): Promise<string[]>;
   // Returns up to limit + 1 rows so the preview can determine whether another page exists.
   datasetPreview(
     id: string,

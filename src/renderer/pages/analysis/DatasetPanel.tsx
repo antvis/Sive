@@ -1,7 +1,14 @@
 import { useI18n } from '../../i18n';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDownIcon, PanelLeftIcon, Table2Icon, WrenchIcon } from 'lucide-react';
+import {
+  ChevronDownIcon,
+  CircleOffIcon,
+  PanelLeftIcon,
+  RotateCcwIcon,
+  Table2Icon,
+  WrenchIcon,
+} from 'lucide-react';
 import clsx from 'clsx';
 import { toast } from 'sonner';
 import { DEFAULT_PREVIEW_PAGE_SIZE, PREVIEW_PAGE_SIZES } from '@shared/api';
@@ -139,13 +146,28 @@ function DataPreview({
   );
 }
 
-function McpToolRow({ name, description }: { name: string; description: string }) {
+function McpToolRow({
+  name,
+  description,
+  enabled,
+  saving,
+  onEnabledChange,
+}: {
+  name: string;
+  description: string;
+  enabled: boolean;
+  saving: boolean;
+  onEnabledChange: (enabled: boolean) => void;
+}) {
   const i18n = useI18n();
   const descriptionId = useId();
   const descriptionRef = useRef<HTMLParagraphElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
   const action = i18n(expanded ? 'common.actions.collapse' : 'common.actions.expand');
+  const [ActionIcon, toolAction] = enabled
+    ? [CircleOffIcon, i18n('common.actions.disable')]
+    : [RotateCcwIcon, i18n('common.actions.restore')];
 
   useEffect(() => {
     const content = descriptionRef.current;
@@ -157,8 +179,20 @@ function McpToolRow({ name, description }: { name: string; description: string }
 
   return (
     <li className="grid gap-1 py-3 wrap-anywhere">
-      <div className="flex min-h-7 items-center justify-between gap-2">
-        <code className="min-w-0 font-chat-mono font-semibold">{name}</code>
+      <div className="grid grid-cols-[minmax(0,1fr)_24px_24px] items-center gap-1">
+        <code className="font-chat-mono font-semibold cursor-pointer" onClick={() => setExpanded(!expanded)}>
+          {name}
+        </code>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          title={toolAction}
+          aria-label={`${toolAction} ${name}`}
+          disabled={saving}
+          onClick={() => onEnabledChange(!enabled)}
+        >
+          <ActionIcon className="size-4" aria-hidden />
+        </Button>
         {overflowing && (
           <Button
             variant="ghost"
@@ -273,21 +307,76 @@ export function DatasetPanel({ datasetId }: { datasetId: string }) {
   if (!detail) return null;
   if (detail.sourceConfig.type === 'mcp') {
     const { tools } = detail.sourceConfig.options;
+    const disabled = new Set(detail.disabledMcpTools);
+    const enabledTools: typeof tools = [];
+    const disabledTools: typeof tools = [];
+    for (const tool of tools) {
+      if (disabled.has(tool.name)) disabledTools.push(tool);
+      else enabledTools.push(tool);
+    }
+    const groups = [
+      {
+        id: 'enabled',
+        label: i18n('datasets.metrics.tools'),
+        icon: WrenchIcon,
+        items: enabledTools,
+        empty: i18n('datasets.mcp.noEnabledTools'),
+      },
+      {
+        id: 'disabled',
+        label: i18n('datasets.mcp.disabled'),
+        icon: CircleOffIcon,
+        items: disabledTools,
+        empty: i18n('datasets.mcp.noDisabledTools'),
+      },
+    ];
+
+    const setEnabled = async (name: string, enabled: boolean) => {
+      setSaving(true);
+      try {
+        const disabledMcpTools = await window.workbench.datasetSetMcpToolEnabled(datasetId, name, enabled);
+        setDetail({ ...detail, disabledMcpTools });
+      } catch (cause) {
+        toast.error(errorMessage(cause));
+      } finally {
+        setSaving(false);
+      }
+    };
+
     return (
-      <section className="flex h-full min-h-0 flex-col text-sm">
-        <h2 className="flex shrink-0 items-center gap-2 border-b border-line px-5 py-3 font-semibold">
-          <WrenchIcon className="size-4 text-muted-foreground" aria-hidden />
-          {i18n('datasets.metrics.tools')}
-          <span className="rounded-md bg-muted px-1.5 text-xs font-medium text-muted-foreground tabular-nums">
-            {tools.length}
-          </span>
-        </h2>
-        <ul className="min-h-0 divide-y divide-line overflow-y-auto px-5">
-          {tools.map(({ name, description }) => (
-            <McpToolRow key={name} name={name} description={description.trim()} />
-          ))}
-        </ul>
-      </section>
+      <Tabs defaultValue="enabled" className="flex h-full min-h-0 flex-col text-sm">
+        <div className="shrink-0 border-b border-line px-4 py-2">
+          <TabsList aria-label={i18n('datasets.mcp.tools')} className="w-fit">
+            {groups.map(({ id, label, icon: Icon, items }) => (
+              <TabsTrigger key={id} value={id}>
+                <Icon className="size-4 shrink-0" aria-hidden />
+                {label}
+                <span className="text-xs tabular-nums">{items.length}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        {groups.map(({ id, items, empty }) => (
+          <TabsContent key={id} value={id} className="min-h-0 flex-1 overflow-y-auto px-5">
+            {items.length ? (
+              <ul className="divide-y divide-line">
+                {items.map(({ name, description }) => (
+                  <McpToolRow
+                    key={name}
+                    name={name}
+                    description={description.trim()}
+                    enabled={id === 'enabled'}
+                    saving={saving}
+                    onEnabledChange={(enabled) => setEnabled(name, enabled)}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="py-8 text-center text-muted-foreground">{empty}</p>
+            )}
+          </TabsContent>
+        ))}
+      </Tabs>
     );
   }
   const model = detail.schema.models.find((item) => item.name === table) ?? detail.schema.models[0];

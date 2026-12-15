@@ -20,6 +20,7 @@ type CreateAgentInput = {
 
 type StreamInput = {
   messages: ChatMessage[];
+  disabledMcpTools?: string[];
   createdAt: string;
   toolOptions: ToolOptions;
   agent: { maxSteps: number };
@@ -64,9 +65,21 @@ export async function createAnalysisAgent({
   return {
     dispose,
 
-    async stream({ messages, createdAt, toolOptions, agent: agentConfig, abortSignal, onEnd }) {
-      if (sourceConfig.type === 'mcp') session = await openMcpSession(sourceConfig.options.json, abortSignal);
-      const mcp = session && createMcpTools(session);
+    async stream({
+      messages,
+      disabledMcpTools,
+      createdAt,
+      toolOptions,
+      agent: agentConfig,
+      abortSignal,
+      onEnd,
+    }) {
+      let mcp: ReturnType<typeof createMcpTools> | undefined;
+      if (sourceConfig.type === 'mcp') {
+        session = await openMcpSession(sourceConfig.options.json, abortSignal);
+        mcp = createMcpTools(session, disabledMcpTools);
+        messages = mcp.filterMessages(messages);
+      }
       const base = createTools(ava, context, languageModel, language, mcp);
       const tools = mcp ? { ...mcp.tools, analyze: base.analyze, visualize: base.visualize } : base;
       const agent = new ToolLoopAgent({

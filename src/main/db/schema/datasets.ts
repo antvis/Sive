@@ -11,6 +11,7 @@ export type SupabaseOAuthCredentials = {
 
 export type DatasetExtras = {
   supabaseOAuth?: SupabaseOAuthCredentials;
+  disabledMcpTools?: string[];
 };
 
 function encryptedJson<T>() {

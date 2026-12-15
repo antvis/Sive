@@ -1,4 +1,5 @@
-import { jsonSchema, tool, type JSONSchema7, type ToolSet } from 'ai';
+import { getToolName, isToolUIPart, jsonSchema, tool, type JSONSchema7, type ToolSet } from 'ai';
+import type { ChatMessage } from '@shared/api';
 import { decodeToolText, parseToolValue } from '@shared/tool-output';
 import type { openMcpSession } from '../util/mcp';
 import { i18n } from '../util/i18n';
@@ -11,15 +12,20 @@ function isRow(value: unknown): value is Row {
 }
 
 // Keep full tables in this turn only. The model and chat history get bounded previews.
-export function createMcpTools(session: Session) {
+export function createMcpTools(session: Session, disabledNames?: string[]) {
   const tools: ToolSet = {};
   const tables = new Map<string, Row[]>();
+  const aliases = new Set<string>();
+  const disabled = new Set(disabledNames);
 
   for (const definition of session.tools) {
     const { name, description, inputSchema } = definition;
     const key = `mcp_${name.replace(/[^a-zA-Z0-9_-]/g, '_')}`.slice(0, 60);
     let alias = key;
-    for (let n = 2; tools[alias]; n++) alias = `${key}_${n}`;
+    // Reserve disabled aliases too, so a colliding tool never inherits their history.
+    for (let n = 2; aliases.has(alias); n++) alias = `${key}_${n}`;
+    aliases.add(alias);
+    if (disabled.has(name)) continue;
     tools[alias] = tool({
       description: `${name}: ${description ?? ''}`,
       inputSchema: jsonSchema<Row>(inputSchema as JSONSchema7),
@@ -52,8 +58,20 @@ export function createMcpTools(session: Session) {
     });
   }
 
+  if (!Object.keys(tools).length) throw new Error(i18n('errors.mcp.allDisabled'));
+
   return {
     tools,
+    filterMessages(messages: ChatMessage[]) {
+      return messages.map((message) => ({
+        ...message,
+        parts: message.parts.filter((part) => {
+          if (!isToolUIPart(part)) return true;
+          const name = getToolName(part);
+          return !name.startsWith('mcp_') || Object.hasOwn(tools, name);
+        }),
+      }));
+    },
     rows(dataId?: string) {
       const rows = dataId && tables.get(dataId);
       if (!rows) throw new Error(i18n('errors.mcp.rows'));

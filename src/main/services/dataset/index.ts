@@ -56,7 +56,11 @@ function toSummary(row: DatasetRow) {
     localFile: Boolean(filePath),
     fileUnavailable,
     tableCount: row.schema.models.length,
-    toolCount: row.sourceConfig.type === 'mcp' ? row.sourceConfig.options.tools.length : undefined,
+    toolCount:
+      row.sourceConfig.type === 'mcp'
+        ? row.sourceConfig.options.tools.filter(({ name }) => !row.extras?.disabledMcpTools?.includes(name))
+            .length
+        : undefined,
     rowCount: typeof rowCount === 'number' ? rowCount : undefined,
     columnCount: row.schema.models[0]?.columns.length ?? 0,
   };
@@ -158,6 +162,7 @@ export class DatasetService {
     return {
       ...toSummary(row),
       sourceConfig,
+      disabledMcpTools: row.extras?.disabledMcpTools,
       schema: row.schema,
       profile: row.profile,
       semantic: row.semantic,
@@ -438,7 +443,8 @@ export class DatasetService {
     const now = new Date().toISOString();
     const values = {
       ...inspected,
-      extras: connection.extras,
+      // Keep per-dataset tool preferences when replacing an MCP connection.
+      extras: sourceConfig.type === 'mcp' ? undefined : connection.extras,
       name: name.trim() || suggestedName || '',
       sourceType: sourceConfig.type,
       updatedAt: now,
@@ -467,6 +473,22 @@ export class DatasetService {
     this.database.write(() => {
       this.repositories.sqlCollections.removeByDatasetId(id);
       this.repositories.datasets.remove(id);
+    });
+  }
+
+  setMcpToolEnabled(id: string, name: string, enabled: boolean) {
+    return this.database.write(() => {
+      const dataset = required(this.get(id), i18n('errors.dataset.notFound'));
+      const { sourceConfig, extras } = dataset;
+      if (sourceConfig.type !== 'mcp' || !sourceConfig.options.tools.some((tool) => tool.name === name)) {
+        throw new Error(i18n('errors.mcp.toolNotFound'));
+      }
+      const disabled = new Set(extras?.disabledMcpTools);
+      if (enabled) disabled.delete(name);
+      else disabled.add(name);
+      const disabledMcpTools = [...disabled];
+      this.repositories.datasets.update(id, { extras: { ...extras, disabledMcpTools } });
+      return disabledMcpTools;
     });
   }
 
