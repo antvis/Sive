@@ -240,6 +240,7 @@ export const zhCN = {
   'connections.mcp.replace': '为保护凭据，请重新粘贴完整配置。保存后将替换原连接。',
   'connections.mcp.trust': '仅连接可信服务。分析时，模型可自动调用标为只读的工具并接收查询结果。',
   'connections.mcp.allow': '允许一次',
+  'connections.mcp.runCommand': '允许在本机运行以下命令吗？仅在信任该程序及其所有参数时允许。',
   'connections.mcp.confirm': '调用前需确认',
   'connections.mcp.unverified': '此 MCP 工具未声明只读，可能修改数据。允许本次调用吗？',
   'connections.github.repositoryLoadFailed': '仓库加载失败：{0} 可重新连接或手动填写地址。',
@@ -463,7 +464,9 @@ export const zhCN = {
   'errors.github.sourceTypeMismatch': '只有 GitHub 数据源支持此操作。',
   'errors.mcp.json': '配置不是有效的 JSON，请检查引号和逗号。',
   'errors.mcp.single': '每个数据源只支持一个服务，请在 mcpServers 中保留一个配置。',
-  'errors.mcp.config': 'MCP 配置无效。仅支持 Streamable HTTP 和 SSE，请检查 url、type 和 headers。',
+  'errors.mcp.config':
+    'MCP 配置无效。请检查 url 和 type。直连可设置 headers；使用代理时请提供 command 和可选的 args 数组。',
+  'errors.mcp.proxyConnect': '无法通过代理连接 MCP 服务。请检查命令路径、参数、服务地址和登录状态。',
   'errors.mcp.empty': '已连接，但服务没有可供分析的工具。',
   'errors.mcp.connect': '无法连接 MCP 服务或读取工具列表，请检查地址、凭据和服务状态。',
   'errors.mcp.timeout': 'MCP 连接超时，请检查服务状态。',

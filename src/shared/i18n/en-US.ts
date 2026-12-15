@@ -246,6 +246,8 @@ export const enUS = {
   'connections.mcp.trust':
     'Connect only to trusted servers. The model can automatically call tools marked read-only and receive query results.',
   'connections.mcp.allow': 'Allow once',
+  'connections.mcp.runCommand':
+    'Run this command on your computer? Only allow it if you trust the program and all its arguments.',
   'connections.mcp.confirm': 'Confirmation required',
   'connections.mcp.unverified': 'This MCP tool is not marked read-only and may modify data. Allow this call?',
   'connections.github.repositoryLoadFailed':
@@ -480,7 +482,10 @@ export const enUS = {
   'errors.github.sourceTypeMismatch': 'This action is only supported for GitHub data sources.',
   'errors.mcp.json': 'Invalid JSON. Check quotation marks and commas.',
   'errors.mcp.single': 'Keep exactly one server in mcpServers for each data source.',
-  'errors.mcp.config': 'Only Streamable HTTP and SSE are supported. Check url, type and headers.',
+  'errors.mcp.config':
+    'Invalid MCP configuration. Check url and type. Use headers for direct connections or command and an optional args array for proxies.',
+  'errors.mcp.proxyConnect':
+    'Could not connect through the MCP proxy. Check the command path, arguments, server URL and sign-in status.',
   'errors.mcp.empty': 'Connected, but no tools are available for analysis.',
   'errors.mcp.connect':
     'Could not connect or list MCP tools. Check the address, credentials and server status.',
