@@ -1,0 +1,55 @@
+src/shared/i18n/zh-CN.ts
+  s_c518ba21b739fa::t_d82bde085b808b 372-373,483
+src/shared/i18n/en-US.ts
+  s_c518ba21b739fa::t_d82bde085b808b 379-380,499
+src/main/services/dataset/index.ts
+  s_c518ba21b739fa::t_d82bde085b808b 101
+  s_c518ba21b739fa::t_bb0b4881751e83 5,13-14,379,449
+src/renderer/pages/datasets/datasetDialogs/MySQLDialog.tsx
+  s_c518ba21b739fa::t_d82bde085b808b 7-19,21,24-25,31-38,46,48
+src/renderer/pages/datasets/datasetDialogs/index.ts
+  s_c518ba21b739fa::t_d82bde085b808b 5
+src/shared/dataSource.ts
+  s_c518ba21b739fa::t_d82bde085b808b 96-104
+  s_c518ba21b739fa::t_ee26fa331fba68 95
+package.json
+  s_c518ba21b739fa::t_07c7bf4e2b0ce8 30
+src/main/ai/tools.ts
+  s_c518ba21b739fa::t_4e0e8921ad1959 5-6,11,23,85-88,111
+src/main/db/schema/datasets.ts
+  s_c518ba21b739fa::t_fd52889b1d53b1 2,53
+src/main/ipc/index.ts
+  s_c518ba21b739fa::t_295dec92b4febc 10,204
+src/main/services/sql-collection/index.ts
+  s_c518ba21b739fa::t_e2a92de21c5f89 21,83
+src/main/util/ava.ts
+  s_c518ba21b739fa::t_f7a7e12b348345 4,7-17
+src/renderer/components/chat/tools/index.tsx
+  s_c518ba21b739fa::t_e9cdfc16ba90e6 3,15,57
+src/renderer/components/chat/tools/semantic.tsx
+  s_c518ba21b739fa::t_cfa999db0ab864 3,5-12,29
+src/renderer/types.ts
+  s_c518ba21b739fa::t_9ce2cb6354844f 14
+src/shared/api.ts
+  s_c518ba21b739fa::t_10f240ad901fb4 1,15-25,150,227
+src/shared/schema.ts
+  s_c518ba21b739fa::t_6c6ed1a17cf34d 6-8
+tests/main/db/repository/dataset-repo.test.ts
+  s_c518ba21b739fa::t_fe8e2cee05b828 1,24,47-48,52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "ca209fccb1fc2133e64e12d887a4d76e151113e3",
+  "prompts": {},
+  "sessions": {
+    "s_c518ba21b739fa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27794-c628-74e2-988f-ccb1ba28a12c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
