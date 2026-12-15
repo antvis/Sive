@@ -52,18 +52,27 @@ describe('SnippetRepo', () => {
 
     const upgraded = await DBConnection.connect(dirname(client.name));
     try {
-      expect(upgraded.connection.$client.pragma('user_version', { simple: true })).toBe(2);
-      expect(new SnippetRepo(upgraded).get(input.id)).toMatchObject({ ...input, themeId: null });
+      expect(upgraded.connection.$client.pragma('user_version', { simple: true })).toBe(3);
+      expect(new SnippetRepo(upgraded).get(input.id)).toMatchObject({
+        ...input,
+        themeId: null,
+        toolCallId: null,
+      });
     } finally {
       upgraded.close();
     }
   });
 
-  it('finds a snippet by message id', () => {
-    repo.insert(makeSnippet('s1', 'm1'));
+  it('enforces uniqueness by message and visualize call together', () => {
+    repo.insert(makeSnippet('s1', 'm1', { toolCallId: 'v1' }));
+    repo.insert(makeSnippet('s2', 'm1', { toolCallId: 'v2' }));
+    repo.insert(makeSnippet('s3', 'm2', { toolCallId: 'v1' }));
 
-    expect(repo.getByMessageId('m1')?.id).toBe('s1');
-    expect(repo.getByMessageId('missing')).toBeUndefined();
+    expect(repo.getByChart('m1', 'v1')?.id).toBe('s1');
+    expect(repo.getByChart('m1', 'v2')?.id).toBe('s2');
+    expect(repo.getByChart('m2', 'v1')?.id).toBe('s3');
+    expect(repo.getByChart('m2', 'v2')).toBeUndefined();
+    expect(() => repo.insert(makeSnippet('s4', 'm1', { toolCallId: 'v1' }))).toThrow(/UNIQUE/);
   });
 
   it('keeps creation order when a template is updated', () => {

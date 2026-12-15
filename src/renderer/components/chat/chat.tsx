@@ -1,6 +1,6 @@
 import { useChat } from '@ai-sdk/react';
 import { analysisStrategy } from '@shared/api';
-import type { ChatMessage } from '@shared/api';
+import type { ChatMessage, Snippet } from '@shared/api';
 import { ArrowUpRightIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -30,7 +30,7 @@ type Props = {
   chatId: string;
   conversationId: string | null;
   visible: boolean;
-  savedMessageIds: string[];
+  snippets: Snippet[];
   onConversationChange: (id: string) => void;
   models: ModelProfile[];
   activeModelId: string;
@@ -46,7 +46,7 @@ export function Chat({
   chatId,
   conversationId,
   visible,
-  savedMessageIds,
+  snippets,
   onConversationChange,
   models,
   activeModelId,
@@ -243,7 +243,7 @@ export function Chat({
           <Messages
             key={chatId}
             messages={messages}
-            savedMessageIds={savedMessageIds}
+            snippets={snippets}
             historyLoading={historyLoading}
             isStreaming={busy}
             error={displayError}

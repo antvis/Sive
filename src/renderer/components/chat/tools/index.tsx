@@ -1,3 +1,4 @@
+import type { Snippet } from '@shared/api';
 import type { MessageKey } from '@shared/i18n';
 import { useI18n } from '../../../i18n';
 import type { Profile, Schema, Semantic } from '@antv/ava';
@@ -61,19 +62,21 @@ const dataTools = new Map<
 export function ChatToolCall({
   call,
   messageId,
-  saved,
+  snippets,
   isStreaming,
 }: {
   call: ToolPart;
   messageId: string;
-  saved: boolean;
+  snippets: Snippet[];
   isStreaming: boolean;
 }) {
   const i18n = useI18n();
   const name = getToolName(call);
   if (name === 'analyze') return <AnalyzeToolCall call={call} messageId={messageId} />;
   if (name === 'visualize') {
-    return <VisualizeToolCall call={call} messageId={messageId} saved={saved} isStreaming={isStreaming} />;
+    return (
+      <VisualizeToolCall call={call} messageId={messageId} snippets={snippets} isStreaming={isStreaming} />
+    );
   }
 
   const tool = dataTools.get(name);

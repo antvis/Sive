@@ -29,7 +29,7 @@ export type SnippetContent = {
   metrics: SnippetMetric[];
 };
 
-export type SnippetSaveInput = SnippetContent & { messageId: string };
+export type SnippetSaveInput = SnippetContent & { messageId: string; toolCallId: string };
 
 export type SnippetUpdateInput = Partial<Pick<SnippetContent, 'title' | 'summary'>> & {
   templateId?: string;
@@ -39,6 +39,7 @@ export type SnippetUpdateInput = Partial<Pick<SnippetContent, 'title' | 'summary
 export type Snippet = SnippetContent & {
   id: string;
   messageId: string;
+  toolCallId: string | null;
   trace: AnalysisTrace | null;
   templateId: string;
   themeId: string | null;

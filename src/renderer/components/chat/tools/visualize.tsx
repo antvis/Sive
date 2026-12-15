@@ -2,7 +2,7 @@ import { useI18n } from '../../../i18n';
 import { ChartLineIcon } from 'lucide-react';
 import { useRef } from 'react';
 import { toast } from 'sonner';
-import type { SnippetContent } from '@shared/schema';
+import type { Snippet, SnippetContent } from '@shared/schema';
 import { SnippetCard } from '../../SnippetCard';
 import { getToolErrorText, ToolOutput } from '../../ai-elements/tool';
 import type { ToolPart } from '../../ai-elements/tool';
@@ -11,22 +11,27 @@ import { ToolCallView } from '../tool-call';
 function VisualizeTool({
   visualization,
   messageId,
-  saved,
+  toolCallId,
+  snippets,
   isStreaming,
 }: {
   visualization: SnippetContent;
   messageId: string;
-  saved: boolean;
+  toolCallId: string;
+  snippets: Snippet[];
   isStreaming: boolean;
 }) {
   const i18n = useI18n();
   const savingRef = useRef(false);
+  const saved = snippets.some(
+    (snippet) => snippet.messageId === messageId && snippet.toolCallId === toolCallId,
+  );
 
   const save = async () => {
     if (savingRef.current || saved || isStreaming) return;
     savingRef.current = true;
     try {
-      await window.workbench.snippetSave({ messageId, ...visualization });
+      await window.workbench.snippetSave({ ...visualization, messageId, toolCallId });
       toast.success(i18n('snippet.notifications.saved'));
     } finally {
       savingRef.current = false;
@@ -39,12 +44,12 @@ function VisualizeTool({
 export function VisualizeToolCall({
   call,
   messageId,
-  saved,
+  snippets,
   isStreaming,
 }: {
   call: ToolPart;
   messageId: string;
-  saved: boolean;
+  snippets: Snippet[];
   isStreaming: boolean;
 }) {
   const i18n = useI18n();
@@ -55,7 +60,8 @@ export function VisualizeToolCall({
       <VisualizeTool
         visualization={visualization}
         messageId={messageId}
-        saved={saved}
+        toolCallId={call.toolCallId}
+        snippets={snippets}
         isStreaming={isStreaming}
       />
     ) : undefined;

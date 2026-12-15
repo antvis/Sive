@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { AnalysisTrace } from '@shared/analysis-trace';
 import type { SnippetMetric, SnippetSpec } from '@shared/schema';
-import { index, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
 
 export const snippets = sqliteTable(
   'snippets',
@@ -10,8 +10,10 @@ export const snippets = sqliteTable(
     id: text('id').primaryKey(),
 
     // Logical foreign key: messages.id.
-    // Each message can have at most one snippet.
-    messageId: text('message_id').notNull().unique(),
+    messageId: text('message_id').notNull(),
+
+    // The visualize call, not the analysis it used. Unmatched legacy snippets have no call ID.
+    toolCallId: text('tool_call_id'),
 
     // Snapshot of the analysis that produced the chart.
     trace: text('trace', { mode: 'json' }).$type<AnalysisTrace>(),
@@ -44,7 +46,10 @@ export const snippets = sqliteTable(
     // Soft deletion timestamp.
     deletedAt: text('deleted_at'),
   },
-  (table) => [index('idx_snippets_list').on(table.deletedAt, sql`${table.updatedAt} DESC`, table.id)],
+  (table) => [
+    unique('snippets_message_tool_call_unique').on(table.messageId, table.toolCallId),
+    index('idx_snippets_list').on(table.deletedAt, sql`${table.updatedAt} DESC`, table.id),
+  ],
 );
 
 export type SnippetRow = typeof snippets.$inferSelect;
