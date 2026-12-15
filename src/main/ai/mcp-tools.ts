@@ -1,4 +1,5 @@
 import { jsonSchema, tool, type JSONSchema7, type ToolSet } from 'ai';
+import { decodeToolText, parseToolValue } from '@shared/tool-output';
 import type { openMcpSession } from '../util/mcp';
 import { i18n } from '../util/i18n';
 
@@ -7,14 +8,6 @@ type Row = Record<string, unknown>;
 
 function isRow(value: unknown): value is Row {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function decode(text: string): unknown {
-  try {
-    return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/gi, ''));
-  } catch {
-    return text;
-  }
 }
 
 // Keep full tables in this turn only. The model and chat history get bounded previews.
@@ -33,12 +26,15 @@ export function createMcpTools(session: Session) {
       async execute(args, { toolCallId }) {
         const result = await session.call(definition, args);
         const texts = result.content.flatMap((item) => (item.type === 'text' ? [item.text] : []));
-        const data = result.structuredContent ?? (texts.length === 1 ? decode(texts[0]) : texts.map(decode));
+        const data =
+          result.structuredContent ??
+          (texts.length === 1 ? decodeToolText(texts[0]) : texts.map(decodeToolText));
         if (Buffer.byteLength(JSON.stringify(data)) > 2 * 1024 * 1024)
           throw new Error(i18n('errors.mcp.size'));
 
-        const preview = (value: unknown, depth = 0): unknown => {
+        const preview = (raw: unknown, depth = 0): unknown => {
           if (depth > 8) return '[nested data omitted]';
+          const value = parseToolValue(raw);
           if (Array.isArray(value) && value.length && value.every(isRow)) {
             const dataId = `${toolCallId}_${tables.size}`;
             tables.set(dataId, value);

@@ -1,6 +1,7 @@
 "use client";
 
 import type { MessageKey, Translator } from '@shared/i18n';
+import { parseToolValue } from '@shared/tool-output';
 import { useI18n } from '../../i18n';
 import { translateError } from '@shared/i18n';
 
@@ -101,17 +102,6 @@ export type ToolOutputProps = ComponentProps<"div"> & {
   output: ToolPart["output"];
   errorText: ToolPart["errorText"];
 };
-
-function parseToolValue(value: unknown): unknown {
-  if (typeof value !== "string") return value;
-  const first = value.trimStart()[0];
-  if (first !== "{" && first !== "[") return value;
-  try {
-    return JSON.parse(value);
-  } catch {
-    return value;
-  }
-}
 
 export const ToolOutput = ({
   className,
