@@ -2,12 +2,13 @@ import { statSync } from 'node:fs';
 import { tool } from 'ai';
 import type { LanguageModel, Tool } from 'ai';
 import { z } from 'zod';
-import type { AnalysisStrategyConfig, AVA, DataSourceConfig, Profile, Schema, Semantic } from '@antv/ava';
+import type { AnalysisStrategyConfig, AVA } from '@antv/ava';
+import type { DataSourceConfig, DatasetSemantic, Profile, Schema } from '@shared/schema';
 import { isAnalysisToolResult, requireAnalysisResult } from '@shared/analysis-trace';
 import type { AnalysisToolOutput } from '@shared/analysis-trace';
 import { analysisStartSchema } from '@shared/api';
 import type { Preferences, SnippetContent } from '@shared/api';
-import { createAnalysisTraceCollector } from '../util/ava';
+import { applyDatasetSemantic, createAnalysisTraceCollector } from '../util/ava';
 import { localFilePath } from '../util/localFile';
 import { getTextFromLastUserMessage } from '../util/message';
 import { generateSnippet } from './snippet-agent';
@@ -19,7 +20,7 @@ export type ToolDataset = {
   sourceConfig: DataSourceConfig;
   schema: Schema;
   profile: Profile;
-  semantic: Semantic;
+  semantic: DatasetSemantic;
 };
 
 export type ToolContext = {
@@ -81,7 +82,10 @@ export function createTools(
     semantic: tool({
       description: 'Apply the configured business semantic layer after profiling.',
       inputSchema: z.object({}),
-      execute: () => ava.semantic({}, () => dataset.semantic),
+      async execute() {
+        await applyDatasetSemantic(ava, dataset);
+        return dataset.semantic;
+      },
     }),
     analyze: tool({
       description:
@@ -104,7 +108,7 @@ export function createTools(
               await ava.source(dataset.sourceConfig);
               await ava.schema();
               await ava.profile({ metrics: ['row_count', 'null_count', 'min', 'max', 'mean'] });
-              await ava.semantic({}, () => dataset.semantic);
+              await applyDatasetSemantic(ava, dataset);
             }
             return ava.analyze(query, { strategy });
           })

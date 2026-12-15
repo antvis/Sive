@@ -4,30 +4,38 @@ import type { DatasetDetail } from '@shared/api';
 import { ConnectionDialog, ConnectionField } from './ConnectionDialog';
 import type { ConnectionDialogProps } from './ConnectionDialog';
 
-export function MySQLDialog({ datasetId, onClose }: ConnectionDialogProps) {
+export function MySQLDialog(props: ConnectionDialogProps) {
+  return <MySQLProtocolDialog {...props} type="mysql" />;
+}
+
+export function SeekDBDialog(props: ConnectionDialogProps) {
+  return <MySQLProtocolDialog {...props} type="seekdb" />;
+}
+
+function MySQLProtocolDialog({
+  datasetId,
+  onClose,
+  type,
+}: ConnectionDialogProps & { type: 'mysql' | 'seekdb' }) {
   const i18n = useI18n();
+  const defaultPort = type === 'seekdb' ? 2881 : 3306;
   const [form, setForm] = useState({
     name: '',
-    host: 'localhost',
-    port: '3306',
+    host: type === 'seekdb' ? '127.0.0.1' : 'localhost',
+    port: String(defaultPort),
     database: '',
     user: '',
     password: '',
   });
 
-  const loadConnection = useCallback((connection: DatasetDetail) => {
-    const { sourceConfig } = connection;
-    if (sourceConfig.type !== 'mysql') throw new Error(i18n('errors.mysql.sourceTypeMismatch'));
-    const { host, port = 3306, database, user = '' } = sourceConfig.options;
-    setForm({
-      name: connection.name,
-      host,
-      port: String(port),
-      database,
-      user,
-      password: '',
-    });
-  }, [i18n]);
+  const loadConnection = useCallback(
+    ({ name, sourceConfig }: DatasetDetail) => {
+      if (sourceConfig.type !== type) throw new Error(i18n(`errors.${type}.sourceTypeMismatch`));
+      const { host, port = defaultPort, database, user = '' } = sourceConfig.options;
+      setForm({ name, host, port: String(port), database, user, password: '' });
+    },
+    [defaultPort, i18n, type],
+  );
 
   const { name, ...options } = form;
 
@@ -35,9 +43,9 @@ export function MySQLDialog({ datasetId, onClose }: ConnectionDialogProps) {
     <ConnectionDialog
       datasetId={datasetId}
       onClose={onClose}
-      label="MySQL"
+      label={i18n(`datasets.sources.${type}.label`)}
       name={name}
-      sourceConfig={{ type: 'mysql', options: { ...options, port: Number(form.port) } }}
+      sourceConfig={{ type, options: { ...options, port: Number(form.port) } }}
       onLoad={loadConnection}
     >
       <ConnectionField

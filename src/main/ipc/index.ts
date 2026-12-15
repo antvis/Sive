@@ -7,8 +7,7 @@ import {
 } from '@shared/sql-collection';
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import type { WebContents } from 'electron';
-import type { DataSourceConfig, Semantic } from '@antv/ava';
-import type { SnippetSaveInput, SnippetUpdateInput } from '@shared/schema';
+import type { DataSourceConfig, DatasetSemantic, SnippetSaveInput, SnippetUpdateInput } from '@shared/schema';
 import type { Services } from '../services';
 import type {
   AnalysisStartInput,
@@ -202,7 +201,7 @@ export function registerIpc(
     changed();
   });
 
-  ipcMain.handle('datasetSaveSemantic', (_event, id: string, semantic: Semantic) => {
+  ipcMain.handle('datasetSaveSemantic', (_event, id: string, semantic: DatasetSemantic) => {
     services.dataset.saveSemantic(id, semantic);
     changed();
   });

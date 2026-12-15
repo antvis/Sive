@@ -1,5 +1,5 @@
 import { customType, sqliteTable, text } from 'drizzle-orm/sqlite-core';
-import type { DataSourceConfig, Profile, Schema, Semantic } from '@antv/ava';
+import type { DataSourceConfig, DatasetSemantic, Profile, Schema } from '@shared/schema';
 import type { StoredOAuthClientInformation, StoredOAuthTokens } from '@modelcontextprotocol/client';
 import { decrypt, encrypt } from '../../util';
 
@@ -50,7 +50,7 @@ export const datasets = sqliteTable('datasets', {
   profile: text('profile', { mode: 'json' }).$type<Profile>().notNull(),
 
   // Business semantic description of the dataset.
-  semantic: text('semantic', { mode: 'json' }).$type<Semantic>().notNull(),
+  semantic: text('semantic', { mode: 'json' }).$type<DatasetSemantic>().notNull(),
 
   // Optional JSON array of business metric definitions.
   // Only for dataset semantic, with structured data and tabular schema.

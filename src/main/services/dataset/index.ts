@@ -2,7 +2,7 @@ import { i18n } from '../../util/i18n';
 import { randomUUID } from 'node:crypto';
 import { statSync } from 'node:fs';
 import { AVA, sourceInputSchema } from '@antv/ava';
-import type { DataSourceConfig, JavaScriptEngine, Semantic } from '@antv/ava';
+import type { DataSourceConfig, JavaScriptEngine } from '@antv/ava';
 import { createLanguageModel } from '../../ai/model';
 import type { Repositories } from '../../db/repository';
 import type { DBConnection } from '../../db/repository/db-connection';
@@ -10,6 +10,8 @@ import type { DatasetExtras, DatasetRow, SupabaseOAuthCredentials } from '../../
 import { required } from '../../util';
 import { DEFAULT_PREVIEW_PAGE_SIZE, PREVIEW_PAGE_SIZES } from '@shared/api';
 import type { DatasetPreviewOptions, Preferences } from '@shared/api';
+import type { DatasetSemantic } from '@shared/schema';
+import { applyDatasetSemantic } from '../../util/ava';
 import { checkLocalFile, localFilePath } from '../../util/localFile';
 import { sourceEngine } from '../../util/engine';
 import {
@@ -96,6 +98,7 @@ export class DatasetService {
         );
         break;
       case 'mysql':
+      case 'seekdb':
       case 'postgresql': {
         const { host, port, database, user } = sourceConfig.options;
         sourceConfig = {
@@ -373,7 +376,7 @@ export class DatasetService {
       await ava.source(dataset.sourceConfig);
       await ava.schema({}, () => dataset.schema);
       await ava.profile({}, () => dataset.profile);
-      await ava.semantic({}, () => dataset.semantic);
+      await applyDatasetSemantic(ava, dataset);
       return await ava.suggest(3);
     } finally {
       await ava.dispose();
@@ -443,7 +446,7 @@ export class DatasetService {
     });
   }
 
-  saveSemantic(id: string, semantic: Semantic) {
+  saveSemantic(id: string, semantic: DatasetSemantic) {
     this.database.write(() => {
       required(this.repositories.datasets.get(id), i18n('errors.dataset.notFound'));
       this.repositories.datasets.update(id, { semantic });

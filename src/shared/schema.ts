@@ -3,7 +3,9 @@
 import type { AnalysisStrategyConfig, ChartConfig } from '@antv/ava';
 import type { AnalysisTrace } from './analysis-trace';
 
-export type { DataSourceConfig, Profile, Schema, Semantic } from '@antv/ava';
+export type { DataSourceConfig, Profile, Schema } from '@antv/ava';
+
+export type DatasetSemantic = { description?: string };
 
 export type AnalysisOptions = {
   strategy?: AnalysisStrategyConfig;

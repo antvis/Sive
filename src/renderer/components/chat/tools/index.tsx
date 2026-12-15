@@ -1,6 +1,6 @@
 import type { MessageKey } from '@shared/i18n';
 import { useI18n } from '../../../i18n';
-import type { Profile, Schema, Semantic } from '@antv/ava';
+import type { Profile, Schema } from '@antv/ava';
 import { getToolName } from 'ai';
 import { ChartColumnIcon, Columns3Icon, DatabaseIcon, TagsIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -12,6 +12,7 @@ import { AnalyzeToolCall } from './analyze';
 import { ProfileTool } from './profile';
 import { SchemaTool } from './schema';
 import { SemanticTool } from './semantic';
+import type { SemanticResult } from './semantic';
 import { SourceTool } from './source';
 import type { SourceResult } from './source';
 import { VisualizeToolCall } from './visualize';
@@ -53,7 +54,7 @@ const dataTools = new Map<
     {
       titleKey: 'analysis.tools.semantic',
       icon: TagsIcon,
-      render: (output) => <SemanticTool semantic={output as Semantic} />,
+      render: (output) => <SemanticTool semantic={output as SemanticResult} />,
     },
   ],
 ]);
