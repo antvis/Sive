@@ -1,0 +1,87 @@
+src/main/util/ava.ts
+  s_dac527930b2b01::t_79eb335c015f70 6,58,63-75,85,123,135,187,230
+  s_dac527930b2b01::t_30cee2022ee4a1 158-168,188-198
+electron.vite.config.ts
+  s_dac527930b2b01::t_0efa9e96eed238 40
+src/main/util/dev-log.ts
+  s_dac527930b2b01::t_0efa9e96eed238 1-19,30-32,36-62,69-72,76-136,139-142
+  s_dac527930b2b01::t_30cee2022ee4a1 33-34,63-68,73-74,137-138
+  s_dac527930b2b01::t_daed3ab13756ad 20-29
+  s_dac527930b2b01::t_0b3060011e5fac 35,75
+src/main/util/dev-trace.ts
+  s_dac527930b2b01::t_ec787354515561 14-15,17-18,146
+  s_dac527930b2b01::t_275e2e03723c9e 1-13,19-53,55,57,59,61,63,65,67,69,71,73,75-101,103-105,110-145,147-149,151-156,164-177
+  s_dac527930b2b01::t_a3c7f0b071c03e 16,102,106-109,150,157-163
+  s_dac527930b2b01::t_30cee2022ee4a1 54,56,58,60,62,64,66,68,70,72,74
+src/main/index.ts
+  s_dac527930b2b01::t_0efa9e96eed238 12,23-24,46,53,71-75,79-80
+  s_dac527930b2b01::t_30cee2022ee4a1 76-78
+docs/dev-logging.md
+  s_dac527930b2b01::t_c08b1c7910a0ec 3,16-17,19,28-29,31,59,63,68,71
+  s_dac527930b2b01::t_02ae58b645061f 1-2,4-15,18,20-27,30,32-58,60-62,64-67,69-70,72-75
+src/main/ai/trace.ts
+  s_dac527930b2b01::t_30cee2022ee4a1 1-9,29-35,38-40,50-51,71-74,81-88,91-92,105-106,124-159
+  s_dac527930b2b01::t_8319e3b5a70dee 10-12,20,22-28,36-37,41-49,52-70,75-80,89-90,93-104,107-123,160-165
+  s_dac527930b2b01::t_0b3060011e5fac 13-19,21
+src/main/ai/model.ts
+  s_dac527930b2b01::t_8319e3b5a70dee 6-7,15
+src/main/services/analysis/index.ts
+  s_dac527930b2b01::t_275e2e03723c9e 29,120-121,176,225-227,233,255-256,280-281,283,285,290,311,330-331,343,349,360,366-367,375
+  s_dac527930b2b01::t_daed3ab13756ad 313-315,327-329,361-365
+  s_dac527930b2b01::t_c83218a3fd4ea7 198-201,253-254,316-326
+  s_dac527930b2b01::t_a3c7f0b071c03e 24,113-118,137,215,358
+  s_dac527930b2b01::t_30cee2022ee4a1 136,291
+  s_dac527930b2b01::t_c08b1c7910a0ec 359,368-370
+  s_dac527930b2b01::t_c65e15a97206eb 371-374
+src/main/ai/tools.ts
+  s_dac527930b2b01::t_8319e3b5a70dee 14
+  s_dac527930b2b01::t_30cee2022ee4a1 173-183
+src/main/ai/mcp-tools.ts
+  s_dac527930b2b01::t_79eb335c015f70 6,34,40-41,43,93-96
+  s_dac527930b2b01::t_30cee2022ee4a1 51-57,67-71
+src/main/util/mcp.ts
+  s_dac527930b2b01::t_79eb335c015f70 13,84,91,93,95-96,113-114,116-117,140,142-145,152-155
+  s_dac527930b2b01::t_30cee2022ee4a1 101-103,126-129,148-149
+src/main/ipc/index.ts
+  s_dac527930b2b01::t_275e2e03723c9e 28
+  s_dac527930b2b01::t_30cee2022ee4a1 240-263
+src/main/ai/snippet-agent.ts
+  s_dac527930b2b01::t_a3c7f0b071c03e 7,79
+src/main/ai/agent.ts
+  s_dac527930b2b01::t_a3c7f0b071c03e 7,126
+  s_dac527930b2b01::t_0b3060011e5fac 100
+  s_dac527930b2b01::t_8319e3b5a70dee 14,79,98
+  s_dac527930b2b01::t_30cee2022ee4a1 80-89,127-132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "37a71dc916c5ff5305f96075f8112a7c3fa8fe88",
+  "prompts": {},
+  "sessions": {
+    "s_dac527930b2b01": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a279c2-48e1-7da3-b47d-8a0458299941",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_02ae58b645061f": 1,
+    "t_0b3060011e5fac": 2,
+    "t_0efa9e96eed238": 2,
+    "t_275e2e03723c9e": 2,
+    "t_30cee2022ee4a1": 2,
+    "t_79eb335c015f70": 2,
+    "t_8319e3b5a70dee": 2,
+    "t_a3c7f0b071c03e": 2,
+    "t_c08b1c7910a0ec": 2,
+    "t_c65e15a97206eb": 2,
+    "t_c83218a3fd4ea7": 2,
+    "t_daed3ab13756ad": 2,
+    "t_e34f98abebaad4": 2,
+    "t_ec787354515561": 2
+  }
+}
