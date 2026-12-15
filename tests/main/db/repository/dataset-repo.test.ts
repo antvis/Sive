@@ -1,4 +1,4 @@
-import type { DataSourceConfig, Profile, Schema, Semantic } from '@antv/ava';
+import type { DataSourceConfig, Profile, Schema } from '@antv/ava';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DatasetRepo } from '../../../../src/main/db/repository/dataset-repo';
 import { createTestDb } from '../../../helpers/db';
@@ -21,7 +21,7 @@ function makeDataset(id: string, overrides = {}) {
     sourceConfig: { type: 'csv' } as DataSourceConfig,
     schema: {} as Schema,
     profile: {} as Profile,
-    semantic: {} as Semantic,
+    semantic: {},
     createdAt: now,
     updatedAt: now,
     ...overrides,
@@ -44,10 +44,12 @@ describe('DatasetRepo', () => {
   });
 
   it('inserts and reads back a dataset with a decrypted source config', () => {
-    repo.insert(makeDataset('d1'));
+    const semantic = { description: 'Sales excluding refunds' };
+    repo.insert(makeDataset('d1', { semantic }));
 
     const row = repo.get('d1');
     expect(row).toMatchObject({ id: 'd1', name: 'dataset-d1', sourceConfig: { type: 'csv' } });
+    expect(row?.semantic).toEqual(semantic);
   });
 
   it('lists datasets ordered by updatedAt descending', () => {

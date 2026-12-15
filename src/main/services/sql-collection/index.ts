@@ -18,6 +18,7 @@ import { createLanguageModel } from '../../ai/model';
 import type { DBConnection } from '../../db/repository/db-connection';
 import type { Repositories } from '../../db/repository';
 import { required } from '../../util';
+import { applyDatasetSemantic } from '../../util/ava';
 import { sourceEngine } from '../../util/engine';
 import { checkLocalFile, localFilePath } from '../../util/localFile';
 
@@ -79,7 +80,7 @@ export class SqlCollectionService {
       if (input.table && !schema.models.some((table) => table.name === input.table)) {
         throw new Error(i18n('errors.dataset.tableNotFound'));
       }
-      await ava.semantic({}, () => dataset.semantic);
+      await applyDatasetSemantic(ava, dataset);
       const prompt = input.table
         ? `Selected table: ${JSON.stringify(input.table)}. Other tables in this source may be joined if needed.\nRequest: ${input.prompt}`
         : input.prompt;

@@ -11,4 +11,4 @@ export type {
   WorkspaceState,
 } from '@shared/api';
 
-export type { Semantic, SuggestResult } from '@antv/ava';
+export type { SuggestResult } from '@antv/ava';

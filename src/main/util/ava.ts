@@ -1,7 +1,19 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { AnalysisStrategyConfig, AVA, ExecutionResult } from '@antv/ava';
 import type { AnalysisTrace, AnalysisTraceOperation, AnalysisTraceStep } from '@shared/analysis-trace';
+import type { DatasetDetail } from '@shared/api';
 import { errorText } from './error';
+
+// Sive stores one description per source. Only AVA needs the current list of tables.
+export async function applyDatasetSemantic(ava: AVA, dataset: Pick<DatasetDetail, 'name' | 'semantic'>) {
+  const { name, semantic } = dataset;
+  const { description } = semantic;
+  const tables = description ? (await ava.schema()).models : [];
+  const [first, ...rest] = tables.map((table) => ({ name: table.name, source: table.name }));
+  await ava.semantic({}, () =>
+    first ? { models: [{ name, description, datasets: [first, ...rest] }] } : {},
+  );
+}
 
 // -----------------------------------------------------------------------------
 // Analysis trace collection

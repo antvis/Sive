@@ -1,12 +1,4 @@
-import type {
-  AnalysisStrategyConfig,
-  DataSourceConfig,
-  EngineConfig,
-  Profile,
-  Schema,
-  Semantic,
-  SuggestResult,
-} from '@antv/ava';
+import type { AnalysisStrategyConfig, EngineConfig, SuggestResult } from '@antv/ava';
 import type { UIMessage, UIMessageChunk } from 'ai';
 import { isTextUIPart, validateUIMessages } from 'ai';
 import { z } from 'zod';
@@ -20,7 +12,17 @@ import type {
 } from './sql-collection';
 import type { GitHubDeviceAuthorization, GitHubRepositoryPage, GitHubRepositoryListInput } from './github';
 
-import type { Snippet, SnippetSpec, SnippetContent, SnippetSaveInput, SnippetUpdateInput } from './schema';
+import type {
+  DataSourceConfig,
+  DatasetSemantic,
+  Profile,
+  Schema,
+  Snippet,
+  SnippetSpec,
+  SnippetContent,
+  SnippetSaveInput,
+  SnippetUpdateInput,
+} from './schema';
 
 export type { Snippet, SnippetContent, SnippetSaveInput, SnippetSpec, SnippetUpdateInput };
 
@@ -145,7 +147,7 @@ export type DatasetDetail = DatasetSummary & {
   sourceConfig: DataSourceConfig;
   schema: Schema;
   profile: Profile;
-  semantic: Semantic;
+  semantic: DatasetSemantic;
 };
 
 export const analysisStartSchema = z.object({
@@ -222,7 +224,7 @@ export type WorkbenchApi = {
   sqlCollectionList(datasetId: string): Promise<SqlCollection[]>;
   sqlCollectionSave(input: SqlCollectionInput): Promise<SqlCollection>;
   sqlCollectionDelete(datasetId: string, id: string): Promise<void>;
-  datasetSaveSemantic(id: string, semantic: Semantic): Promise<void>;
+  datasetSaveSemantic(id: string, semantic: DatasetSemantic): Promise<void>;
   datasetRename(id: string, name: string): Promise<void>;
   datasetDelete(id: string): Promise<void>;
   settingsOpen(): Promise<void>;

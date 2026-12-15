@@ -93,6 +93,16 @@ export const DATA_SOURCE_GROUPS = [
         actionLabelKey: 'datasets.actions.configureConnection',
       },
       {
+        type: 'seekdb',
+        enable: true,
+        labelKey: 'datasets.sources.seekdb.label',
+        descriptionKey: 'datasets.sources.seekdb.description',
+        color: '#0086f6',
+        logo: './logos/seekdb.png',
+        action: { type: 'connection', dialog: 'SeekDBDialog' },
+        actionLabelKey: 'datasets.actions.configureConnection',
+      },
+      {
         type: 'postgresql',
         enable: true,
         labelKey: 'datasets.sources.postgresql.label',
