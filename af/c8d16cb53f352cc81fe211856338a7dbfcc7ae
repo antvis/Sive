@@ -1,0 +1,26 @@
+src/main/util/mcp.ts
+  s_b704746f520493::t_fe7494221bab48 57,61
+src/shared/i18n/en-US.ts
+  s_b704746f520493::t_fe7494221bab48 247
+src/shared/i18n/zh-CN.ts
+  s_b704746f520493::t_fe7494221bab48 241-242
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "afc8d16cb53f352cc81fe211856338a7dbfcc7ae",
+  "prompts": {},
+  "sessions": {
+    "s_b704746f520493": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27860-dd71-7a33-97a3-585672bf3c1a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_fe7494221bab48": 12
+  }
+}
