@@ -24,7 +24,7 @@ const CONVERSATION_WIDTH_KEY = 'sive.conversation-width';
 const PREVIEW_WIDTH_KEY = 'sive.preview-width';
 
 type Props = AnalysisFrameProps & {
-  dataset: Pick<DatasetSummary, 'id' | 'name' | 'sourceType'>;
+  dataset: DatasetSummary;
   datasets: DatasetSummary[];
   onDatasetChange: (datasetId: string) => void;
   chatId: string;

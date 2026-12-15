@@ -15,9 +15,9 @@ import type { GitHubDeviceAuthorization, GitHubRepositoryPage, GitHubRepositoryL
 import type {
   DataSourceConfig,
   DatasetSemantic,
+  McpToolInfo,
   Profile,
   Schema,
-  StoredSourceConfig,
   Snippet,
   SnippetSpec,
   SnippetContent,
@@ -136,6 +136,7 @@ export type DatasetSummary = {
   name: string;
   sourceType: string;
   updatedAt: string;
+  mcp?: { proxy: boolean; sse: boolean };
   fileSize?: number;
   rowCount?: number;
   columnCount: number;
@@ -146,8 +147,7 @@ export type DatasetSummary = {
 };
 
 export type DatasetDetail = DatasetSummary & {
-  sourceConfig: StoredSourceConfig;
-  disabledMcpTools?: string[];
+  sourceConfig: DataSourceConfig;
   schema: Schema;
   profile: Profile;
   semantic: DatasetSemantic;
@@ -208,14 +208,15 @@ export type WorkbenchApi = {
     sourceConfig: DataSourceConfig,
     id?: string,
     authSessionId?: string,
-  ): Promise<void>;
+  ): Promise<{ id: string; updatedAt: string; tools: McpToolInfo[] } | undefined>;
   oAuthStart(type: DataSourceConfig['type']): Promise<SupabaseOAuthResult>;
   githubConnect(connectionId: string): Promise<GitHubDeviceAuthorization>;
   githubConnectWait(connectionId: string): Promise<{ login: string }>;
   githubConnectCancel(connectionId: string): Promise<void>;
   githubRepositories(input: GitHubRepositoryListInput): Promise<GitHubRepositoryPage>;
   datasetGet(id: string): Promise<DatasetDetail | null>;
-  datasetSetMcpToolEnabled(id: string, name: string, enabled: boolean): Promise<string[]>;
+  datasetListMcpTools(id: string): Promise<McpToolInfo[]>;
+  datasetToggleMcpTool(id: string, name: string, enabled: boolean): Promise<void>;
   // Returns up to limit + 1 rows so the preview can determine whether another page exists.
   datasetPreview(
     id: string,

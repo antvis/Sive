@@ -7,6 +7,7 @@ import type { DatasetDetail } from '@shared/api';
 import { Button } from '../../../components/ui/button';
 import { Modal } from '../../../components/ui/dialog';
 import { Input } from '../../../components/ui/input';
+import { cacheMcpTools } from '../../../hooks/useMcpTools';
 import { errorMessage } from '../../../utils';
 
 export type ConnectionDialogProps = {
@@ -102,7 +103,8 @@ export function ConnectionDialog({
         await window.workbench.datasetTest(config, authSessionId);
         setTested(true);
       } else {
-        await window.workbench.datasetSave(name, config, datasetId, authSessionId);
+        const saved = await window.workbench.datasetSave(name, config, datasetId, authSessionId);
+        if (saved) cacheMcpTools(saved);
         toast.success(
           datasetId
             ? i18n('connections.notifications.updated', [label])

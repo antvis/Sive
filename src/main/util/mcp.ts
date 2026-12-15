@@ -46,15 +46,26 @@ function parseConfig(json: string) {
   if (!server.success) throw new Error(i18n('errors.mcp.config'));
   const url = new URL(server.data.url);
   if (url.username || url.password || url.hash) throw new Error(i18n('errors.mcp.config'));
-  const { command, args, headers } = server.data;
+  const { command, args, headers, type } = server.data;
   if (args?.length && !command) throw new Error(i18n('errors.mcp.config'));
   // Do not expose credentials from custom headers in the proxy process arguments.
   if (command && Object.keys(headers ?? {}).length) throw new Error(i18n('errors.mcp.config'));
-  return { ...server.data, url, name: name.trim() || url.hostname };
+  const sse = type === 'sse' || (!type && /\/sse\/?$/.test(url.pathname));
+  return { ...server.data, url, sse, name: name.trim() || url.hostname };
+}
+
+export function mcpConnectionInfo(json: string) {
+  try {
+    const { command, sse } = parseConfig(json);
+    return { proxy: Boolean(command), sse };
+  } catch {
+    // An outdated connection must not prevent the rest of the workspace from loading.
+    return undefined;
+  }
 }
 
 async function createTransport(config: ReturnType<typeof parseConfig>) {
-  const { command, args, type, url, headers } = config;
+  const { command, args, sse, url, headers } = config;
   if (command) {
     return new StdioClientTransport({
       command,
@@ -63,7 +74,6 @@ async function createTransport(config: ReturnType<typeof parseConfig>) {
       stderr: 'ignore',
     });
   }
-  const sse = type === 'sse' || (!type && /\/sse\/?$/.test(url.pathname));
   const options = {
     requestInit: { headers },
     fetch: (resource: string | URL, init?: RequestInit) =>

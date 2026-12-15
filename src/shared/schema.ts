@@ -7,11 +7,9 @@ export type { Profile, Schema } from '@antv/ava';
 
 export type DatasetSemantic = { description?: string };
 
-type McpToolInfo = { name: string; description: string };
+export type McpToolInfo = { name: string; description: string; enabled: boolean };
 
 export type DataSourceConfig = AvaSource | { type: 'mcp'; options: { json: string } };
-
-export type StoredSourceConfig = AvaSource | { type: 'mcp'; options: { json: string; tools: McpToolInfo[] } };
 
 export type AnalysisOptions = {
   strategy?: AnalysisStrategyConfig;

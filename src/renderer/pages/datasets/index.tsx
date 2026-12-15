@@ -25,9 +25,20 @@ function DatasetCard({ dataset, onOpen }: { dataset: DatasetSummary; onOpen: (id
   const [busy, setBusy] = useState(false);
   const renameCancelled = useRef(false);
   const sourceLabel = datasetSourceLabel(dataset.sourceType);
+  const { mcp } = dataset;
   const stats =
-    dataset.toolCount !== undefined
-      ? [{ label: i18n('datasets.metrics.tools'), value: String(dataset.toolCount) }]
+    dataset.sourceType === 'mcp'
+      ? [
+          {
+            label: i18n('datasets.metrics.connection'),
+            value: mcp ? i18n(mcp.proxy ? 'datasets.mcp.proxy' : 'datasets.mcp.direct') : '—',
+          },
+          {
+            label: i18n('datasets.metrics.tools'),
+            value: dataset.toolCount?.toLocaleString(i18n.locale) ?? '—',
+          },
+          { label: i18n('datasets.metrics.protocol'), value: mcp ? (mcp.sse ? 'SSE' : 'HTTP') : '—' },
+        ]
       : [
           dataset.localFile
             ? {

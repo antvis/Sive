@@ -104,14 +104,19 @@ export function registerIpc(
 
   ipcMain.handle('datasetGet', (_event, id: string) => services.dataset.getDetail(id));
 
-  ipcMain.handle('datasetSetMcpToolEnabled', (_event, id: unknown, name: unknown, enabled: unknown) => {
-    const disabled = services.dataset.setMcpToolEnabled(
+  ipcMain.handle('datasetListMcpTools', async (_event, id: unknown) => {
+    const { tools, countChanged } = await services.dataset.listMcpTools(z.string().min(1).parse(id));
+    if (countChanged) changed();
+    return tools;
+  });
+
+  ipcMain.handle('datasetToggleMcpTool', (_event, id: unknown, name: unknown, enabled: unknown) => {
+    const toggled = services.dataset.toggleMcpTool(
       z.string().min(1).parse(id),
       z.string().min(1).parse(name),
       z.boolean().parse(enabled),
     );
-    changed();
-    return disabled;
+    if (toggled) changed();
   });
 
   ipcMain.handle('datasetTest', (_event, sourceConfig: DataSourceConfig, authSessionId?: string) =>
@@ -156,11 +161,12 @@ export function registerIpc(
     async (_event, name: string, sourceConfig: DataSourceConfig, id?: string, authSessionId?: string) => {
       if (id) await services.analysis.beginDatasetUpdate(id);
       try {
-        await services.dataset.save(name, sourceConfig, id, authSessionId);
+        const saved = await services.dataset.save(name, sourceConfig, id, authSessionId);
+        changed();
+        return saved;
       } finally {
         if (id) services.analysis.endDatasetUpdate(id);
       }
-      changed();
     },
   );
 

@@ -1,5 +1,5 @@
 import { customType, sqliteTable, text } from 'drizzle-orm/sqlite-core';
-import type { DatasetSemantic, Profile, Schema, StoredSourceConfig } from '@shared/schema';
+import type { DataSourceConfig, DatasetSemantic, Profile, Schema } from '@shared/schema';
 import type { StoredOAuthClientInformation, StoredOAuthTokens } from '@modelcontextprotocol/client';
 import { decrypt, encrypt } from '../../util';
 
@@ -12,6 +12,7 @@ export type SupabaseOAuthCredentials = {
 export type DatasetExtras = {
   supabaseOAuth?: SupabaseOAuthCredentials;
   disabledMcpTools?: string[];
+  mcpToolCount?: number;
 };
 
 function encryptedJson<T>() {
@@ -36,10 +37,10 @@ export const datasets = sqliteTable('datasets', {
   name: text('name').notNull(),
 
   // Data source type, mirrored from sourceConfig.type.
-  sourceType: text('source_type').$type<StoredSourceConfig['type']>().notNull(),
+  sourceType: text('source_type').$type<DataSourceConfig['type']>().notNull(),
 
   // Encrypted data source configuration.
-  sourceConfig: encryptedJson<StoredSourceConfig>()('source_config').notNull(),
+  sourceConfig: encryptedJson<DataSourceConfig>()('source_config').notNull(),
 
   // Encrypted app-specific extras for the data source.
   extras: encryptedJson<DatasetExtras>()('extras'),
