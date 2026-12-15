@@ -1,7 +1,7 @@
 import { useI18n } from '../../i18n';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useEffect, useId, useRef, useState } from 'react';
-import { PanelLeftIcon, Table2Icon } from 'lucide-react';
+import { ChevronDownIcon, PanelLeftIcon, Table2Icon, WrenchIcon } from 'lucide-react';
 import clsx from 'clsx';
 import { toast } from 'sonner';
 import { DEFAULT_PREVIEW_PAGE_SIZE, PREVIEW_PAGE_SIZES } from '@shared/api';
@@ -139,6 +139,59 @@ function DataPreview({
   );
 }
 
+function McpToolRow({ name, description }: { name: string; description: string }) {
+  const i18n = useI18n();
+  const descriptionId = useId();
+  const descriptionRef = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+  const action = i18n(expanded ? 'common.actions.collapse' : 'common.actions.expand');
+
+  useEffect(() => {
+    const content = descriptionRef.current;
+    if (!content || expanded) return;
+    const observer = new ResizeObserver(() => setOverflowing(content.scrollHeight > content.clientHeight));
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [description, expanded]);
+
+  return (
+    <li className="grid gap-1 py-3 wrap-anywhere">
+      <div className="flex min-h-7 items-center justify-between gap-2">
+        <code className="min-w-0 font-chat-mono font-semibold">{name}</code>
+        {overflowing && (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            title={action}
+            aria-label={`${action} ${name}`}
+            aria-controls={descriptionId}
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            <ChevronDownIcon className={clsx('size-4', expanded && 'rotate-180')} aria-hidden />
+          </Button>
+        )}
+      </div>
+      {description && (
+        <p
+          key={expanded ? 'full' : 'preview'}
+          id={descriptionId}
+          ref={descriptionRef}
+          className={clsx(
+            'm-0 leading-relaxed',
+            expanded
+              ? 'rounded-md bg-muted/50 px-3 py-2 whitespace-pre-wrap'
+              : 'line-clamp-2 whitespace-pre-line text-muted-foreground',
+          )}
+        >
+          {description}
+        </p>
+      )}
+    </li>
+  );
+}
+
 export function DatasetPanel({ datasetId }: { datasetId: string }) {
   const i18n = useI18n();
   const [detail, setDetail] = useState<DatasetDetail | null>(null);
@@ -221,16 +274,17 @@ export function DatasetPanel({ datasetId }: { datasetId: string }) {
   if (detail.sourceConfig.type === 'mcp') {
     const { tools } = detail.sourceConfig.options;
     return (
-      <section className="h-full overflow-auto px-5 py-3 text-sm">
-        <h2 className="mb-2 font-semibold">
-          {i18n('datasets.metrics.tools')} ({tools.length})
+      <section className="flex h-full min-h-0 flex-col text-sm">
+        <h2 className="flex shrink-0 items-center gap-2 border-b border-line px-5 py-3 font-semibold">
+          <WrenchIcon className="size-4 text-muted-foreground" aria-hidden />
+          {i18n('datasets.metrics.tools')}
+          <span className="rounded-md bg-muted px-1.5 text-xs font-medium text-muted-foreground tabular-nums">
+            {tools.length}
+          </span>
         </h2>
-        <ul className="divide-y divide-line">
+        <ul className="min-h-0 divide-y divide-line overflow-y-auto px-5">
           {tools.map(({ name, description }) => (
-            <li key={name} className="grid gap-1 py-3 wrap-anywhere">
-              <code className="font-chat-mono font-medium">{name}</code>
-              {description && <p className="m-0 whitespace-pre-wrap text-muted-foreground">{description}</p>}
-            </li>
+            <McpToolRow key={name} name={name} description={description.trim()} />
           ))}
         </ul>
       </section>
