@@ -6,7 +6,7 @@ import { getToolName } from 'ai';
 import { ChartColumnIcon, Columns3Icon, DatabaseIcon, TagsIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { getToolErrorText, ToolOutput } from '../../ai-elements/tool';
+import { getToolErrorText, ToolInput, ToolOutput } from '../../ai-elements/tool';
 import type { ToolPart } from '../../ai-elements/tool';
 import { ToolCallView } from '../tool-call';
 import { AnalyzeToolCall } from './analyze';
@@ -82,6 +82,14 @@ export function ChatToolCall({
 
   const tool = dataTools.get(name);
   const errorText = getToolErrorText(i18n, call);
+  if (name.startsWith('mcp_')) {
+    return (
+      <ToolCallView call={call} title={`MCP: ${name.slice(4)}`} expandOn="click">
+        <ToolInput input={call.input} />
+        <ToolOutput output={call.output} errorText={errorText} />
+      </ToolCallView>
+    );
+  }
   const output =
     call.state === 'output-available' && call.output != null ? tool?.render(call.output) : undefined;
   const expandOn = tool ? (output || errorText ? 'click' : 'never') : 'running';

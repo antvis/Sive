@@ -180,7 +180,7 @@ export class AnalysisService {
         if (chunk) task.chunks.push(chunk);
         task.emit(chunk);
       },
-      localFilePath(dataset.sourceConfig),
+      dataset,
     );
 
     if (shouldName) return this.nameConversation(conversation.id, question, model, preferences.language);
@@ -253,16 +253,18 @@ export class AnalysisService {
     agentConfig: Preferences['agent'],
     controller: AbortController,
     emit: (chunk: UIMessageChunk | null) => void,
-    file?: string,
+    dataset: DatasetRow,
   ) {
     let terminal: Extract<UIMessageChunk, { type: 'error' | 'abort' }> | undefined;
     try {
       const agent = await agentPromise;
+      const file = localFilePath(dataset.sourceConfig);
       if (file) await checkLocalFile(file);
       controller.signal.throwIfAborted();
       const createdAt = new Date().toISOString();
       const stream = await agent.stream({
         messages: this.getMessages(conversationId),
+        disabledMcpTools: dataset.extras?.disabledMcpTools,
         createdAt,
         toolOptions: { strategy: analysisOptions.strategy },
         agent: agentConfig,

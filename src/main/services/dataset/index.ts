@@ -2,7 +2,8 @@ import { i18n } from '../../util/i18n';
 import { randomUUID } from 'node:crypto';
 import { statSync } from 'node:fs';
 import { AVA, sourceInputSchema } from '@antv/ava';
-import type { DataSourceConfig, JavaScriptEngine } from '@antv/ava';
+import type { DataSourceConfig as AvaSource, JavaScriptEngine } from '@antv/ava';
+import { mcpConnectionInfo, openMcpSession } from '../../util/mcp';
 import { createLanguageModel } from '../../ai/model';
 import type { Repositories } from '../../db/repository';
 import type { DBConnection } from '../../db/repository/db-connection';
@@ -10,7 +11,7 @@ import type { DatasetExtras, DatasetRow, SupabaseOAuthCredentials } from '../../
 import { required } from '../../util';
 import { DEFAULT_PREVIEW_PAGE_SIZE, PREVIEW_PAGE_SIZES } from '@shared/api';
 import type { DatasetPreviewOptions, Preferences } from '@shared/api';
-import type { DatasetSemantic } from '@shared/schema';
+import type { DataSourceConfig, DatasetSemantic } from '@shared/schema';
 import { applyDatasetSemantic } from '../../util/ava';
 import { checkLocalFile, localFilePath } from '../../util/localFile';
 import { sourceEngine } from '../../util/engine';
@@ -51,6 +52,8 @@ function toSummary(row: DatasetRow) {
     name: row.name,
     sourceType: row.sourceType,
     updatedAt: row.updatedAt,
+    mcp: row.sourceConfig.type === 'mcp' ? mcpConnectionInfo(row.sourceConfig.options.json) : undefined,
+    toolCount: row.extras?.mcpToolCount,
     fileSize,
     localFile: Boolean(filePath),
     fileUnavailable,
@@ -89,6 +92,9 @@ export class DatasetService {
     if (!row) return null;
     let sourceConfig = row.sourceConfig;
     switch (sourceConfig.type) {
+      case 'mcp':
+        sourceConfig = { type: 'mcp', options: { json: '' } };
+        break;
       case 'csv-file':
       case 'json-file':
       case 'parquet':
@@ -279,9 +285,9 @@ export class DatasetService {
   async refresh(id: string) {
     await this.prepareOAuth(id);
     const original = required(this.get(id), i18n('errors.dataset.notFound'));
-    const refreshed = await this.readSource(original.sourceConfig);
+    const { values } = await this.readSource(original.sourceConfig, id);
     return this.database.write(() =>
-      required(this.repositories.datasets.update(id, refreshed), i18n('errors.dataset.notFound')),
+      required(this.repositories.datasets.update(id, values), i18n('errors.dataset.notFound')),
     );
   }
 
@@ -344,7 +350,7 @@ export class DatasetService {
     try {
       const file = localFilePath(dataset.sourceConfig);
       if (file) await checkLocalFile(file);
-      await ava.source(dataset.sourceConfig);
+      await ava.source(dataset.sourceConfig as AvaSource);
       const reference = model.tableReference;
       const tableName =
         dataset.sourceType === 'github' && reference
@@ -366,6 +372,7 @@ export class DatasetService {
   async suggest(id: string, config: ModelConfig, language: Preferences['language']) {
     await this.prepareOAuth(id);
     const dataset = required(this.get(id), i18n('errors.dataset.notFound'));
+    if (dataset.sourceConfig.type === 'mcp') return [];
     const ava = new AVA({
       llm: { model: createLanguageModel(config, language) },
       engine: sourceEngine(dataset.sourceConfig),
@@ -383,7 +390,21 @@ export class DatasetService {
     }
   }
 
-  private async readSource(sourceConfig: DataSourceConfig) {
+  private async readSource(sourceConfig: DataSourceConfig, id?: string) {
+    if (sourceConfig.type === 'mcp') {
+      const { json } = sourceConfig.options;
+      const { name, tools, extras } = await this.inspectMcp(json, id);
+      return {
+        suggestedName: name,
+        mcpTools: tools,
+        values: {
+          sourceConfig: { type: 'mcp' as const, options: { json } },
+          extras,
+          schema: { models: [] },
+          profile: { models: [] },
+        },
+      };
+    }
     const file = localFilePath(sourceConfig);
     if (file) await checkLocalFile(file);
     const ava = new AVA({
@@ -395,11 +416,7 @@ export class DatasetService {
       const schema = await ava.schema();
       const profile = await ava.profile({ metrics: ['row_count'] });
       if (!schema.models.length) throw new Error(i18n('errors.dataset.noReadableTables'));
-      return {
-        sourceConfig,
-        schema,
-        profile,
-      };
+      return { values: { sourceConfig, schema, profile } };
     } catch (error) {
       throw supabaseError(error);
     } finally {
@@ -410,12 +427,12 @@ export class DatasetService {
   async save(name: string, sourceConfig: DataSourceConfig, id?: string, authSessionId?: string) {
     if (sourceConfig.type === 'github') sourceConfig = githubSourceSchema.parse(sourceConfig);
     const connection = this.withOAuthSession(sourceConfig, authSessionId);
-    const inspected = await this.readSource(connection.sourceConfig);
+    const { suggestedName, mcpTools, values: inspected } = await this.readSource(connection.sourceConfig, id);
     const now = new Date().toISOString();
     const values = {
-      ...inspected,
       extras: connection.extras,
-      name: name.trim(),
+      ...inspected,
+      name: name.trim() || suggestedName || '',
       sourceType: sourceConfig.type,
       updatedAt: now,
     };
@@ -429,7 +446,7 @@ export class DatasetService {
       });
     });
     this.completeOAuth(authSessionId);
-    return result;
+    if (mcpTools) return { id: result.id, updatedAt: result.updatedAt, tools: mcpTools };
   }
 
   rename(id: string, name: string) {
@@ -443,6 +460,55 @@ export class DatasetService {
     this.database.write(() => {
       this.repositories.sqlCollections.removeByDatasetId(id);
       this.repositories.datasets.remove(id);
+    });
+  }
+
+  private getMcpDataset(id: string) {
+    const { sourceConfig, extras, updatedAt } = required(this.get(id), i18n('errors.dataset.notFound'));
+    if (sourceConfig.type !== 'mcp') throw new Error(i18n('errors.mcp.config'));
+    return { json: sourceConfig.options.json, extras, updatedAt };
+  }
+
+  private async inspectMcp(json: string, id?: string) {
+    const session = await openMcpSession(json);
+    await session.close();
+    // The connection or its tool preferences may have changed while listing tools.
+    const current = id ? this.getMcpDataset(id) : undefined;
+    const disabled = new Set(current?.extras?.disabledMcpTools);
+    const tools = session.tools.map(({ name, description }) => ({
+      name,
+      description: description?.trim() ?? '',
+      enabled: !disabled.has(name),
+    }));
+    const mcpToolCount = tools.filter((tool) => tool.enabled).length;
+    return { name: session.name, tools, extras: { ...current?.extras, mcpToolCount }, current };
+  }
+
+  async listMcpTools(id: string) {
+    const { json } = this.getMcpDataset(id);
+    const { current, tools, extras } = await this.inspectMcp(json, id);
+    const countChanged = current?.json === json && current.extras?.mcpToolCount !== extras.mcpToolCount;
+    if (countChanged) {
+      this.database.write(() =>
+        this.repositories.datasets.update(id, { extras, updatedAt: current.updatedAt }),
+      );
+    }
+    return { tools, countChanged };
+  }
+
+  toggleMcpTool(id: string, name: string, enabled: boolean) {
+    return this.database.write(() => {
+      const { extras, updatedAt } = this.getMcpDataset(id);
+      const disabled = new Set(extras?.disabledMcpTools);
+      const wasEnabled = !disabled.has(name);
+      if (wasEnabled === enabled) return false;
+      if (enabled) disabled.delete(name);
+      else disabled.add(name);
+      const next = { ...extras, disabledMcpTools: [...disabled] };
+      if (next.mcpToolCount !== undefined) next.mcpToolCount += enabled ? 1 : -1;
+      // A preference change does not invalidate the connection's tool list.
+      this.repositories.datasets.update(id, { extras: next, updatedAt });
+      return true;
     });
   }
 

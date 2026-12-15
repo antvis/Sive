@@ -25,22 +25,36 @@ function DatasetCard({ dataset, onOpen }: { dataset: DatasetSummary; onOpen: (id
   const [busy, setBusy] = useState(false);
   const renameCancelled = useRef(false);
   const sourceLabel = datasetSourceLabel(dataset.sourceType);
-  const stats = [
-    dataset.localFile
-      ? {
-          label: i18n('datasets.metrics.dataVolume'),
-          value: formatFileSize(dataset.fileSize),
-        }
-      : { label: i18n('datasets.metrics.tables'), value: String(dataset.tableCount ?? 0) },
-    {
-      label: i18n('datasets.metrics.rows'),
-      value: dataset.rowCount?.toLocaleString(i18n.locale) ?? '—',
-    },
-    {
-      label: i18n('datasets.metrics.columns'),
-      value: dataset.columnCount.toLocaleString(i18n.locale),
-    },
-  ];
+  const { mcp } = dataset;
+  const stats =
+    dataset.sourceType === 'mcp'
+      ? [
+          {
+            label: i18n('datasets.metrics.connection'),
+            value: mcp ? i18n(mcp.proxy ? 'datasets.mcp.proxy' : 'datasets.mcp.direct') : '—',
+          },
+          {
+            label: i18n('datasets.metrics.tools'),
+            value: dataset.toolCount?.toLocaleString(i18n.locale) ?? '—',
+          },
+          { label: i18n('datasets.metrics.protocol'), value: mcp ? (mcp.sse ? 'SSE' : 'HTTP') : '—' },
+        ]
+      : [
+          dataset.localFile
+            ? {
+                label: i18n('datasets.metrics.dataVolume'),
+                value: formatFileSize(dataset.fileSize),
+              }
+            : { label: i18n('datasets.metrics.tables'), value: String(dataset.tableCount ?? 0) },
+          {
+            label: i18n('datasets.metrics.rows'),
+            value: dataset.rowCount?.toLocaleString(i18n.locale) ?? '—',
+          },
+          {
+            label: i18n('datasets.metrics.columns'),
+            value: dataset.columnCount.toLocaleString(i18n.locale),
+          },
+        ];
 
   const saveName = async () => {
     if (renameCancelled.current) {

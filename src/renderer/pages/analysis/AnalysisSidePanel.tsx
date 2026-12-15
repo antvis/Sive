@@ -21,7 +21,7 @@ import type { AnalysisTab } from './useAnalysisTabs';
 export const DATASET_PREVIEW_ID = 'dataset';
 
 type Props = {
-  dataset: Pick<DatasetSummary, 'id' | 'name' | 'sourceType'>;
+  dataset: DatasetSummary;
   fullscreen: boolean;
   fullscreenButtonRef: RefObject<HTMLButtonElement | null>;
   collapsed: boolean;
@@ -48,6 +48,7 @@ export function AnalysisSidePanel({
   onToggleCollapsed,
 }: Props) {
   const i18n = useI18n();
+  const visible = !collapsed || fullscreen;
   const hasDataset = tabs.some((tab) => tab.kind === 'dataset');
   const FullscreenIcon = fullscreen ? Minimize2Icon : Maximize2Icon;
   const fullscreenLabel = fullscreen
@@ -115,13 +116,13 @@ export function AnalysisSidePanel({
         id={DATASET_PREVIEW_ID}
         className={clsx(
           'flex h-full min-h-0 w-full min-w-0 flex-col justify-self-end overflow-clip rounded-2xl bg-surface motion-safe:transition-opacity motion-safe:duration-150',
-          collapsed && !fullscreen && 'opacity-0',
+          !visible && 'opacity-0',
           fullscreen ? 'fixed inset-y-0 right-0 z-40 rounded-none!' : 'relative z-10',
         )}
         role={fullscreen ? 'dialog' : undefined}
         aria-modal={fullscreen || undefined}
         aria-label={i18n('sidePanel.regionLabel')}
-        inert={collapsed && !fullscreen}
+        inert={!visible}
       >
         <div
           className={clsx(
@@ -141,7 +142,7 @@ export function AnalysisSidePanel({
                 : { ...tab, icon: <ChartNoAxesCombinedIcon size={14} className="shrink-0" aria-hidden /> },
             )}
             activeTabId={activeTabId}
-            visible={!collapsed || fullscreen}
+            visible={visible}
             className="flex-1"
             onClose={onTabClose}
           />
@@ -198,7 +199,7 @@ export function AnalysisSidePanel({
             )}
           >
             {tab.kind === 'dataset' ? (
-              <DatasetPanel key={dataset.id} datasetId={dataset.id} />
+              <DatasetPanel key={dataset.id} dataset={dataset} visible={visible && tab.id === activeTabId} />
             ) : (
               <AnalyzeTool call={tab.call} sidePanel />
             )}

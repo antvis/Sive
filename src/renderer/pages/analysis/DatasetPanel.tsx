@@ -1,17 +1,20 @@
 import { useI18n } from '../../i18n';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useEffect, useId, useRef, useState } from 'react';
-import { PanelLeftIcon, Table2Icon } from 'lucide-react';
+import { ChevronDownIcon, PanelLeftIcon, Table2Icon, WrenchIcon } from 'lucide-react';
 import clsx from 'clsx';
 import { toast } from 'sonner';
 import { DEFAULT_PREVIEW_PAGE_SIZE, PREVIEW_PAGE_SIZES } from '@shared/api';
+import type { McpToolInfo } from '@shared/schema';
 import { Button } from '../../components/ui/button';
 import { ButtonGroup, ButtonGroupText } from '../../components/ui/button-group';
 import { DataGrid } from '../../components/DataGrid';
 import { Input } from '../../components/ui/input';
 import { SelectField } from '../../components/ui/select';
+import { Switch } from '../../components/ui/switch';
 import { Textarea } from '../../components/ui/textarea';
-import type { DatasetDetail } from '../../types';
+import { useMcpTools } from '../../hooks/useMcpTools';
+import type { DatasetDetail, DatasetSummary } from '../../types';
 import { errorMessage } from '../../utils';
 import { TableNavigator } from './TableNavigator';
 import { SqlCollectionPanel } from './SqlCollectionPanel';
@@ -139,7 +142,135 @@ function DataPreview({
   );
 }
 
-export function DatasetPanel({ datasetId }: { datasetId: string }) {
+function McpToolRow({
+  name,
+  description,
+  enabled,
+  onEnabledChange,
+}: McpToolInfo & {
+  onEnabledChange: (enabled: boolean) => void;
+}) {
+  const i18n = useI18n();
+  const descriptionId = useId();
+  const descriptionRef = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+  const action = i18n(expanded ? 'common.actions.collapse' : 'common.actions.expand');
+
+  useEffect(() => {
+    const content = descriptionRef.current;
+    if (!content || expanded) return;
+    const observer = new ResizeObserver(() => setOverflowing(content.scrollHeight > content.clientHeight));
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [description, expanded]);
+
+  return (
+    <li className="grid gap-1 py-3 wrap-anywhere">
+      <div className="grid min-h-[24px] grid-cols-[minmax(0,1fr)_auto_24px] items-center gap-1">
+        <code className="cursor-pointer font-chat-mono font-semibold" onClick={() => setExpanded(!expanded)}>
+          {name}
+        </code>
+        <Switch
+          className="scale-75"
+          aria-label={name}
+          title={i18n(enabled ? 'common.actions.disable' : 'common.actions.enable')}
+          checked={enabled}
+          onCheckedChange={onEnabledChange}
+        />
+        {overflowing && (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            title={action}
+            aria-label={`${action} ${name}`}
+            aria-controls={descriptionId}
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            <ChevronDownIcon className={clsx('size-4', expanded && 'rotate-180')} aria-hidden />
+          </Button>
+        )}
+      </div>
+      {description && (
+        <p
+          key={expanded ? 'full' : 'preview'}
+          id={descriptionId}
+          ref={descriptionRef}
+          className={clsx(
+            'm-0 leading-relaxed',
+            expanded
+              ? 'rounded-md bg-muted/50 px-3 py-2 whitespace-pre-wrap'
+              : 'line-clamp-2 whitespace-pre-line text-muted-foreground',
+          )}
+        >
+          {description}
+        </p>
+      )}
+    </li>
+  );
+}
+
+type DatasetPanelProps = { dataset: DatasetSummary; visible: boolean };
+
+export function DatasetPanel(props: DatasetPanelProps) {
+  return props.dataset.sourceType === 'mcp' ? (
+    <McpToolsPanel {...props} />
+  ) : (
+    <TableDatasetPanel datasetId={props.dataset.id} />
+  );
+}
+
+function McpToolsPanel({ dataset, visible }: DatasetPanelProps) {
+  const i18n = useI18n();
+  const { query, setEnabled } = useMcpTools(dataset, visible);
+  const saving = useRef(false);
+
+  const toggle = async (name: string, enabled: boolean) => {
+    if (saving.current) return;
+    saving.current = true;
+    try {
+      await setEnabled(name, enabled);
+    } catch (cause) {
+      toast.error(errorMessage(cause));
+    } finally {
+      saving.current = false;
+    }
+  };
+
+  if (query.isPending || query.isFetching)
+    return (
+      <div role="status" className="grid h-full place-items-center text-muted-foreground">
+        {i18n('datasetPreview.loadingDataset')}
+      </div>
+    );
+  if (query.isError)
+    return (
+      <div role="alert" className="grid h-full place-items-center p-6 text-center text-danger">
+        {errorMessage(query.error)}
+      </div>
+    );
+
+  const tools = query.data;
+  return (
+    <section className="flex h-full min-h-0 flex-col text-sm">
+      <h2 className="flex shrink-0 items-center gap-2 border-b border-line px-5 py-3 font-semibold">
+        <WrenchIcon className="size-4 text-muted-foreground" aria-hidden />
+        {i18n('datasets.metrics.tools')}
+        <span className="rounded-md bg-muted px-1.5 text-xs font-medium text-muted-foreground tabular-nums">
+          {tools.filter((tool) => tool.enabled).length} / {tools.length}
+        </span>
+      </h2>
+      <ul className="min-h-0 divide-y divide-line overflow-y-auto px-5">
+        {tools.map((tool) => (
+          <McpToolRow key={tool.name} {...tool} onEnabledChange={(enabled) => toggle(tool.name, enabled)} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function TableDatasetPanel({ datasetId }: { datasetId: string }) {
   const i18n = useI18n();
   const [detail, setDetail] = useState<DatasetDetail | null>(null);
   const [loading, setLoading] = useState(true);

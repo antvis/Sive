@@ -2,7 +2,7 @@ import { statSync } from 'node:fs';
 import { tool } from 'ai';
 import type { LanguageModel, Tool } from 'ai';
 import { z } from 'zod';
-import type { AnalysisStrategyConfig, AVA } from '@antv/ava';
+import type { AnalysisStrategyConfig, AVA, DataSourceConfig as AvaSource } from '@antv/ava';
 import type { DataSourceConfig, DatasetSemantic, Profile, Schema } from '@shared/schema';
 import { isAnalysisToolResult, requireAnalysisResult } from '@shared/analysis-trace';
 import type { AnalysisToolOutput } from '@shared/analysis-trace';
@@ -12,6 +12,7 @@ import { applyDatasetSemantic, createAnalysisTraceCollector } from '../util/ava'
 import { localFilePath } from '../util/localFile';
 import { getTextFromLastUserMessage } from '../util/message';
 import { generateSnippet } from './snippet-agent';
+import type { createMcpTools } from './mcp-tools';
 
 export type ToolDataset = {
   id: string;
@@ -33,8 +34,10 @@ export type ToolOptions = {
 
 type ExecutableTool<T extends Tool = Tool> = T & Required<Pick<T, 'execute'>>;
 
+type AnalyzeInput = { query: string; dataId?: string };
+
 type AnalysisTools = Record<'source' | 'schema' | 'profile' | 'semantic', ExecutableTool> & {
-  analyze: ExecutableTool<Tool<{ query: string }, AnalysisToolOutput, ToolOptions>>;
+  analyze: ExecutableTool<Tool<AnalyzeInput, AnalysisToolOutput, ToolOptions>>;
   visualize: ExecutableTool<Tool<{ analysisId: string; chartContext?: string }, SnippetContent | null>>;
 };
 
@@ -43,13 +46,21 @@ export function createTools(
   { dataset }: ToolContext,
   model: LanguageModel,
   language: Preferences['language'],
+  mcp?: ReturnType<typeof createMcpTools>,
 ): AnalysisTools {
+  const query = z.object({ query: z.string().min(1) });
+  const analyzeInput: z.ZodType<AnalyzeInput> = mcp
+    ? query.extend({ dataId: z.string().describe('Table dataId from an MCP tool result in this turn.') })
+    : query;
+
+  const source = dataset.sourceConfig as AvaSource;
+
   return {
     source: tool({
       description: 'Load the configured dataset before the first analysis.',
       inputSchema: z.object({}),
       async execute() {
-        await ava.source(dataset.sourceConfig);
+        await ava.source(source);
         let fileSize: number | undefined;
         const file = localFilePath(dataset.sourceConfig);
         if (file) {
@@ -90,9 +101,9 @@ export function createTools(
     analyze: tool({
       description:
         'Analyze the configured dataset, loading and preparing it if no engine is loaded, and return the actual query, SQL, text conclusion and rows.',
-      inputSchema: z.object({ query: z.string().min(1) }),
+      inputSchema: analyzeInput,
       contextSchema: z.object({ strategy: analysisStartSchema.shape.strategy }),
-      async execute({ query }, { toolCallId, context: { strategy } }) {
+      async execute({ query, dataId }, { toolCallId, context: { strategy } }) {
         const options = {
           datasetId: dataset.id,
           datasetName: dataset.name,
@@ -104,8 +115,8 @@ export function createTools(
         const result = await collector
           .run(async () => {
             // Persisted tool calls do not restore an in-memory engine after a restart.
-            if (!ava.engine) {
-              await ava.source(dataset.sourceConfig);
+            if (mcp || !ava.engine) {
+              await ava.source(mcp ? { type: 'json', options: { data: mcp.rows(dataId) } } : source);
               await ava.schema();
               await ava.profile({ metrics: ['row_count', 'null_count', 'min', 'max', 'mean'] });
               await applyDatasetSemantic(ava, dataset);

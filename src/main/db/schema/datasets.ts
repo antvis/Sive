@@ -11,6 +11,8 @@ export type SupabaseOAuthCredentials = {
 
 export type DatasetExtras = {
   supabaseOAuth?: SupabaseOAuthCredentials;
+  disabledMcpTools?: string[];
+  mcpToolCount?: number;
 };
 
 function encryptedJson<T>() {
@@ -34,10 +36,10 @@ export const datasets = sqliteTable('datasets', {
   // Display name of the dataset.
   name: text('name').notNull(),
 
-  // AVA data source type, mirrored from sourceConfig.type.
+  // Data source type, mirrored from sourceConfig.type.
   sourceType: text('source_type').$type<DataSourceConfig['type']>().notNull(),
 
-  // JSON object with Encrypted AVA data source configuration.
+  // Encrypted data source configuration.
   sourceConfig: encryptedJson<DataSourceConfig>()('source_config').notNull(),
 
   // Encrypted app-specific extras for the data source.

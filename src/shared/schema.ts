@@ -1,11 +1,15 @@
 // Types for database entities and IPC messages.
 
-import type { AnalysisStrategyConfig, ChartConfig } from '@antv/ava';
+import type { AnalysisStrategyConfig, ChartConfig, DataSourceConfig as AvaSource } from '@antv/ava';
 import type { AnalysisTrace } from './analysis-trace';
 
-export type { DataSourceConfig, Profile, Schema } from '@antv/ava';
+export type { Profile, Schema } from '@antv/ava';
 
 export type DatasetSemantic = { description?: string };
+
+export type McpToolInfo = { name: string; description: string; enabled: boolean };
+
+export type DataSourceConfig = AvaSource | { type: 'mcp'; options: { json: string } };
 
 export type AnalysisOptions = {
   strategy?: AnalysisStrategyConfig;
