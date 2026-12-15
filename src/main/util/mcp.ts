@@ -7,7 +7,6 @@ import {
 } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/client/validators/ajv';
-import { dialog } from 'electron';
 import { shellPath } from 'shell-path';
 import { z } from 'zod';
 import { i18n } from './i18n';
@@ -55,21 +54,11 @@ function parseConfig(json: string) {
 }
 
 async function createTransport(config: ReturnType<typeof parseConfig>) {
-  const { command, type, url, headers } = config;
+  const { command, args, type, url, headers } = config;
   if (command) {
-    const args = config.args ?? [url.href];
-    const { response } = await dialog.showMessageBox({
-      type: 'warning',
-      buttons: [i18n('common.actions.cancel'), i18n('connections.mcp.allow')],
-      defaultId: 0,
-      cancelId: 0,
-      message: i18n('connections.mcp.runCommand'),
-      detail: JSON.stringify({ command, args }, null, 2),
-    });
-    if (response !== 1) throw new Error(i18n('errors.tool.executionDenied'));
     return new StdioClientTransport({
       command,
-      args,
+      args: args ?? [url.href],
       env: process.platform === 'darwin' ? { PATH: await shellPath() } : undefined,
       stderr: 'ignore',
     });

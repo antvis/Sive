@@ -238,9 +238,8 @@ export const zhCN = {
   'connections.mcp.config': 'MCP 配置（JSON）',
   'connections.mcp.testSucceeded': '连接成功，已获取可用工具列表。',
   'connections.mcp.replace': '为保护凭据，请重新粘贴完整配置。保存后将替换原连接。',
-  'connections.mcp.trust': '仅连接可信服务。分析时，模型可自动调用工具，包括未声明只读的工具。',
-  'connections.mcp.allow': '允许一次',
-  'connections.mcp.runCommand': '允许在本机运行以下命令吗？仅在信任该程序及其所有参数时允许。',
+  'connections.mcp.trust':
+    '仅使用可信配置。连接时，Sive 会在本机自动运行配置中的 command。分析时，模型可自动调用工具，包括未声明只读的工具。',
   'connections.github.repositoryLoadFailed': '仓库加载失败：{0} 可重新连接或手动填写地址。',
   'connections.github.repositoryPlaceholder': 'antvis/AVA 或 https://github.com/antvis/AVA',
   'connections.github.repositorySelectLabel': '选择 GitHub 仓库',

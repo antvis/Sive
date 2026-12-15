@@ -244,10 +244,7 @@ export const enUS = {
   'connections.mcp.replace':
     'To protect credentials, paste the full configuration again. Saving replaces the current connection.',
   'connections.mcp.trust':
-    'Connect only to trusted servers. The model can automatically call tools, including those not marked read-only.',
-  'connections.mcp.allow': 'Allow once',
-  'connections.mcp.runCommand':
-    'Run this command on your computer? Only allow it if you trust the program and all its arguments.',
+    'Use only trusted configurations. Sive automatically runs the configured command on your computer when connecting. The model can automatically call tools, including those not marked read-only.',
   'connections.github.repositoryLoadFailed':
     'Could not load repositories: {0} Reconnect or enter an address manually.',
   'connections.github.repositoryPlaceholder': 'antvis/AVA or https://github.com/antvis/AVA',
