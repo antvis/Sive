@@ -14,6 +14,8 @@ export { SupabaseDialog } from './SupabaseDialog';
 
 export { GitHubDialog } from './GitHubDialog';
 
+export { McpDialog } from './McpDialog';
+
 export { FeishuBitableDialog } from './FeishuBitableDialog';
 
 export { TextImportDialog } from './TextImportDialog';

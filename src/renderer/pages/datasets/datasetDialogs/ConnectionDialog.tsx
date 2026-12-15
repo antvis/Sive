@@ -2,7 +2,7 @@ import { useI18n } from '../../../i18n';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { toast } from 'sonner';
-import type { DataSourceConfig } from '@antv/ava';
+import type { DataSourceConfig } from '@shared/schema';
 import type { DatasetDetail } from '@shared/api';
 import { Button } from '../../../components/ui/button';
 import { Modal } from '../../../components/ui/dialog';
@@ -46,6 +46,7 @@ export function ConnectionDialog({
   name,
   sourceConfig,
   authSessionId,
+  testSuccessMessage,
   submitDisabled = false,
   onLoad,
   children,
@@ -54,6 +55,7 @@ export function ConnectionDialog({
   name: string;
   sourceConfig: DataSourceConfig | (() => DataSourceConfig);
   authSessionId?: string;
+  testSuccessMessage?: string;
   submitDisabled?: boolean;
   onLoad: (connection: DatasetDetail) => void;
   children: ReactNode;
@@ -163,7 +165,7 @@ export function ConnectionDialog({
       )}
       {tested && (
         <p role="status" className="mb-0 text-sm text-accent">
-          {i18n('connections.status.testSucceeded')}
+          {testSuccessMessage ?? i18n('connections.status.testSucceeded')}
         </p>
       )}
     </Modal>

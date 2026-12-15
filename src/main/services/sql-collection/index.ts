@@ -1,6 +1,6 @@
 import { i18n } from '../../util/i18n';
 import { randomUUID } from 'node:crypto';
-import { AVA } from '@antv/ava';
+import { AVA, type DataSourceConfig as AvaSource } from '@antv/ava';
 import {
   SQL_COLLECTION_MAX_BYTES,
   SQL_COLLECTION_MAX_ROWS,
@@ -41,7 +41,7 @@ export class SqlCollectionService {
     try {
       const file = localFilePath(dataset.sourceConfig);
       if (file) await checkLocalFile(file);
-      await ava.source(dataset.sourceConfig);
+      await ava.source(dataset.sourceConfig as AvaSource);
       // AVA validates a single read-only statement and enforces engine execution limits.
       const result = await ava.query(input.sql, {
         maxRows: SQL_COLLECTION_MAX_ROWS,
@@ -75,7 +75,7 @@ export class SqlCollectionService {
     try {
       const file = localFilePath(dataset.sourceConfig);
       if (file) await checkLocalFile(file);
-      await ava.source(dataset.sourceConfig);
+      await ava.source(dataset.sourceConfig as AvaSource);
       const schema = await ava.schema();
       if (input.table && !schema.models.some((table) => table.name === input.table)) {
         throw new Error(i18n('errors.dataset.tableNotFound'));

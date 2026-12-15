@@ -1,5 +1,5 @@
 import { customType, sqliteTable, text } from 'drizzle-orm/sqlite-core';
-import type { DataSourceConfig, DatasetSemantic, Profile, Schema } from '@shared/schema';
+import type { DatasetSemantic, Profile, Schema, StoredSourceConfig } from '@shared/schema';
 import type { StoredOAuthClientInformation, StoredOAuthTokens } from '@modelcontextprotocol/client';
 import { decrypt, encrypt } from '../../util';
 
@@ -34,11 +34,11 @@ export const datasets = sqliteTable('datasets', {
   // Display name of the dataset.
   name: text('name').notNull(),
 
-  // AVA data source type, mirrored from sourceConfig.type.
-  sourceType: text('source_type').$type<DataSourceConfig['type']>().notNull(),
+  // Data source type, mirrored from sourceConfig.type.
+  sourceType: text('source_type').$type<StoredSourceConfig['type']>().notNull(),
 
-  // JSON object with Encrypted AVA data source configuration.
-  sourceConfig: encryptedJson<DataSourceConfig>()('source_config').notNull(),
+  // Encrypted data source configuration.
+  sourceConfig: encryptedJson<StoredSourceConfig>()('source_config').notNull(),
 
   // Encrypted app-specific extras for the data source.
   extras: encryptedJson<DatasetExtras>()('extras'),

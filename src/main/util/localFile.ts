@@ -1,7 +1,7 @@
 import { i18n } from './i18n';
 import { access, constants } from 'node:fs/promises';
 import path from 'node:path';
-import type { DataSourceConfig } from '@antv/ava';
+import type { DataSourceConfig } from '@shared/schema';
 import { FILE_SOURCES } from '@shared/dataSource';
 
 export function localFilePath(source: DataSourceConfig) {

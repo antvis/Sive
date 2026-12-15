@@ -149,6 +149,16 @@ export const DATA_SOURCE_GROUPS = [
     icon: 'Stack',
     sources: [
       {
+        type: 'mcp',
+        enable: true,
+        labelKey: 'datasets.sources.mcp.label',
+        descriptionKey: 'datasets.sources.mcp.description',
+        color: '#28769a',
+        logo: './logos/mcp.svg',
+        action: { type: 'connection', dialog: 'McpDialog' },
+        actionLabelKey: 'datasets.actions.configureConnection',
+      },
+      {
         type: 'github',
         enable: true,
         labelKey: 'datasets.sources.github.label',

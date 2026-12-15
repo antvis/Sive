@@ -1,4 +1,5 @@
-import type { DataSourceConfig, EngineConfig } from '@antv/ava';
+import type { EngineConfig } from '@antv/ava';
+import type { DataSourceConfig } from '@shared/schema';
 import { DEFAULT_PREFERENCES } from '@shared/api';
 import type { DuckDBEngineConfig } from '@shared/api';
 

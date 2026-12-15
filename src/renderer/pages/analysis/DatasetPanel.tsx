@@ -218,6 +218,27 @@ export function DatasetPanel({ datasetId }: { datasetId: string }) {
     );
   if (error) return <div className="grid h-full place-items-center p-6 text-center text-danger">{error}</div>;
   if (!detail) return null;
+  if (detail.sourceConfig.type === 'mcp') {
+    const { tools } = detail.sourceConfig.options;
+    return (
+      <section className="h-full overflow-auto px-5 py-3 text-sm">
+        <h2 className="mb-2 font-semibold">
+          {i18n('datasets.metrics.tools')} ({tools.length})
+        </h2>
+        <ul className="divide-y divide-line">
+          {tools.map(({ name, description, readOnly }) => (
+            <li key={name} className="grid gap-1 py-3 wrap-anywhere">
+              <code className="font-chat-mono font-medium">{name}</code>
+              {!readOnly && (
+                <span className="text-xs text-muted-foreground">{i18n('connections.mcp.confirm')}</span>
+              )}
+              {description && <p className="m-0 whitespace-pre-wrap text-muted-foreground">{description}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   const model = detail.schema.models.find((item) => item.name === table) ?? detail.schema.models[0];
   const columns = model?.columns ?? [];
   const multipleTables = detail.schema.models.length > 1;

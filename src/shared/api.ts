@@ -17,6 +17,7 @@ import type {
   DatasetSemantic,
   Profile,
   Schema,
+  StoredSourceConfig,
   Snippet,
   SnippetSpec,
   SnippetContent,
@@ -139,12 +140,13 @@ export type DatasetSummary = {
   rowCount?: number;
   columnCount: number;
   tableCount?: number;
+  toolCount?: number;
   localFile: boolean;
   fileUnavailable?: boolean;
 };
 
 export type DatasetDetail = DatasetSummary & {
-  sourceConfig: DataSourceConfig;
+  sourceConfig: StoredSourceConfig;
   schema: Schema;
   profile: Profile;
   semantic: DatasetSemantic;

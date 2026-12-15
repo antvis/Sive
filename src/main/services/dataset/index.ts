@@ -2,7 +2,8 @@ import { i18n } from '../../util/i18n';
 import { randomUUID } from 'node:crypto';
 import { statSync } from 'node:fs';
 import { AVA, sourceInputSchema } from '@antv/ava';
-import type { DataSourceConfig, JavaScriptEngine } from '@antv/ava';
+import type { DataSourceConfig as AvaSource, JavaScriptEngine } from '@antv/ava';
+import { openMcpSession } from '../../util/mcp';
 import { createLanguageModel } from '../../ai/model';
 import type { Repositories } from '../../db/repository';
 import type { DBConnection } from '../../db/repository/db-connection';
@@ -10,7 +11,7 @@ import type { DatasetExtras, DatasetRow, SupabaseOAuthCredentials } from '../../
 import { required } from '../../util';
 import { DEFAULT_PREVIEW_PAGE_SIZE, PREVIEW_PAGE_SIZES } from '@shared/api';
 import type { DatasetPreviewOptions, Preferences } from '@shared/api';
-import type { DatasetSemantic } from '@shared/schema';
+import type { DataSourceConfig, DatasetSemantic } from '@shared/schema';
 import { applyDatasetSemantic } from '../../util/ava';
 import { checkLocalFile, localFilePath } from '../../util/localFile';
 import { sourceEngine } from '../../util/engine';
@@ -55,6 +56,7 @@ function toSummary(row: DatasetRow) {
     localFile: Boolean(filePath),
     fileUnavailable,
     tableCount: row.schema.models.length,
+    toolCount: row.sourceConfig.type === 'mcp' ? row.sourceConfig.options.tools.length : undefined,
     rowCount: typeof rowCount === 'number' ? rowCount : undefined,
     columnCount: row.schema.models[0]?.columns.length ?? 0,
   };
@@ -89,6 +91,9 @@ export class DatasetService {
     if (!row) return null;
     let sourceConfig = row.sourceConfig;
     switch (sourceConfig.type) {
+      case 'mcp':
+        sourceConfig = { type: 'mcp', options: { json: '', tools: sourceConfig.options.tools } };
+        break;
       case 'csv-file':
       case 'json-file':
       case 'parquet':
@@ -279,7 +284,7 @@ export class DatasetService {
   async refresh(id: string) {
     await this.prepareOAuth(id);
     const original = required(this.get(id), i18n('errors.dataset.notFound'));
-    const refreshed = await this.readSource(original.sourceConfig);
+    const { suggestedName: _name, ...refreshed } = await this.readSource(original.sourceConfig);
     return this.database.write(() =>
       required(this.repositories.datasets.update(id, refreshed), i18n('errors.dataset.notFound')),
     );
@@ -344,7 +349,7 @@ export class DatasetService {
     try {
       const file = localFilePath(dataset.sourceConfig);
       if (file) await checkLocalFile(file);
-      await ava.source(dataset.sourceConfig);
+      await ava.source(dataset.sourceConfig as AvaSource);
       const reference = model.tableReference;
       const tableName =
         dataset.sourceType === 'github' && reference
@@ -366,6 +371,7 @@ export class DatasetService {
   async suggest(id: string, config: ModelConfig, language: Preferences['language']) {
     await this.prepareOAuth(id);
     const dataset = required(this.get(id), i18n('errors.dataset.notFound'));
+    if (dataset.sourceConfig.type === 'mcp') return [];
     const ava = new AVA({
       llm: { model: createLanguageModel(config, language) },
       engine: sourceEngine(dataset.sourceConfig),
@@ -384,6 +390,25 @@ export class DatasetService {
   }
 
   private async readSource(sourceConfig: DataSourceConfig) {
+    if (sourceConfig.type === 'mcp') {
+      const { json } = sourceConfig.options;
+      const session = await openMcpSession(json);
+      try {
+        const tools = session.tools.map(({ name, description, annotations }) => ({
+          name,
+          description: description ?? '',
+          readOnly: annotations?.readOnlyHint === true,
+        }));
+        return {
+          suggestedName: session.name,
+          sourceConfig: { type: 'mcp' as const, options: { json, tools } },
+          schema: { models: [] },
+          profile: { models: [] },
+        };
+      } finally {
+        await session.close();
+      }
+    }
     const file = localFilePath(sourceConfig);
     if (file) await checkLocalFile(file);
     const ava = new AVA({
@@ -410,12 +435,12 @@ export class DatasetService {
   async save(name: string, sourceConfig: DataSourceConfig, id?: string, authSessionId?: string) {
     if (sourceConfig.type === 'github') sourceConfig = githubSourceSchema.parse(sourceConfig);
     const connection = this.withOAuthSession(sourceConfig, authSessionId);
-    const inspected = await this.readSource(connection.sourceConfig);
+    const { suggestedName, ...inspected } = await this.readSource(connection.sourceConfig);
     const now = new Date().toISOString();
     const values = {
       ...inspected,
       extras: connection.extras,
-      name: name.trim(),
+      name: name.trim() || suggestedName || '',
       sourceType: sourceConfig.type,
       updatedAt: now,
     };
