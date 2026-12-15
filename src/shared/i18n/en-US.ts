@@ -244,12 +244,10 @@ export const enUS = {
   'connections.mcp.replace':
     'To protect credentials, paste the full configuration again. Saving replaces the current connection.',
   'connections.mcp.trust':
-    'Connect only to trusted servers. The model can automatically call tools marked read-only and receive query results.',
+    'Connect only to trusted servers. The model can automatically call tools, including those not marked read-only.',
   'connections.mcp.allow': 'Allow once',
   'connections.mcp.runCommand':
     'Run this command on your computer? Only allow it if you trust the program and all its arguments.',
-  'connections.mcp.confirm': 'Confirmation required',
-  'connections.mcp.unverified': 'This MCP tool is not marked read-only and may modify data. Allow this call?',
   'connections.github.repositoryLoadFailed':
     'Could not load repositories: {0} Reconnect or enter an address manually.',
   'connections.github.repositoryPlaceholder': 'antvis/AVA or https://github.com/antvis/AVA',

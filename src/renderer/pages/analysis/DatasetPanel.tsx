@@ -226,12 +226,9 @@ export function DatasetPanel({ datasetId }: { datasetId: string }) {
           {i18n('datasets.metrics.tools')} ({tools.length})
         </h2>
         <ul className="divide-y divide-line">
-          {tools.map(({ name, description, readOnly }) => (
+          {tools.map(({ name, description }) => (
             <li key={name} className="grid gap-1 py-3 wrap-anywhere">
               <code className="font-chat-mono font-medium">{name}</code>
-              {!readOnly && (
-                <span className="text-xs text-muted-foreground">{i18n('connections.mcp.confirm')}</span>
-              )}
               {description && <p className="m-0 whitespace-pre-wrap text-muted-foreground">{description}</p>}
             </li>
           ))}

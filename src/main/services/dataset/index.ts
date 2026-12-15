@@ -394,10 +394,9 @@ export class DatasetService {
       const { json } = sourceConfig.options;
       const session = await openMcpSession(json);
       try {
-        const tools = session.tools.map(({ name, description, annotations }) => ({
+        const tools = session.tools.map(({ name, description }) => ({
           name,
           description: description ?? '',
-          readOnly: annotations?.readOnlyHint === true,
         }));
         return {
           suggestedName: session.name,

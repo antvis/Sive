@@ -54,23 +54,19 @@ function parseConfig(json: string) {
   return { ...server.data, url, name: name.trim() || url.hostname };
 }
 
-async function confirmExecution(message: string, details: Record<string, unknown>) {
-  const { response } = await dialog.showMessageBox({
-    type: 'warning',
-    buttons: [i18n('common.actions.cancel'), i18n('connections.mcp.allow')],
-    defaultId: 0,
-    cancelId: 0,
-    message,
-    detail: JSON.stringify(details, null, 2),
-  });
-  if (response !== 1) throw new Error(i18n('errors.tool.executionDenied'));
-}
-
 async function createTransport(config: ReturnType<typeof parseConfig>) {
   const { command, type, url, headers } = config;
   if (command) {
     const args = config.args ?? [url.href];
-    await confirmExecution(i18n('connections.mcp.runCommand'), { command, args });
+    const { response } = await dialog.showMessageBox({
+      type: 'warning',
+      buttons: [i18n('common.actions.cancel'), i18n('connections.mcp.allow')],
+      defaultId: 0,
+      cancelId: 0,
+      message: i18n('connections.mcp.runCommand'),
+      detail: JSON.stringify({ command, args }, null, 2),
+    });
+    if (response !== 1) throw new Error(i18n('errors.tool.executionDenied'));
     return new StdioClientTransport({
       command,
       args,
@@ -137,12 +133,9 @@ export async function openMcpSession(json: string, signal?: AbortSignal) {
     name: config.name,
     tools: available,
     close,
-    async call({ name: tool, inputSchema, annotations }: Tool, args: Record<string, unknown>) {
+    async call({ name: tool, inputSchema }: Tool, args: Record<string, unknown>) {
       const checked = validator.getValidator(inputSchema as JsonSchemaType)(args);
       if (!checked.valid) throw new Error(checked.errorMessage);
-      if (!annotations?.readOnlyHint) {
-        await confirmExecution(i18n('connections.mcp.unverified'), { server: config.name, tool, args });
-      }
       signal?.throwIfAborted();
       const result = await client.callTool({ name: tool, arguments: args }, { signal }).catch(() => {
         throw new Error(i18n('errors.mcp.tool'));

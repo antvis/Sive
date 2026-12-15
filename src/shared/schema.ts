@@ -7,7 +7,7 @@ export type { Profile, Schema } from '@antv/ava';
 
 export type DatasetSemantic = { description?: string };
 
-type McpToolInfo = { name: string; description: string; readOnly: boolean };
+type McpToolInfo = { name: string; description: string };
 
 export type DataSourceConfig = AvaSource | { type: 'mcp'; options: { json: string } };
 
