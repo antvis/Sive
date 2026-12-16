@@ -25,7 +25,7 @@ if (!app.isPackaged) {
 let database: DBConnection | undefined;
 
 async function initialize() {
-  await initializeDevLog(app);
+  initializeDevLog(app);
   if (devLog) initializeDevTools();
   if (process.platform === 'darwin') app.dock?.setIcon(appIconPath);
   database = await DBConnection.connect(app.getPath('userData'));
