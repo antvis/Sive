@@ -1,0 +1,77 @@
+src/main/ai/mcp-tools.ts
+  s_dac527930b2b01::t_c47af89e149d85 38,47,56,77
+.gitignore
+  s_dac527930b2b01::t_69f88d63903339 23
+src/main/util/mcp.ts
+  s_dac527930b2b01::t_0e580365fcc8ea 12-13,122,142-143
+  s_dac527930b2b01::t_c47af89e149d85 102,104,140,146
+src/main/util/dev-log.ts
+  s_dac527930b2b01::t_0e580365fcc8ea 8,18,40-43
+  s_dac527930b2b01::t_7a87c90197d95f 20-21
+  s_dac527930b2b01::t_37d9dcfc62e8a3 33
+  s_dac527930b2b01::t_cb19cba3c6f8c0 37-39
+src/main/ai/snippet-agent.ts
+  s_dac527930b2b01::t_c47af89e149d85 34
+src/main/services/analysis/index.ts
+  s_dac527930b2b01::t_0e580365fcc8ea 24,265,292,306,332-338,342
+  s_dac527930b2b01::t_cb19cba3c6f8c0 173-177
+  s_dac527930b2b01::t_c47af89e149d85 195,215,240-241,339-341,343-345
+src/main/ai/trace.ts
+  s_dac527930b2b01::t_0e580365fcc8ea 1-20,22-24
+src/main/ai/agent.ts
+  s_dac527930b2b01::t_0e580365fcc8ea 7,88
+src/main/index.ts
+  s_dac527930b2b01::t_0e580365fcc8ea 12-14,29,48,55
+package.json
+  s_dac527930b2b01::t_a70cb231696bc4 17,55
+src/main/ipc/index.ts
+  s_dac527930b2b01::t_c47af89e149d85 9,245,259
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "d85e1b5ac81a548d99e1b89bb65b3b343d801036",
+  "prompts": {},
+  "sessions": {
+    "s_dac527930b2b01": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a279c2-48e1-7da3-b47d-8a0458299941",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0e580365fcc8ea": 21,
+    "t_13611e0b5be3b0": 2,
+    "t_1a2dcb50353eb8": 3,
+    "t_1f9fdfb11f8bf8": 1,
+    "t_320898d13e8a54": 2,
+    "t_37d9dcfc62e8a3": 21,
+    "t_3f68c34fc02abb": 3,
+    "t_43ffe8156a18d3": 6,
+    "t_5923c6fdc86dc2": 3,
+    "t_5c8a1abb251991": 4,
+    "t_623a5058018c4e": 4,
+    "t_69dc8ad8325ce3": 3,
+    "t_69f88d63903339": 21,
+    "t_6afd52e162bb65": 3,
+    "t_6dec60d8598158": 2,
+    "t_6f16fa770e3849": 3,
+    "t_7a87c90197d95f": 23,
+    "t_8759988d0a7f19": 6,
+    "t_8cbb99bf11bc11": 4,
+    "t_9871f85f3fcca7": 6,
+    "t_a1c61483089b21": 1,
+    "t_a70cb231696bc4": 21,
+    "t_c22682022640b5": 3,
+    "t_c3b6177f5d544c": 6,
+    "t_c47af89e149d85": 21,
+    "t_c530e2edb2055b": 3,
+    "t_cb19cba3c6f8c0": 21,
+    "t_d198d325fa2139": 5,
+    "t_d39afcf79b8fc2": 1,
+    "t_e1893ed30231ac": 3
+  }
+}
