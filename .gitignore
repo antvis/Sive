@@ -20,6 +20,7 @@ artifacts/agent-evals
 *.key
 
 # Local databases and logs
+/logs/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm

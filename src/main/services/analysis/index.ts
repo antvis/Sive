@@ -21,10 +21,12 @@ import { errorText, required } from '../../util';
 import type { ModelConfig } from '../model';
 import type { DatasetRow } from '../../db/schema/datasets';
 import { checkLocalFile, localFilePath } from '../../util/localFile';
+import { currentRun, traceBranch, traceFallback, type RunTrace } from '../../util/dev-trace';
 
 type Emit = (chunk: AnalysisStreamChunk) => void;
 
 type AnalysisTask = {
+  trace?: RunTrace;
   datasetId: string;
   controller: AbortController;
   messageId: string;
@@ -109,6 +111,8 @@ export class AnalysisService {
   }
 
   start(input: AnalysisStartInput, model: ModelConfig, preferences: Preferences, emit: Emit) {
+    const trace = currentRun();
+    if (trace) trace.stage = 'start';
     const question = input.message.parts
       .filter(isTextUIPart)
       .map((part) => part.text)
@@ -123,6 +127,8 @@ export class AnalysisService {
     if (this.tasks.has(input.chatId)) throw new Error(i18n('errors.analysis.alreadyRunning'));
     const now = new Date().toISOString();
     const analysisOptions = { strategy: input.strategy, model: model.model };
+
+    trace?.writing('user');
     const { conversation, shouldName } = this.database.write(() => {
       const existing = this.repositories.conversations.get(input.chatId);
       const conversation =
@@ -159,9 +165,11 @@ export class AnalysisService {
       }
       return { conversation, shouldName: !existing || needsInitialTitle };
     });
+    trace?.written();
     const agent = this.getAgent(conversation.id, model, dataset, preferences.engine, preferences.language);
     const controller = new AbortController();
     const task: AnalysisTask = {
+      trace,
       datasetId: dataset.id,
       controller,
       messageId: input.message.id,
@@ -186,7 +194,9 @@ export class AnalysisService {
     if (shouldName) return this.nameConversation(conversation.id, question, model, preferences.language);
   }
 
-  private async nameConversation(
+  private readonly nameConversation = traceBranch('title', this.updateTitle.bind(this));
+
+  private async updateTitle(
     conversationId: string,
     question: string,
     model: ModelConfig,
@@ -197,6 +207,7 @@ export class AnalysisService {
       if (!title || title === question) return false;
       return this.repositories.conversations.updateTitleIfCurrent(conversationId, question, title);
     } catch (error) {
+      traceFallback(error);
       console.warn(
         '[conversation-title] Automatic naming failed:',
         error instanceof Error ? error.name : 'UnknownError',
@@ -206,12 +217,15 @@ export class AnalysisService {
   }
 
   cancel(conversationId: string) {
-    this.tasks.get(conversationId)?.controller.abort();
+    const task = this.tasks.get(conversationId);
+    task?.trace?.event('run.cancel');
+    task?.controller.abort();
   }
 
   reconnect(conversationId: string, emit: (messageId: string, chunk: AnalysisStreamChunk) => void) {
     const task = this.tasks.get(conversationId);
     if (!task) return false;
+    task.trace?.event('stream.replay', { chunks: task.chunks.length });
     task.emit('replaced');
     task.emit = (chunk) => emit(task.messageId, chunk);
     // Send the replay before yielding to the producer of live chunks.
@@ -231,8 +245,11 @@ export class AnalysisService {
     const engineKey = JSON.stringify([engine, credentialKey]);
     const modelKey = JSON.stringify([model.baseURL, model.model, model.apiKey]);
     const existing = this.agents.get(conversationId);
-    if (existing?.engineKey === engineKey && existing.modelKey === modelKey && existing.language === language)
-      return existing.agent;
+    const reuse =
+      existing?.engineKey === engineKey && existing.modelKey === modelKey && existing.language === language;
+    const trace = currentRun();
+    if (trace) trace.reuse = reuse;
+    if (reuse) return existing.agent;
     if (existing) {
       this.agents.delete(conversationId);
       void existing.agent.then((agent) => agent.dispose()).catch(() => {});
@@ -256,12 +273,18 @@ export class AnalysisService {
     dataset: DatasetRow,
   ) {
     let terminal: Extract<UIMessageChunk, { type: 'error' | 'abort' }> | undefined;
+    const trace = currentRun();
+    let failure: unknown;
     try {
+      if (trace) trace.stage = 'agent';
       const agent = await agentPromise;
+      if (trace) trace.stage = 'file';
       const file = localFilePath(dataset.sourceConfig);
       if (file) await checkLocalFile(file);
       controller.signal.throwIfAborted();
       const createdAt = new Date().toISOString();
+      if (trace) trace.stage = 'stream';
+
       const stream = await agent.stream({
         messages: this.getMessages(conversationId),
         disabledMcpTools: dataset.extras?.disabledMcpTools,
@@ -281,6 +304,7 @@ export class AnalysisService {
                   isAnalysisToolResult(part.output) &&
                   part.output.trace !== undefined,
               );
+          trace?.response(responseMessage, cancelled, completed, parts.length);
           if (completed || parts.length) {
             this.database.write(() => {
               this.repositories.messages.insert({
@@ -295,6 +319,7 @@ export class AnalysisService {
               });
               this.repositories.conversations.update(conversationId, {});
             });
+            trace?.written();
           }
           if (cancelled) return;
           if (outcome.status === 'failed') throw outcome.error ?? new Error(i18n('errors.analysis.failed'));
@@ -306,11 +331,13 @@ export class AnalysisService {
         if (chunk.type === 'error' || chunk.type === 'abort') {
           terminal = chunk;
         } else {
+          trace?.output(chunk.type);
           emit(chunk);
         }
       }
       controller.signal.throwIfAborted();
     } catch (error) {
+      failure = error;
       this.agents.delete(conversationId);
       await agentPromise.then((agent) => agent.dispose()).catch(() => {});
       terminal = controller.signal.aborted
@@ -319,13 +346,24 @@ export class AnalysisService {
     } finally {
       const task = this.tasks.get(conversationId)!;
       this.tasks.delete(conversationId);
-      this.setActivity({
-        conversationId,
-        messageId: task.messageId,
-        status: controller.signal.aborted || terminal?.type === 'abort' ? 'idle' : 'unread',
-      });
-      if (terminal) emit(terminal);
-      emit(null);
+      const cancelled = controller.signal.aborted || terminal?.type === 'abort';
+      let delivered = false;
+      try {
+        this.setActivity({
+          conversationId,
+          messageId: task.messageId,
+          status: cancelled ? 'idle' : 'unread',
+        });
+        if (terminal) emit(terminal);
+        emit(null);
+        delivered = true;
+      } finally {
+        if (trace && !delivered) trace.stage = 'delivery';
+        trace?.finish(
+          !delivered ? 'failed' : cancelled ? 'cancelled' : terminal ? 'failed' : 'completed',
+          failure,
+        );
+      }
     }
   }
 }

@@ -69,6 +69,7 @@
     "cmdk": "^1.1.1",
     "electron": "44.9.1",
     "electron-builder": "26.18.0",
+    "electron-log": "5.4.4",
     "electron-vite": "^6.0.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.1",

@@ -37,6 +37,7 @@ export default defineConfig(({ command }) => {
 
   return {
     main: {
+      define: { __SIVE_DEV__: JSON.stringify(command === 'serve') },
       resolve: { alias: { '@main': resolve('src/main'), '@shared': resolve('src/shared') } },
       build: {
         outDir: 'dist-electron',

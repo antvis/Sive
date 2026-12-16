@@ -4,6 +4,7 @@ import type { InferUIMessageChunk, UIMessageStreamOnEndCallback } from 'ai';
 import type { ChatMessage, DuckDBEngineConfig, Preferences } from '@shared/api';
 import type { ModelConfig } from '../services/model';
 import { errorText } from '../util';
+import { currentRun } from '../util/dev-trace';
 import { sourceEngine } from '../util/engine';
 import { openMcpSession } from '../util/mcp';
 import { createMcpTools } from './mcp-tools';
@@ -82,6 +83,16 @@ export async function createAnalysisAgent({
       }
       const base = createTools(ava, context, languageModel, language, mcp);
       const tools = mcp ? { ...mcp.tools, analyze: base.analyze, visualize: base.visualize } : base;
+      currentRun()?.startAgent(abortSignal, {
+        sourceType: sourceConfig.type,
+        engineLoaded: !!ava.engine,
+        language,
+        strategy: toolOptions.strategy.type,
+        maxSteps: agentConfig.maxSteps,
+        messages: messages.length,
+        tools: Object.keys(tools),
+        disabledTools: disabledMcpTools?.length ?? 0,
+      });
       const agent = new ToolLoopAgent({
         model: languageModel,
         tools,

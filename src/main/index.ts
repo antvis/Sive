@@ -1,4 +1,5 @@
 import { app } from 'electron';
+import { registerTelemetry } from 'ai';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { captureException, flush } from '@sentry/electron/main';
@@ -9,6 +10,8 @@ import { updateApplicationMenu } from './menu';
 import { createServices } from './services';
 import { initializeSentry } from './util/sentry';
 import { initializeAnalytics } from './util/analytics';
+import { devLog, errorFields, initializeDevLog } from './util/dev-log';
+import { devTelemetry } from './ai/trace';
 import { appIconPath, closeAppWindow, isAppWindowOpen, openAppWindow } from './windows';
 
 // Set both paths before Electron initializes sessions or opens the database.
@@ -22,6 +25,8 @@ if (!app.isPackaged) {
 let database: DBConnection | undefined;
 
 async function initialize() {
+  await initializeDevLog(app);
+  if (devLog) registerTelemetry(devTelemetry);
   if (process.platform === 'darwin') app.dock?.setIcon(appIconPath);
   database = await DBConnection.connect(app.getPath('userData'));
 
@@ -40,12 +45,14 @@ async function initialize() {
   });
   await openAppWindow('workspace');
   services.update.setAutomatic(preferences.autoCheckUpdates);
+  devLog?.write('app.ready', { durationMs: Math.round(performance.now()) });
 }
 
 void app
   .whenReady()
   .then(initialize)
   .catch((error: unknown) => {
+    devLog?.write('app.error', { stage: 'initialize', ...errorFields(error) });
     console.error('Failed to initialize the main process.', error);
     captureException(error);
     void flush(2000).finally(() => app.quit());
