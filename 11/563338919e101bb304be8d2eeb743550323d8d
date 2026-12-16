@@ -1,0 +1,49 @@
+src/main/windows.ts
+  s_578213fa05a80d::t_390c3cd1b501c6 7,140
+  s_578213fa05a80d::t_42ecca0cba541a 132-133,153
+  s_578213fa05a80d::t_ccc2cce591c467 139,141
+src/main/ai/snippet-agent.ts
+  s_578213fa05a80d::t_ccc2cce591c467 7,80
+package.json
+  s_578213fa05a80d::t_390c3cd1b501c6 44
+src/main/util/log.ts
+  s_578213fa05a80d::t_ccc2cce591c467 1,3-4,8
+  s_578213fa05a80d::t_390c3cd1b501c6 2,7,9-11,13
+  s_578213fa05a80d::t_b8c7e9a7f3482f 12
+  s_578213fa05a80d::t_76f742b515095d 5-6
+src/main/util/analytics.ts
+  s_578213fa05a80d::t_6c8d1b0439f527 19-20
+  s_578213fa05a80d::t_ccc2cce591c467 3,25
+src/main/services/analysis/index.ts
+  s_578213fa05a80d::t_ccc2cce591c467 24,201
+src/main/index.ts
+  s_578213fa05a80d::t_42ecca0cba541a 52
+  s_578213fa05a80d::t_390c3cd1b501c6 8,26,45,66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "11563338919e101bb304be8d2eeb743550323d8d",
+  "prompts": {},
+  "sessions": {
+    "s_578213fa05a80d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eca-789c-7660-b4ff-3b8839666aa9",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_17571e13cbb35b": 7,
+    "t_390c3cd1b501c6": 5,
+    "t_42ecca0cba541a": 7,
+    "t_6c8d1b0439f527": 1,
+    "t_760deeb83e7754": 8,
+    "t_7b835803fefbc3": 1,
+    "t_b8c7e9a7f3482f": 2,
+    "t_ccc2cce591c467": 1,
+    "t_d3ca8bde1663ba": 3
+  }
+}
