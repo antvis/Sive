@@ -45,6 +45,7 @@ export async function generateSnippet(input: {
   try {
     const { output } = await generateText({
       model: input.model,
+      telemetry: { functionId: 'sive.snippet' },
       system: INSTRUCTIONS,
       prompt: JSON.stringify({
         question: input.question,

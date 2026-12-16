@@ -113,6 +113,8 @@ Sive 桌面软件支持的数据源完全来源于 AVA v4，目前支持以下�
 pnpm install
 pnpm electron:install   # 安装 Electron 二进制，已配置国内镜像
 pnpm dev                # 启动开发环境
+pnpm dev:agent          # 改用 Agent 追踪模式启动（仅用测试数据）
+pnpm exec devtools      # 另开终端启动查看器：http://localhost:4983
 ```
 
 桌面安装包统一由 GitHub Actions 在推送版本标签后构建。
