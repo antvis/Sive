@@ -4,6 +4,7 @@ import type { AnalysisResponse } from '@antv/ava';
 import type { Preferences } from '@shared/api';
 import type { SnippetSpec } from '@shared/schema';
 import { z } from 'zod';
+import log from '../util/log';
 
 const snippetOutputSchema = z.object({
   intent: z.string().trim().min(1).max(16),
@@ -76,7 +77,7 @@ export async function generateSnippet(input: {
   } catch (error) {
     if (input.abortSignal?.aborted) throw error;
     // Never log the provider error object: it can contain credentials and request data.
-    console.warn('[snippet-agent] Formatting failed:', error instanceof Error ? error.name : 'UnknownError');
+    log.warn('[snippet-agent] Formatting failed:', error instanceof Error ? error.name : 'UnknownError');
     // Keep the real chart and unannotated text if formatting fails.
     return undefined;
   }

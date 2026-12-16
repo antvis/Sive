@@ -4,6 +4,7 @@ import path from 'node:path';
 import { app, BrowserWindow, screen } from 'electron';
 import type { BrowserWindowConstructorOptions, Rectangle, WebContents } from 'electron';
 import { z } from 'zod';
+import log from './util/log';
 
 type AppWindow = 'workspace' | 'settings';
 
@@ -128,13 +129,16 @@ export async function openAppWindow(kind: AppWindow) {
         const tempFile = `${boundsFile}.${process.pid}.tmp`;
         writeFileSync(tempFile, JSON.stringify(window.getNormalBounds()));
         renameSync(tempFile, boundsFile);
-      } catch (error) {
-        console.error('Failed to save the workspace window bounds.', error);
+      } catch {
+        log.warn('Failed to save the workspace window bounds.');
       }
     });
   }
 
   const { webContents } = window;
+  webContents.on('render-process-gone', (_event, { reason, exitCode }) => {
+    if (reason !== 'clean-exit') log.error(`Renderer exited for the ${kind} window.`, { reason, exitCode });
+  });
 
   const sendFullscreen = (fullscreen: boolean) => {
     if (!webContents.isDestroyed()) webContents.send('window:fullscreen-changed', fullscreen);
@@ -146,6 +150,7 @@ export async function openAppWindow(kind: AppWindow) {
   try {
     await loadRenderer(window, hash);
   } catch (cause) {
+    log.error(`Failed to load the ${kind} window.`);
     if (!window.isDestroyed()) window.destroy();
     throw cause;
   }

@@ -5,6 +5,7 @@ import { captureException, flush } from '@sentry/electron/main';
 import { DBConnection } from './db';
 import { registerIpc } from './ipc';
 import { setLocale } from './util/i18n';
+import log from './util/log';
 import { updateApplicationMenu } from './menu';
 import { createServices } from './services';
 import { initializeSentry } from './util/sentry';
@@ -22,6 +23,7 @@ if (!app.isPackaged) {
 let database: DBConnection | undefined;
 
 async function initialize() {
+  log.info(`Starting Sive ${app.getVersion()}.`);
   if (process.platform === 'darwin') app.dock?.setIcon(appIconPath);
   database = await DBConnection.connect(app.getPath('userData'));
 
@@ -40,13 +42,14 @@ async function initialize() {
   });
   await openAppWindow('workspace');
   services.update.setAutomatic(preferences.autoCheckUpdates);
+  log.info('Main process ready.');
 }
 
 void app
   .whenReady()
   .then(initialize)
   .catch((error: unknown) => {
-    console.error('Failed to initialize the main process.', error);
+    log.error('Main process initialization failed.', error instanceof Error ? error.name : 'UnknownError');
     captureException(error);
     void flush(2000).finally(() => app.quit());
   });
@@ -60,6 +63,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('will-quit', () => {
+  log.info('Main process quitting.');
   database?.close();
   database = undefined;
 });
