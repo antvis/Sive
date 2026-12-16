@@ -1,0 +1,28 @@
+package.json
+  s_dac527930b2b01::t_a2e6bb753c4393 40
+src/main/util/dev-log.ts
+  s_dac527930b2b01::t_429a73c357bdbb 9,18-21
+src/main/index.ts
+  s_dac527930b2b01::t_429a73c357bdbb 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "777cdd038434f26f7b5568e5beae71bf6c16fbd3",
+  "prompts": {},
+  "sessions": {
+    "s_dac527930b2b01": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a279c2-48e1-7da3-b47d-8a0458299941",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_429a73c357bdbb": 28,
+    "t_9d2c16d0e97f4a": 27,
+    "t_a2e6bb753c4393": 26
+  }
+}
