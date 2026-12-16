@@ -88,8 +88,8 @@ Sive's data sources are provided entirely by AVA v4. The following data sources 
     <td align="center"><img src="./assets/logos/snowflake.svg" width="32" height="32" alt="Snowflake" /><br />Snowflake</td>
   </tr>
   <tr>
-    <td align="center" colspan="4"><img src="./assets/logos/seekdb.png" width="32" height="32" alt="seekdb" /><br />seekdb</td>
-    <td align="center" colspan="4"><img src="./assets/logos/mcp.svg" width="32" height="32" alt="MCP" /><br />MCP</td>
+    <td align="center" width="12.5%"><img src="./assets/logos/seekdb.png" width="32" height="32" alt="seekdb" /><br />seekdb</td>
+    <td align="center" width="12.5%"><img src="./assets/logos/mcp.svg" width="32" height="32" alt="MCP" /><br />MCP</td>
   </tr>
 </table>
 
