@@ -1,0 +1,22 @@
+src/main/util/dev-log.ts
+  s_dac527930b2b01::t_46f2c254ecdcd2 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "921a19c593787386806151ab420f1c1c4519b89c",
+  "prompts": {},
+  "sessions": {
+    "s_dac527930b2b01": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a279c2-48e1-7da3-b47d-8a0458299941",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_46f2c254ecdcd2": 15
+  }
+}
