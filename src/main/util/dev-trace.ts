@@ -4,7 +4,6 @@ import { isDeepStrictEqual } from 'node:util';
 import type { ModelMessage } from 'ai';
 import type { AnalysisTraceOperation, AnalysisTraceStep } from '@shared/analysis-trace';
 import type { AnalysisStartInput, ChatMessage } from '@shared/api';
-import { parseToolValue } from '@shared/tool-output';
 import { devLog, errorFields, excerpt, type LogFields } from './dev-log';
 
 type Status = 'completed' | 'failed' | 'cancelled' | 'skipped' | 'fallback';
@@ -45,10 +44,6 @@ class Span {
     return new Span(name, fields, this);
   }
 
-  isChildOf(parent: Span) {
-    return this.ids.parentSpanId === parent.ids.spanId;
-  }
-
   event(event: string, fields?: LogFields) {
     devLog?.write(event, { ...this.ids, ...fields });
   }
@@ -75,21 +70,26 @@ export class RunTrace extends Span {
 
   private readonly models = new Map<string, Span>();
 
+  private agentModelError?: unknown;
+
   stepNumber?: number;
 
   reuse?: boolean;
 
   tool?: Span;
 
-  readonly proposals = new Map<string, { tool: string; input: unknown }>();
+  // A cancelled stream can end without an SDK step result.
+  readonly pendingTools = new Map<string, { tool: string; input: unknown; invalid?: boolean }>();
 
-  readonly toolResults = new Map<string, unknown>();
+  readonly loggedToolIds = new Set<string>();
+
+  previewedAnalysisId?: string;
 
   private readonly prompts = new Map<string, { call: number; value: unknown }>();
 
   private question?: string;
 
-  analysis?: { span: Span; query: string; texts: string[] };
+  analysis?: { span: Span; query: string };
 
   stage = 'validation';
 
@@ -142,8 +142,7 @@ export class RunTrace extends Span {
       content: message.content.map((part) => {
         if (part.type !== 'tool-result' || part.output.type !== 'json') return part;
         const { toolCallId, toolName, type } = part;
-        const previous = this.toolResults.get(toolCallId);
-        if (previous === undefined || !isDeepStrictEqual(previous, part.output.value)) return part;
+        if (!this.loggedToolIds.has(toolCallId)) return part;
         return { type, toolCallId, toolName, outputRef: 'tool.end' };
       }),
     };
@@ -151,6 +150,7 @@ export class RunTrace extends Span {
 
   startModel(callId: string, model: string | undefined, messages?: ModelMessage[], instructions?: unknown) {
     this.takeModel(callId)?.end('failed', { code: 'stream_retry' });
+    if (callId === this.agentCallId) this.agentModelError = undefined;
     const branch = context.getStore()?.branch;
     const analysis = branch ? undefined : this.analysis;
     const parent = branch?.parent ?? analysis?.span ?? this.tool ?? this.agent ?? this;
@@ -198,16 +198,39 @@ export class RunTrace extends Span {
     return span;
   }
 
-  flushProposals() {
-    for (const [toolCallId, proposal] of this.proposals) {
-      this.agent?.event('tool.skipped', {
-        ...proposal,
-        toolCallId,
+  failModel(callId: string, error: unknown) {
+    const span = this.takeModel(callId);
+    if (!span) return;
+    const agent = callId === this.agentCallId;
+    if (agent) this.agentModelError = error;
+    span.fail(
+      error,
+      (agent && this.signal?.aborted) || (error instanceof Error && error.name === 'AbortError'),
+    );
+  }
+
+  endStep(error?: unknown) {
+    // The SDK can report the same rejection to both the model and step callbacks.
+    if (error !== undefined && error !== this.agentModelError) {
+      this.agent?.event('agent.step.error', {
         stepNumber: this.stepNumber,
-        status: 'skipped',
+        status: this.signal?.aborted ? 'cancelled' : 'failed',
+        ...errorFields(error),
       });
     }
-    this.proposals.clear();
+    this.agentModelError = undefined;
+    for (const [toolCallId, { tool, input, invalid }] of this.pendingTools) {
+      this.agent?.event(invalid ? 'tool.rejected' : 'tool.skipped', {
+        tool,
+        input,
+        toolCallId,
+        stepNumber: this.stepNumber,
+        status: invalid ? 'failed' : 'skipped',
+        code: invalid ? 'invalid_call' : undefined,
+      });
+    }
+    this.pendingTools.clear();
+    this.stepNumber = undefined;
   }
 
   output(type: string) {
@@ -238,9 +261,8 @@ export class RunTrace extends Span {
 
   private endAgent(status: 'completed' | 'cancelled' | 'failed', output?: string) {
     if (this.agentCallId) this.takeModel(this.agentCallId)?.end(status);
-    this.flushProposals();
+    this.endStep();
     this.tool?.end(status);
-    this.toolResults.clear();
     this.agent?.end(status, { output });
   }
 
@@ -328,33 +350,17 @@ export function traceFallback(error: unknown) {
   active.branch.parent.event(active.branch.name, { status: 'fallback', ...errorFields(error) });
 }
 
-function analysisOutput(node: AnalysisTraceStep | AnalysisTraceOperation, texts: string[]) {
-  if (node.kind === 'step' && texts.length) return node.error ? { error: node.error } : undefined;
-  if (node.status !== 'completed')
-    return { error: node.error, modelOutputs: texts.length ? texts : undefined };
+function analysisOutput(node: AnalysisTraceStep | AnalysisTraceOperation) {
+  if (node.error) return { error: node.error };
+  if (node.status !== 'completed') return;
   if (node.kind === 'query') {
     if (node.result?.returnedRows === 0) return { columns: node.result.columns, rows: [] };
     return node.result?.preview;
   }
-  if (node.kind === 'step') {
-    if (node.operations.some((op) => op.conclusion === node.text)) return;
-    return node.text;
+  if (node.kind === 'summarize') {
+    const { queryExplanation, conclusion, limitations, nextStep } = node;
+    return { queryExplanation, conclusion, limitations, nextStep };
   }
-  // The next query logs the executed DSL. Retain any different or retried model output.
-  if (node.kind === 'translate') {
-    if (texts.length === 1 && texts[0] === node.dsl) return;
-    return texts.length ? { modelOutputs: texts } : undefined;
-  }
-  const { queryExplanation, conclusion, limitations, nextStep } = node;
-  const summary = {
-    queryExplanation,
-    conclusion,
-    limitations: limitations ?? null,
-    nextStep: nextStep ?? null,
-  };
-  if (!texts.length || (texts.length === 1 && isDeepStrictEqual(parseToolValue(texts[0]), summary)))
-    return summary;
-  return { ...summary, modelOutputs: texts };
 }
 
 // Reuse the collector's bounded result preview, not the original result set.
@@ -363,9 +369,8 @@ export function traceAnalysis(toolCallId: string, query: string) {
   const tool = run?.tool;
   if (!run || !tool) return;
   const spans = new Map<string, Span>();
-  let translated: string | undefined;
   return (node: AnalysisTraceStep | AnalysisTraceOperation, stepId?: string) => {
-    const { id, kind, status, usage } = node;
+    const { id, kind, status } = node;
     if (status === 'running') {
       const parent = stepId ? spans.get(stepId) : tool;
       if (!parent) return;
@@ -383,27 +388,24 @@ export function traceAnalysis(toolCallId: string, query: string) {
               attempt: node.attempt,
               queryId: node.queryId,
               input: kind === 'query' ? node.dsl : undefined,
-              translated: kind === 'query' && translated !== node.dsl ? translated : undefined,
             };
       const span = parent.child(`ava.${kind}`, { toolCallId, ...fields });
       spans.set(id, span);
-      if (kind === 'query') translated = undefined;
-      else run.analysis = { span, query, texts: [] };
+      if (kind !== 'query') run.analysis = { span, query };
       return;
     }
     const span = spans.get(id);
     if (!span) return;
-    const texts = run.analysis?.span === span ? run.analysis.texts : [];
     if (run.analysis?.span === span) run.analysis = undefined;
-    if (kind === 'translate') translated = node.dsl;
+    if (kind === 'query' && status === 'completed') {
+      run.previewedAnalysisId =
+        node.result?.preview || node.result?.returnedRows === 0 ? toolCallId : undefined;
+    }
     span.end(status, {
-      output: analysisOutput(node, texts),
-      translated: kind === 'step' ? translated : undefined,
+      output: analysisOutput(node),
       action: kind === 'step' ? node.action : undefined,
       rowCount: kind === 'query' ? node.result?.returnedRows : undefined,
       truncatedBy: kind === 'query' ? node.result?.truncatedBy : undefined,
-      inputTokens: texts.length ? undefined : usage?.inputTokens,
-      outputTokens: texts.length ? undefined : usage?.outputTokens,
       code: status === 'failed' ? `${kind}_failed` : undefined,
     });
     spans.delete(id);

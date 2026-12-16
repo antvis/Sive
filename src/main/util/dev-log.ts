@@ -35,14 +35,15 @@ export function excerpt(text: string, limit: number, head = Math.floor(limit / 3
   return text.slice(0, head) + marker + text.slice(head + marker.length - limit);
 }
 
-function preview(value: unknown) {
+function preview(value: unknown, preserveModelText: boolean) {
   const seen = new WeakSet<object>();
   let truncated = false;
   const json = JSON.stringify(value, (key, item) => {
     if (key === 'providerMetadata' || key === 'providerOptions' || key === 'trace') return undefined;
     if (typeof item === 'bigint') return String(item);
     if (typeof item === 'string') {
-      const parsed = item.length <= 32768 ? parseToolValue(item) : item;
+      const parsed =
+        item.length <= 32768 && !(preserveModelText && key === 'text') ? parseToolValue(item) : item;
       if (parsed !== item) return parsed;
       if (item.length <= 2048) return item;
       truncated = true;
@@ -104,9 +105,9 @@ export async function initializeDevLog(app: App) {
         const base = { ts: new Date().toISOString(), seq: ++seq, level, event };
         try {
           const entry: LogFields = { ...base, ...fields };
-          for (const key of ['input', 'output', 'proposedInput', 'translated']) {
+          for (const key of ['input', 'output']) {
             if (entry[key] === undefined) continue;
-            const { data, truncated } = preview(entry[key]);
+            const { data, truncated } = preview(entry[key], event === 'model.end');
             entry[key] = data;
             if (truncated) entry[`${key}Truncated`] = true;
           }
