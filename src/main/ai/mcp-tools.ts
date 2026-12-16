@@ -3,7 +3,6 @@ import type { ChatMessage } from '@shared/api';
 import { decodeToolText, parseToolValue } from '@shared/tool-output';
 import type { openMcpSession } from '../util/mcp';
 import { i18n } from '../util/i18n';
-import { currentRun, traceMcpError } from '../util/dev-trace';
 
 type Session = Awaited<ReturnType<typeof openMcpSession>>;
 type Row = Record<string, unknown>;
@@ -31,16 +30,13 @@ export function createMcpTools(session: Session, disabledNames?: string[]) {
       description: `${name}: ${description ?? ''}`,
       inputSchema: jsonSchema<Row>(inputSchema as JSONSchema7),
       async execute(args, { toolCallId }) {
-        const span = currentRun()?.tool;
         const result = await session.call(definition, args);
         const texts = result.content.flatMap((item) => (item.type === 'text' ? [item.text] : []));
         const data =
           result.structuredContent ??
           (texts.length === 1 ? decodeToolText(texts[0]) : texts.map(decodeToolText));
-        if (Buffer.byteLength(JSON.stringify(data)) > 2 * 1024 * 1024) {
-          traceMcpError('decode', 'size_limit');
+        if (Buffer.byteLength(JSON.stringify(data)) > 2 * 1024 * 1024)
           throw new Error(i18n('errors.mcp.size'));
-        }
 
         const preview = (raw: unknown, depth = 0): unknown => {
           if (depth > 8) return '[nested data omitted]';
@@ -48,11 +44,7 @@ export function createMcpTools(session: Session, disabledNames?: string[]) {
           if (Array.isArray(value) && value.length && value.every(isRow)) {
             const dataId = `${toolCallId}_${tables.size}`;
             tables.set(dataId, value);
-            const rows = value.slice(0, 20);
-            const rowCount = value.length;
-            const truncated = rowCount > rows.length;
-            span?.event('mcp.table', { toolCallId, dataId, rowCount, previewRows: rows.length, truncated });
-            return { dataId, rowCount, rows, truncated };
+            return { dataId, rowCount: value.length, rows: value.slice(0, 20), truncated: value.length > 20 };
           }
           if (isRow(value)) {
             return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, preview(v, depth + 1)]));
@@ -61,13 +53,7 @@ export function createMcpTools(session: Session, disabledNames?: string[]) {
         };
         const output = preview(data);
         const text = JSON.stringify(output);
-        const truncated = text.length > 24000;
-        span?.event('mcp.result', {
-          toolCallId,
-          format: result.structuredContent ? 'structured' : 'text',
-          truncated,
-        });
-        return truncated ? { truncated, preview: text.slice(0, 24000) } : output;
+        return text.length > 24000 ? { truncated: true, preview: text.slice(0, 24000) } : output;
       },
     });
   }
@@ -88,10 +74,7 @@ export function createMcpTools(session: Session, disabledNames?: string[]) {
     },
     rows(dataId?: string) {
       const rows = dataId && tables.get(dataId);
-      if (!rows) {
-        traceMcpError('lookup', 'unknown_table');
-        throw new Error(i18n('errors.mcp.rows'));
-      }
+      if (!rows) throw new Error(i18n('errors.mcp.rows'));
       return rows;
     },
   };

@@ -9,8 +9,9 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/client/validators/ajv';
 import { shellPath } from 'shell-path';
 import { z } from 'zod';
+import { devLog } from './dev-log';
+import { errorText } from './error';
 import { i18n } from './i18n';
-import { currentRun, traceMcpError } from './dev-trace';
 
 const serverSchema = z.strictObject({
   command: z.string().trim().min(1).optional(),
@@ -91,26 +92,20 @@ export async function openMcpSession(json: string, signal?: AbortSignal) {
   const config = parseConfig(json);
   const transport = await createTransport(config);
   const isStreamableHttp = transport instanceof StreamableHTTPClientTransport;
-  const trace = currentRun();
   const client = new Client(
     { name: 'Sive', version: '1.0' },
     isStreamableHttp ? { versionNegotiation: { mode: 'auto' } } : {},
   );
 
   const close = async () => {
-    const span = trace?.child('mcp.close');
     if (isStreamableHttp) {
-      await transport.terminateSession().catch((error) => span?.fail(error));
+      await transport.terminateSession().catch(() => {});
     }
-    await client.close().catch((error) => span?.fail(error));
-    span?.end();
+    await client.close().catch(() => {});
   };
   const timeout = AbortSignal.timeout(20000);
   const deadline = signal ? AbortSignal.any([timeout, signal]) : timeout;
   let listing;
-  let span = trace?.child('mcp.connect', {
-    transport: config.command ? 'stdio' : isStreamableHttp ? 'http' : 'sse',
-  });
   try {
     // SSE can stall before announcing its endpoint, before the first protocol request.
     deadline.throwIfAborted();
@@ -120,23 +115,17 @@ export async function openMcpSession(json: string, signal?: AbortSignal) {
         deadline.addEventListener('abort', () => reject(deadline.reason), { once: true });
       }),
     ]);
-    span?.end();
-    span = trace?.child('mcp.list');
     listing = await client.listTools({}, { signal: deadline });
   } catch (error) {
-    span?.fail(timeout.aborted ? timeout.reason : error, signal?.aborted);
     await close();
     signal?.throwIfAborted();
+    devLog?.error('mcp.connect', { error: errorText(error) });
     if (timeout.aborted) throw new Error(i18n('errors.mcp.timeout'));
     throw new Error(i18n(config.command ? 'errors.mcp.proxyConnect' : 'errors.mcp.connect'));
   }
   const available = listing.tools.filter(
     ({ annotations }) => !annotations?.destructiveHint && annotations?.readOnlyHint !== false,
   );
-  span?.end(available.length ? 'completed' : 'failed', {
-    discovered: listing.tools.length,
-    available: available.length,
-  });
   if (!available.length) {
     await close();
     throw new Error(i18n('errors.mcp.empty'));
@@ -148,19 +137,13 @@ export async function openMcpSession(json: string, signal?: AbortSignal) {
     close,
     async call({ name: tool, inputSchema }: Tool, args: Record<string, unknown>) {
       const checked = validator.getValidator(inputSchema as JsonSchemaType)(args);
-      if (!checked.valid) {
-        traceMcpError('validate', 'invalid_args');
-        throw new Error(checked.errorMessage);
-      }
+      if (!checked.valid) throw new Error(checked.errorMessage);
       signal?.throwIfAborted();
-      const result = await client.callTool({ name: tool, arguments: args }, { signal }).catch(() => {
-        if (!signal?.aborted) traceMcpError('call', 'transport');
+      const result = await client.callTool({ name: tool, arguments: args }, { signal }).catch((error) => {
+        if (!signal?.aborted) devLog?.error('mcp.call', { tool, error: errorText(error) });
         throw new Error(i18n('errors.mcp.tool'));
       });
-      if (result.isError) {
-        traceMcpError('call', 'remote');
-        throw new Error(i18n('errors.mcp.tool'));
-      }
+      if (result.isError) throw new Error(i18n('errors.mcp.tool'));
       return result;
     },
   };

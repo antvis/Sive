@@ -3,7 +3,6 @@ import type { AnalysisStrategyConfig, AVA, ExecutionResult } from '@antv/ava';
 import type { AnalysisTrace, AnalysisTraceOperation, AnalysisTraceStep } from '@shared/analysis-trace';
 import type { DatasetDetail } from '@shared/api';
 import { errorText } from './error';
-import { traceAnalysis } from './dev-trace';
 
 // Sive stores one description per source. Only AVA needs the current list of tables.
 export async function applyDatasetSemantic(ava: AVA, dataset: Pick<DatasetDetail, 'name' | 'semantic'>) {
@@ -55,7 +54,6 @@ type Capture = {
   trace: AnalysisTrace;
   startedAt: number;
   nodes: Map<string, AnalysisTraceStep | AnalysisTraceOperation>;
-  onNode: ReturnType<typeof traceAnalysis>;
 };
 
 const activeCapture = new AsyncLocalStorage<Capture>();
@@ -69,7 +67,6 @@ function finishTrace(capture: Capture, status: 'completed' | 'failed', error?: u
     if (node.status !== 'running') continue;
     node.status = status;
     node.durationMs = trace.durationMs - node.atMs;
-    capture.onNode?.(node);
   }
 }
 
@@ -118,7 +115,6 @@ export function createAnalysisTraceCollector(
     },
     startedAt: performance.now(),
     nodes: new Map(),
-    onNode: traceAnalysis(toolCallId, query),
   };
 
   const record = ({ type, context, data }: AvaAnalysisEvent) => {
@@ -141,7 +137,6 @@ export function createAnalysisTraceCollector(
       };
       trace.steps.push(step);
       nodes.set(id, step);
-      capture.onNode?.(step);
       return;
     }
 
@@ -160,7 +155,6 @@ export function createAnalysisTraceCollector(
       };
       step.operations.push(node);
       nodes.set(id, node);
-      capture.onNode?.(node, step.id);
       return;
     }
 
@@ -192,7 +186,6 @@ export function createAnalysisTraceCollector(
       node.limitations = info.limitations;
       node.nextStep = info.nextStep;
     }
-    capture.onNode?.(node);
   };
 
   return {

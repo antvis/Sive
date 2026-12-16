@@ -6,7 +6,7 @@ import {
   sqlCollectionInputSchema,
 } from '@shared/sql-collection';
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
-import type { IpcMainInvokeEvent, WebContents } from 'electron';
+import type { WebContents } from 'electron';
 import type { DataSourceConfig, DatasetSemantic, SnippetSaveInput, SnippetUpdateInput } from '@shared/schema';
 import type { Services } from '../services';
 import type {
@@ -25,7 +25,6 @@ import { localSource } from '../util/localFile';
 import { getStorageInfo, systemOpen } from '../util/system';
 import { exportSnippet } from '../util/snippetExport';
 import { updateApplicationMenu } from '../menu';
-import { currentRun, withRunTrace } from '../util/dev-trace';
 
 export const WORKSPACE_CHANGED_CHANNEL = 'workspace:changed';
 
@@ -243,16 +242,9 @@ export function registerIpc(
     changed();
   });
 
-  const startAnalysis = async (
-    { sender }: IpcMainInvokeEvent,
-    input: AnalysisStartInput,
-    subscriptionId: string,
-  ) => {
+  ipcMain.handle('analysisStart', async ({ sender }, input: AnalysisStartInput, subscriptionId: string) => {
     input = await analysisStartSchema.parseAsync(input);
-    const trace = currentRun();
-    trace?.input(input);
     await services.dataset.prepareOAuth(input.datasetId);
-    if (trace) trace.stage = 'configuration';
     const titleUpdate = services.analysis.start(
       input,
       services.model.getDefaultModelConfig(),
@@ -264,8 +256,7 @@ export function registerIpc(
     void titleUpdate?.then((renamed) => {
       if (renamed) changed();
     });
-  };
-  ipcMain.handle('analysisStart', withRunTrace(startAnalysis));
+  });
 
   ipcMain.handle('analysisReconnect', ({ sender }, conversationId: string, subscriptionId: string) => {
     return services.analysis.reconnect(conversationId, (messageId, chunk) => {

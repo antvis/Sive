@@ -4,7 +4,6 @@ import type { AnalysisResponse } from '@antv/ava';
 import type { Preferences } from '@shared/api';
 import type { SnippetSpec } from '@shared/schema';
 import { z } from 'zod';
-import { traceBranch, traceFallback } from '../util/dev-trace';
 
 const snippetOutputSchema = z.object({
   intent: z.string().trim().min(1).max(16),
@@ -32,9 +31,7 @@ title 和 summary 必须分别完整保留标题与洞察原文的所有文字�
 禁止重写、删减或补充结论，禁止新加 Markdown 格式、链接、HTML、theme 指令或 T8 元数据。不要高亮序号、型号中的数字或全部年份。
 标题最多标注 3 处关键片段。没有适合标注的内容时直接返回原文。title 是行内文字，不要添加标题符号或换行。`;
 
-export const generateSnippet = traceBranch('snippet', formatSnippet);
-
-async function formatSnippet(input: {
+export async function generateSnippet(input: {
   model: LanguageModel;
   question: string;
   analysis: AnalysisResponse;
@@ -78,7 +75,6 @@ async function formatSnippet(input: {
     };
   } catch (error) {
     if (input.abortSignal?.aborted) throw error;
-    traceFallback(error);
     // Never log the provider error object: it can contain credentials and request data.
     console.warn('[snippet-agent] Formatting failed:', error instanceof Error ? error.name : 'UnknownError');
     // Keep the real chart and unannotated text if formatting fails.
