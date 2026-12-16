@@ -1,6 +1,7 @@
 import { mkdir, readdir, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import type { App } from 'electron';
+import log from 'electron-log/node';
 import { parseToolValue } from '@shared/tool-output';
 
 declare const __SIVE_DEV__: boolean;
@@ -75,8 +76,6 @@ export async function initializeDevLog(app: App) {
   )
     return;
   try {
-    // The Node entry avoids registering Electron IPC listeners for a main-only log.
-    const { default: log } = await import('electron-log/node');
     const directory = path.join(app.getAppPath(), 'logs');
     await mkdir(directory, { recursive: true, mode: 0o700 });
     const cutoff = Date.now() - 7 * 86400_000;
