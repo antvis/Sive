@@ -1,0 +1,26 @@
+docs/agent-evaluation-summary-2026-12-10.md
+  s_c784c52ace0ffe::t_c4c14fd3df0bc8 1-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "fef982445a1dd460a957ce313e1f34e78b31c92e",
+  "prompts": {},
+  "sessions": {
+    "s_c784c52ace0ffe": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2820f-f620-79e1-b96a-d4d98fa9d530",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0f0fb640dece2b": 33,
+    "t_83091edf6f68e6": 32,
+    "t_c4c14fd3df0bc8": 1,
+    "t_d7bd42179cf85c": 34,
+    "t_f45fb9849b0601": 33
+  }
+}
