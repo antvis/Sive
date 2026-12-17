@@ -87,6 +87,10 @@ Sive 桌面软件支持的数据源完全来源于 AVA v4，目前支持以下�
     <td align="center"><img src="./assets/logos/clickhouse.svg" width="32" height="32" alt="ClickHouse" /><br />ClickHouse</td>
     <td align="center"><img src="./assets/logos/snowflake.svg" width="32" height="32" alt="Snowflake" /><br />Snowflake</td>
   </tr>
+  <tr>
+    <td align="center" width="12.5%"><img src="./assets/logos/seekdb.png" width="32" height="32" alt="seekdb" /><br />seekdb</td>
+    <td align="center" width="12.5%"><img src="./assets/logos/mcp.svg" width="32" height="32" alt="MCP" /><br />MCP</td>
+  </tr>
 </table>
 
 > [!TIP]
