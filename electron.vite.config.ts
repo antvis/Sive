@@ -40,6 +40,7 @@ export default defineConfig(({ command }) => {
       resolve: { alias: { '@main': resolve('src/main'), '@shared': resolve('src/shared') } },
       build: {
         outDir: 'dist-electron',
+        externalizeDeps: { include: ['@ai-sdk/devtools'] },
         // Watch rebuilds must preserve the preload bundle in this shared directory.
         emptyOutDir: command === 'build',
         target: 'node22',

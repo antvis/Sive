@@ -113,6 +113,8 @@ Requirements: Node.js >= 22.14.0, pnpm 10.
 pnpm install
 pnpm electron:install   # Install the Electron binary (China mirror preconfigured)
 pnpm dev                # Start the development environment
+pnpm dev:agent          # Start with agent tracing instead (test data only)
+pnpm exec devtools      # In a second terminal, serve http://localhost:4983
 ```
 
 Desktop releases are built by GitHub Actions when a version tag is pushed.

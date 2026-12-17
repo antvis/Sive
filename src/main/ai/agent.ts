@@ -84,6 +84,7 @@ export async function createAnalysisAgent({
       const tools = mcp ? { ...mcp.tools, analyze: base.analyze, visualize: base.visualize } : base;
       const agent = new ToolLoopAgent({
         model: languageModel,
+        telemetry: { functionId: 'sive.analysis' },
         tools,
         toolCallConcurrency: 1,
         toolsContext: { analyze: toolOptions },

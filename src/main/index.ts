@@ -2,6 +2,7 @@ import { app } from 'electron';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { captureException, flush } from '@sentry/electron/main';
+import { registerTelemetry } from 'ai';
 import { DBConnection } from './db';
 import { registerIpc } from './ipc';
 import { setLocale } from './util/i18n';
@@ -24,6 +25,15 @@ let database: DBConnection | undefined;
 
 async function initialize() {
   log.info(`Starting Sive ${app.getVersion()}.`);
+  if (import.meta.env.DEV && import.meta.env.MODE === 'agent-devtools' && !app.isPackaged) {
+    try {
+      const { DevToolsTelemetry } = await import('@ai-sdk/devtools');
+      registerTelemetry(DevToolsTelemetry());
+      log.info('AI SDK DevTools tracing enabled.');
+    } catch (error) {
+      log.warn('Failed to enable AI SDK DevTools.', error instanceof Error ? error.name : 'UnknownError');
+    }
+  }
   if (process.platform === 'darwin') app.dock?.setIcon(appIconPath);
   database = await DBConnection.connect(app.getPath('userData'));
 
