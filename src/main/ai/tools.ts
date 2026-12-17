@@ -168,7 +168,7 @@ export function createTools(
         }
 
         const spec = visualization.config;
-        const title = (typeof spec !== 'string' && spec.title) || question;
+        const title = (typeof spec !== 'string' && typeof spec.title === 'string' && spec.title) || question;
         const formatted = await generateSnippet({
           model,
           question,

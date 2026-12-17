@@ -48,6 +48,7 @@ export function useSnippetCard(
         colorScheme: theme.baseTheme === 'dark' ? 'dark' : 'light',
       } as CSSProperties)
     : undefined;
+  const subtitle = typeof data.spec !== 'string' ? data.spec.subtitle : undefined;
   const chartSpec = useMemo(
     () =>
       typeof data.spec === 'string'
@@ -95,6 +96,7 @@ export function useSnippetCard(
   return {
     editing,
     title,
+    subtitle: typeof subtitle === 'string' ? subtitle : undefined,
     setTitle,
     summary,
     setSummary,

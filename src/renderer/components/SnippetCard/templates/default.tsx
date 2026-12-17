@@ -14,6 +14,7 @@ export default function DefaultTemplate({ data, createdAt, mode = 'view', card }
   const {
     editing,
     title,
+    subtitle,
     setTitle,
     summary,
     setSummary,
@@ -27,7 +28,6 @@ export default function DefaultTemplate({ data, createdAt, mode = 'view', card }
     saveEdits,
   } = card;
   const IntentIcon = getIntentIcon(data.intent);
-  const subtitle = typeof data.spec !== 'string' ? data.spec.subtitle : undefined;
 
   return (
     <article
