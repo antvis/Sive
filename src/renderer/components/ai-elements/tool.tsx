@@ -88,7 +88,7 @@ export const ToolInput = ({ className, input, ...props }: ToolInputProps) => {
   const i18n = useI18n();
   return (
     <div className={cn("space-y-2 overflow-hidden", className)} {...props}>
-      <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+      <h4 className="font-medium text-muted-foreground text-sm uppercase tracking-wide">
         {i18n("tool.input.title")}
       </h4>
       <div className="rounded-md bg-muted/50">
