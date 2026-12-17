@@ -483,9 +483,9 @@ export const enUS = {
   'errors.mcp.json': 'Invalid JSON. Check quotation marks and commas.',
   'errors.mcp.single': 'Keep exactly one server in mcpServers for each data source.',
   'errors.mcp.config':
-    'Invalid MCP configuration. Check url and type. Use headers for direct connections or command and an optional args array for proxies.',
-  'errors.mcp.proxyConnect':
-    'Could not connect through the MCP proxy. Check the command path, arguments, server URL and sign-in status.',
+    'Invalid MCP configuration. Provide url and optional headers for a remote server, or command and an optional args array for a local process.',
+  'errors.mcp.commandConnect':
+    'Could not connect to the MCP server using the local command. Check the command path, arguments and sign-in status.',
   'errors.mcp.empty': 'Connected, but no tools are available for analysis.',
   'errors.mcp.allDisabled':
     'All MCP tools are disabled. Enable at least one tool in the dataset and try again.',

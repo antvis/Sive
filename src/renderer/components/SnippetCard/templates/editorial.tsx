@@ -24,8 +24,7 @@ export function EditorialTemplate({
   const i18n = useI18n();
   const observatory = layout === 'observatory';
   const IntentIcon = getIntentIcon(data.intent);
-  const { editing, busy, title, titleId, summaryId } = card;
-  const subtitle = typeof data.spec !== 'string' ? data.spec.subtitle : undefined;
+  const { editing, busy, title, subtitle, titleId, summaryId } = card;
   const insightLabel = i18n('snippet.insights.title');
   const chartSpec = useMemo(
     () =>
