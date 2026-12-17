@@ -1,0 +1,33 @@
+src/main/ai/tools.ts
+  s_6ba8962cba1125::t_79868b8daba132 171
+src/renderer/components/SnippetCard/templates/circuit.tsx
+  s_6ba8962cba1125::t_5f57401168cb80 17
+src/renderer/components/SnippetCard/templates/pop.tsx
+  s_6ba8962cba1125::t_5f57401168cb80 17
+src/renderer/components/SnippetCard/useSnippetCard.ts
+  s_6ba8962cba1125::t_5f57401168cb80 51,99
+src/renderer/components/SnippetCard/templates/editorial.tsx
+  s_6ba8962cba1125::t_5f57401168cb80 27
+src/renderer/components/SnippetCard/templates/default.tsx
+  s_6ba8962cba1125::t_5f57401168cb80 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "df382a7d4a2533875195f7a92bb0660e5e87467d",
+  "prompts": {},
+  "sessions": {
+    "s_6ba8962cba1125": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28364-612c-7111-a506-3fb5021ff36a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_5f57401168cb80": 3,
+    "t_79868b8daba132": 3
+  }
+}
