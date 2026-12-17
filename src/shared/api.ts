@@ -136,7 +136,7 @@ export type DatasetSummary = {
   name: string;
   sourceType: string;
   updatedAt: string;
-  mcp?: { proxy: boolean; sse: boolean };
+  mcp?: { proxy: boolean; protocol: 'stdio' | 'SSE' | 'HTTP' };
   fileSize?: number;
   rowCount?: number;
   columnCount: number;

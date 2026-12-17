@@ -467,8 +467,8 @@ export const zhCN = {
   'errors.mcp.json': '配置不是有效的 JSON，请检查引号和逗号。',
   'errors.mcp.single': '每个数据源只支持一个服务，请在 mcpServers 中保留一个配置。',
   'errors.mcp.config':
-    'MCP 配置无效。请检查 url 和 type。直连可设置 headers；使用代理时请提供 command 和可选的 args 数组。',
-  'errors.mcp.proxyConnect': '无法通过代理连接 MCP 服务。请检查命令路径、参数、服务地址和登录状态。',
+    'MCP 配置无效。远程服务请提供 url，可选 headers；本地命令请提供 command，可选 args 数组。',
+  'errors.mcp.commandConnect': '无法通过本地命令连接 MCP 服务。请检查命令路径、参数和登录状态。',
   'errors.mcp.empty': '已连接，但服务没有可供分析的工具。',
   'errors.mcp.allDisabled': '所有 MCP 工具均已禁用，请在数据集中启用至少一个工具后重试。',
   'errors.mcp.connect': '无法连接 MCP 服务或读取工具列表，请检查地址、凭据和服务状态。',

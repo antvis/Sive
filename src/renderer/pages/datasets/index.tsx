@@ -37,7 +37,7 @@ function DatasetCard({ dataset, onOpen }: { dataset: DatasetSummary; onOpen: (id
             label: i18n('datasets.metrics.tools'),
             value: dataset.toolCount?.toLocaleString(i18n.locale) ?? '—',
           },
-          { label: i18n('datasets.metrics.protocol'), value: mcp ? (mcp.sse ? 'SSE' : 'HTTP') : '—' },
+          { label: i18n('datasets.metrics.protocol'), value: mcp?.protocol ?? '—' },
         ]
       : [
           dataset.localFile

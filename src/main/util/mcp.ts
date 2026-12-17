@@ -14,12 +14,8 @@ import { i18n } from './i18n';
 const serverSchema = z.strictObject({
   command: z.string().trim().min(1).optional(),
   args: z.array(z.string()).optional(),
-  type: z
-    .string()
-    .toLowerCase()
-    .pipe(z.enum(['http', 'streamable-http', 'streamablehttp', 'sse']))
-    .optional(),
-  url: z.url({ protocol: /^https?$/ }),
+  type: z.string().toLowerCase().optional(),
+  url: z.url({ protocol: /^https?$/ }).optional(),
   headers: z.record(z.string(), z.string()).optional(),
 });
 
@@ -44,20 +40,28 @@ function parseConfig(json: string) {
   }
   const server = serverSchema.safeParse(input);
   if (!server.success) throw new Error(i18n('errors.mcp.config'));
-  const url = new URL(server.data.url);
-  if (url.username || url.password || url.hash) throw new Error(i18n('errors.mcp.config'));
   const { command, args, headers, type } = server.data;
-  if (args?.length && !command) throw new Error(i18n('errors.mcp.config'));
-  // Do not expose credentials from custom headers in the proxy process arguments.
-  if (command && Object.keys(headers ?? {}).length) throw new Error(i18n('errors.mcp.config'));
-  const sse = type === 'sse' || (!type && /\/sse\/?$/.test(url.pathname));
-  return { ...server.data, url, sse, name: name.trim() || url.hostname };
+  const url = server.data.url ? new URL(server.data.url) : undefined;
+  if (url?.username || url?.password || url?.hash) throw new Error(i18n('errors.mcp.config'));
+  const protocol = type === 'sse' || (!type && url && /\/sse\/?$/.test(url.pathname)) ? 'SSE' : 'HTTP';
+  if (command) {
+    // Do not expose credentials from custom headers in process arguments.
+    if (Object.keys(headers ?? {}).length) throw new Error(i18n('errors.mcp.config'));
+    return {
+      command,
+      args: args ?? (url ? [url.href] : []),
+      protocol: url ? protocol : 'stdio',
+      name: name.trim() || url?.hostname || command,
+    } as const;
+  }
+  if (!url || args?.length || type === 'stdio') throw new Error(i18n('errors.mcp.config'));
+  return { url, headers, protocol, name: name.trim() || url.hostname } as const;
 }
 
 export function mcpConnectionInfo(json: string) {
   try {
-    const { command, sse } = parseConfig(json);
-    return { proxy: Boolean(command), sse };
+    const { command, protocol } = parseConfig(json);
+    return { proxy: Boolean(command) && protocol !== 'stdio', protocol };
   } catch {
     // An outdated connection must not prevent the rest of the workspace from loading.
     return undefined;
@@ -65,11 +69,11 @@ export function mcpConnectionInfo(json: string) {
 }
 
 async function createTransport(config: ReturnType<typeof parseConfig>) {
-  const { command, args, sse, url, headers } = config;
-  if (command) {
+  const { command, args, protocol, url, headers } = config;
+  if (command !== undefined) {
     return new StdioClientTransport({
       command,
-      args: args ?? [url.href],
+      args,
       env: process.platform === 'darwin' ? { PATH: await shellPath() } : undefined,
       stderr: 'ignore',
     });
@@ -83,7 +87,9 @@ async function createTransport(config: ReturnType<typeof parseConfig>) {
         signal: init?.method === 'DELETE' ? AbortSignal.timeout(3000) : init?.signal,
       }),
   };
-  return sse ? new SSEClientTransport(url, options) : new StreamableHTTPClientTransport(url, options);
+  return protocol === 'SSE'
+    ? new SSEClientTransport(url, options)
+    : new StreamableHTTPClientTransport(url, options);
 }
 
 export async function openMcpSession(json: string, signal?: AbortSignal) {
@@ -118,7 +124,7 @@ export async function openMcpSession(json: string, signal?: AbortSignal) {
     await close();
     signal?.throwIfAborted();
     if (timeout.aborted) throw new Error(i18n('errors.mcp.timeout'));
-    throw new Error(i18n(config.command ? 'errors.mcp.proxyConnect' : 'errors.mcp.connect'));
+    throw new Error(i18n(config.command ? 'errors.mcp.commandConnect' : 'errors.mcp.connect'));
   }
   const available = listing.tools.filter(
     ({ annotations }) => !annotations?.destructiveHint && annotations?.readOnlyHint !== false,
