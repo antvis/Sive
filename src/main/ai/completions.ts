@@ -20,6 +20,7 @@ export async function generateConversationTitle(
 ) {
   const { text } = await generateText({
     model: createLanguageModel(model, language),
+    telemetry: { functionId: 'sive.conversation-title' },
     system: INSTRUCTIONS,
     prompt: question,
     maxOutputTokens: 512,

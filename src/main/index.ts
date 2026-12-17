@@ -2,9 +2,11 @@ import { app } from 'electron';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { captureException, flush } from '@sentry/electron/main';
+import { registerTelemetry } from 'ai';
 import { DBConnection } from './db';
 import { registerIpc } from './ipc';
 import { setLocale } from './util/i18n';
+import log from './util/log';
 import { updateApplicationMenu } from './menu';
 import { createServices } from './services';
 import { initializeSentry } from './util/sentry';
@@ -22,6 +24,16 @@ if (!app.isPackaged) {
 let database: DBConnection | undefined;
 
 async function initialize() {
+  log.info(`Starting Sive ${app.getVersion()}.`);
+  if (import.meta.env.DEV && import.meta.env.MODE === 'agent-devtools' && !app.isPackaged) {
+    try {
+      const { DevToolsTelemetry } = await import('@ai-sdk/devtools');
+      registerTelemetry(DevToolsTelemetry());
+      log.info('AI SDK DevTools tracing enabled.');
+    } catch (error) {
+      log.warn('Failed to enable AI SDK DevTools.', error instanceof Error ? error.name : 'UnknownError');
+    }
+  }
   if (process.platform === 'darwin') app.dock?.setIcon(appIconPath);
   database = await DBConnection.connect(app.getPath('userData'));
 
@@ -40,13 +52,14 @@ async function initialize() {
   });
   await openAppWindow('workspace');
   services.update.setAutomatic(preferences.autoCheckUpdates);
+  log.info('Main process ready.');
 }
 
 void app
   .whenReady()
   .then(initialize)
   .catch((error: unknown) => {
-    console.error('Failed to initialize the main process.', error);
+    log.error('Main process initialization failed.', error instanceof Error ? error.name : 'UnknownError');
     captureException(error);
     void flush(2000).finally(() => app.quit());
   });
@@ -60,6 +73,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('will-quit', () => {
+  log.info('Main process quitting.');
   database?.close();
   database = undefined;
 });

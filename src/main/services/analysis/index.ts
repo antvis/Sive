@@ -21,6 +21,7 @@ import { errorText, required } from '../../util';
 import type { ModelConfig } from '../model';
 import type { DatasetRow } from '../../db/schema/datasets';
 import { checkLocalFile, localFilePath } from '../../util/localFile';
+import log from '../../util/log';
 
 type Emit = (chunk: AnalysisStreamChunk) => void;
 
@@ -197,7 +198,7 @@ export class AnalysisService {
       if (!title || title === question) return false;
       return this.repositories.conversations.updateTitleIfCurrent(conversationId, question, title);
     } catch (error) {
-      console.warn(
+      log.warn(
         '[conversation-title] Automatic naming failed:',
         error instanceof Error ? error.name : 'UnknownError',
       );
