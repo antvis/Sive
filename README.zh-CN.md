@@ -28,34 +28,34 @@
 <table width="100%">
   <tr>
     <td width="33%" valign="top">
-      <h3>🔌 多源异构数据分析</h3>
+      <h4>🔌 多源异构数据分析</h4>
       <p>在<strong>同一次查询</strong>中关联文件和数据库里的数据。</p>
       <a href="https://ava.antv.vision/zh/documentation/data/sources/#connect-multiple-sources">接入多个数据源 →</a>
     </td>
     <td width="33%" valign="top">
-      <h3>🔎 有据可查的分析</h3>
+      <h4>🔎 有据可查的分析</h4>
       <p>查看每个回答背后的<strong>查询语句和执行结果</strong>。</p>
       <a href="https://ava.antv.vision/zh/documentation/analysis/overview/">可信分析 →</a>
     </td>
     <td width="33%" valign="top">
-      <h3>📊 智能可视化</h3>
+      <h4>📊 智能可视化</h4>
       <p>根据<strong>问题和数据</strong>生成合适的图表。</p>
       <a href="https://ava.antv.vision/zh/documentation/visualization/overview/">可视化 →</a>
     </td>
   </tr>
   <tr>
     <td width="33%" valign="top">
-      <h3>💻 安全的本地执行</h3>
+      <h4>💻 安全的本地执行</h4>
       <p>自主选择<strong>分析的运行环境</strong>和使用的模型服务，本地执行，不泄露数据。</p>
       <a href="https://ava.antv.vision/zh/documentation/engines/overview/">执行引擎 →</a>
     </td>
     <td width="33%" valign="top">
-      <h3>🎯 公开评测</h3>
+      <h4>🎯 公开评测</h4>
       <p>在公开的测试条件下，对照<strong>参考答案</strong>检验准确率。</p>
       <a href="https://ava.antv.vision/zh/documentation/reference/benchmarks/">基准评测 →</a>
     </td>
     <td width="33%" valign="top">
-      <h3>🤖 智能体集成</h3>
+      <h4>🤖 智能体集成</h4>
       <p>智能体负责推理，<strong>AVA 负责执行</strong>数据分析流程。</p>
       <a href="https://ava.antv.vision/zh/documentation/agent-skill/">智能体集成 →</a>
     </td>

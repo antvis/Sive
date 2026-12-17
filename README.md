@@ -28,34 +28,34 @@ An AI-powered **desktop workbench** for data management and analysis, built by t
 <table width="100%">
   <tr>
     <td width="33%" valign="top">
-      <h3>🔌 Multi-source Analysis</h3>
+      <h4>🔌 Multi-source Analysis</h4>
       <p>Join data from files and databases in a <strong>single query</strong>.</p>
       <a href="https://ava.antv.vision/zh/documentation/data/sources/#connect-multiple-sources">Connect multiple sources →</a>
     </td>
     <td width="33%" valign="top">
-      <h3>🔎 Traceable Analysis</h3>
+      <h4>🔎 Traceable Analysis</h4>
       <p>Inspect the <strong>query and execution result</strong> behind every answer.</p>
       <a href="https://ava.antv.vision/zh/documentation/analysis/overview/">Trustworthy analysis →</a>
     </td>
     <td width="33%" valign="top">
-      <h3>📊 Smart Visualization</h3>
+      <h4>📊 Smart Visualization</h4>
       <p>Generate charts that fit your <strong>question and data</strong>.</p>
       <a href="https://ava.antv.vision/zh/documentation/visualization/overview/">Visualization →</a>
     </td>
   </tr>
   <tr>
     <td width="33%" valign="top">
-      <h3>💻 Secure Local Execution</h3>
+      <h4>💻 Secure Local Execution</h4>
       <p>Choose where analysis runs and which model service to use. Everything executes locally, with no data leakage.</p>
       <a href="https://ava.antv.vision/zh/documentation/engines/overview/">Execution engines →</a>
     </td>
     <td width="33%" valign="top">
-      <h3>🎯 Public Benchmarks</h3>
+      <h4>🎯 Public Benchmarks</h4>
       <p>Measure accuracy against <strong>reference answers</strong> under publicly documented test conditions.</p>
       <a href="https://ava.antv.vision/zh/documentation/reference/benchmarks/">Benchmarks →</a>
     </td>
     <td width="33%" valign="top">
-      <h3>🤖 Agent Integration</h3>
+      <h4>🤖 Agent Integration</h4>
       <p>Agents handle reasoning; <strong>AVA executes</strong> the data analysis workflow.</p>
       <a href="https://ava.antv.vision/zh/documentation/agent-skill/">Agent integration →</a>
     </td>
