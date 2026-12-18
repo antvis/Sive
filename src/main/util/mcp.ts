@@ -14,7 +14,11 @@ import { i18n } from './i18n';
 const serverSchema = z.strictObject({
   command: z.string().trim().min(1).optional(),
   args: z.array(z.string()).optional(),
-  type: z.string().toLowerCase().optional(),
+  type: z
+    .preprocess(
+      (value) => (typeof value === 'string' ? value.trim().toLowerCase() : value),
+      z.enum(['sse', 'http', 'stdio']).optional(),
+    ),
   url: z.url({ protocol: /^https?$/ }).optional(),
   headers: z.record(z.string(), z.string()).optional(),
 });
