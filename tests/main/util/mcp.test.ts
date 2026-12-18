@@ -71,10 +71,15 @@ describe('mcp parseConfig', () => {
     expect(config.protocol).not.toBe('stdio');
   });
 
-  it('treats a misspelled type as HTTP instead of rejecting it', () => {
-    // Current behavior: type is not enum-validated (see #201).
-    const config = parseConfig(JSON.stringify({ url: 'https://example.com/mcp', type: 'ssee' }));
-    expect(config.protocol).toBe('HTTP');
+  it('rejects a misspelled type instead of silently downgrading', () => {
+    // type is enum-validated again (see #201); unknown values fail fast.
+    const json = JSON.stringify({ url: 'https://example.com/mcp', type: 'ssee' });
+    expect(() => parseConfig(json)).toThrow(i18n('errors.mcp.config'));
+  });
+
+  it('accepts the type case-insensitively', () => {
+    const config = parseConfig(JSON.stringify({ url: 'https://example.com/mcp', type: 'SSE' }));
+    expect(config.protocol).toBe('SSE');
   });
 
   it('reports connection info and stays silent on broken configs', () => {
