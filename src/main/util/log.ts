@@ -11,3 +11,13 @@ log.transports.file.level = level;
 log.transports.file.resolvePathFn = () => path.join(app.getPath('userData'), 'logs', 'main.log');
 
 export default log;
+
+/**
+ * Formats an error for logging with name, message and stack, without serializing the
+ * error object itself: provider errors can carry credentials or request data on
+ * custom properties, so only the standard fields are ever written to the log.
+ */
+export function errorDetails(error: unknown) {
+  if (!(error instanceof Error)) return String(error);
+  return [`${error.name}: ${error.message}`, error.stack].filter(Boolean).join('\n');
+}

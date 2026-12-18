@@ -22,6 +22,7 @@ import type { ModelConfig } from '../model';
 import type { DatasetRow } from '../../db/schema/datasets';
 import { checkLocalFile, localFilePath } from '../../util/localFile';
 import log from '../../util/log';
+import { errorDetails } from '../../util/log';
 
 type Emit = (chunk: AnalysisStreamChunk) => void;
 
@@ -200,7 +201,7 @@ export class AnalysisService {
     } catch (error) {
       log.warn(
         '[conversation-title] Automatic naming failed:',
-        error instanceof Error ? error.name : 'UnknownError',
+        errorDetails(error),
       );
       return false;
     }
