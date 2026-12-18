@@ -1,10 +1,11 @@
 import { useI18n } from '../../i18n';
 import type { ChatStatus } from 'ai';
-import { ArrowUpIcon, CpuIcon, RouteIcon, ZapIcon } from 'lucide-react';
+import { ArrowUpIcon, CpuIcon, PlusIcon, RouteIcon, ZapIcon } from 'lucide-react';
 import type { ReactNode, RefObject } from 'react';
 import { toast } from 'sonner';
 import { cn } from '../../lib/utils';
 import type { ModelProfile } from '../../types';
+import { Button } from '../ui/button';
 import { ComposerFooter } from '../ui/composer';
 import { SegmentedControl } from '../ui/segmented-control';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
@@ -24,6 +25,7 @@ type Props = {
   disabled: boolean;
   models: ModelProfile[];
   activeModelId: string;
+  onAddModel: () => void;
   onModelChange: (value: string) => void;
   mode: 'direct' | 'loop';
   onModeChange: (value: string) => void;
@@ -43,6 +45,7 @@ export function MultimodalInput({
   disabled,
   models,
   activeModelId,
+  onAddModel,
   onModelChange,
   mode,
   onModeChange,
@@ -138,7 +141,8 @@ export function MultimodalInput({
         )}
         <div
           className={cn(
-            'flex min-w-0 flex-1 gap-1',
+            'flex min-w-0 gap-1',
+            models.length === 0 ? 'flex-auto flex-wrap' : 'flex-1',
             welcome ? 'items-center justify-end @max-[20rem]/composer:basis-full' : 'items-end',
           )}
         >
@@ -165,25 +169,39 @@ export function MultimodalInput({
               </SelectContent>
             </Select>
           )}
-          <Select value={selectedModel} onValueChange={onModelChange} disabled={!models.length || busy}>
-            <SelectTrigger
-              aria-label={i18n('models.selectLabel')}
-              title={provider?.model}
-              className="ml-auto h-7 min-w-0 justify-start rounded-full border-0 bg-transparent px-2 font-normal text-muted-foreground hover:text-foreground"
+          {models.length === 0 ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="ml-auto h-7 shrink-0 rounded-full px-2 whitespace-nowrap text-accent hover:text-accent"
+              disabled={busy}
+              aria-haspopup="dialog"
+              onClick={onAddModel}
             >
-              <CpuIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-              <SelectValue placeholder={i18n('models.selectLabel')}>{provider?.model}</SelectValue>
-            </SelectTrigger>
-            <SelectContent side="top" align="end" onCloseAutoFocus={focusInput}>
-              {models.flatMap((model) =>
-                model.modelIds.map((id) => (
-                  <SelectItem key={modelValue(model.id, id)} value={modelValue(model.id, id)}>
-                    {model.name} · {id}
-                  </SelectItem>
-                )),
-              )}
-            </SelectContent>
-          </Select>
+              <PlusIcon aria-hidden className="size-3.5" />
+              {i18n('models.addLabel')}
+            </Button>
+          ) : (
+            <Select value={selectedModel} onValueChange={onModelChange} disabled={busy}>
+              <SelectTrigger
+                aria-label={i18n('models.selectLabel')}
+                title={provider?.model}
+                className="ml-auto h-7 min-w-0 justify-start rounded-full border-0 bg-transparent px-2 font-normal text-muted-foreground hover:text-foreground"
+              >
+                <CpuIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+                <SelectValue placeholder={i18n('models.selectLabel')}>{provider?.model}</SelectValue>
+              </SelectTrigger>
+              <SelectContent side="top" align="end" onCloseAutoFocus={focusInput}>
+                {models.flatMap((model) =>
+                  model.modelIds.map((id) => (
+                    <SelectItem key={modelValue(model.id, id)} value={modelValue(model.id, id)}>
+                      {model.name} · {id}
+                    </SelectItem>
+                  )),
+                )}
+              </SelectContent>
+            </Select>
+          )}
           {welcome && submitButton}
         </div>
         {!welcome && submitButton}

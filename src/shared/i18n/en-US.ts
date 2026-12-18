@@ -500,7 +500,7 @@ export const enUS = {
   'errors.model.credentialsRequiredAfterUrlChange': 'The service URL has changed. Enter the API key again.',
   'errors.model.defaultHasNoModels': 'The default model provider has no available models.',
   'errors.model.defaultNotFound': 'The default model provider does not exist.',
-  'errors.model.defaultRequired': 'Configure a default model provider in Settings first.',
+  'errors.model.defaultRequired': 'Configure a default model provider first.',
   'errors.model.duplicate': 'This model is already in the list.',
   'errors.model.invalidListResponse': 'The provider returned an unrecognized model list.',
   'errors.model.invalidUrl':
@@ -611,6 +611,7 @@ export const enUS = {
   'menu.window.minimize': 'Minimize',
   'menu.window.title': 'Window',
   'menu.window.zoom': 'Zoom Window',
+  'models.addLabel': 'Add model',
   'models.picker.addCustom': 'Add custom model',
   'models.picker.confirmCustom': 'Confirm model',
   'models.picker.customLabel': 'Custom model ID',
