@@ -5,10 +5,8 @@ import { ArrowUpRightIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
-import { DataSourceLogo } from '../DataSourceLogo';
 import type { PromptInputMessage } from '../ai-elements/prompt-input';
 import { Suggestion } from '../ai-elements/suggestion';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { TooltipProvider } from '../ui/tooltip';
 import { cn } from '../../lib/utils';
 import type { DatasetSummary, ModelProfile, Preferences, SuggestResult } from '../../types';
@@ -18,13 +16,15 @@ import { translateError } from '@shared/i18n';
 import { IpcChatTransport } from './ipc-chat-transport';
 import { useConversationActivity, useConversationRead } from '../../hooks/useConversationStatus';
 import { ChatWelcomeHeader } from './welcome';
+import { DatasetSelector } from './dataset-selector';
 import { Messages } from './messages';
 import { MultimodalInput } from './multimodal-input';
 
 type Props = {
-  dataset: Pick<DatasetSummary, 'id' | 'name' | 'sourceType'>;
+  conversationDatasetId: string;
+  datasetIds: string[];
   datasets: DatasetSummary[];
-  onDatasetChange: (datasetId: string) => void;
+  onDatasetChange: (ids: string[]) => void;
   onOpenDatasetPreview: () => void;
   toolbar: ReactNode;
   chatId: string;
@@ -38,7 +38,8 @@ type Props = {
 };
 
 export function Chat({
-  dataset,
+  conversationDatasetId,
+  datasetIds,
   datasets,
   onDatasetChange,
   onOpenDatasetPreview,
@@ -53,7 +54,14 @@ export function Chat({
   preferences,
 }: Props) {
   const i18n = useI18n();
-  const { id: datasetId, name: datasetName } = dataset;
+  const [datasetId] = datasetIds;
+  const selected = useMemo(() => {
+    const byId = new Map(datasets.map((item) => [item.id, item]));
+    return datasetIds.map((id) => byId.get(id));
+  }, [datasets, datasetIds]);
+  const [dataset] = selected;
+  const multiSource = datasetIds.length > 1;
+  const missingSource = selected.some((item) => !item);
   const [question, setQuestion] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const transport = useMemo(
@@ -85,7 +93,7 @@ export function Chat({
   const historyReady = loadedHistoryKey === historyKey && !historyLoading;
   const starting = !historyLoading && !busy && messages.length === 0;
   const hasSuggestions = !suggestionsLoading && suggestions.length > 0;
-  const rawError = error || chatError?.message;
+  const rawError = missingSource ? i18n('errors.dataset.notFound') : error || chatError?.message;
   const displayError = rawError ? translateError(i18n.locale, rawError) : undefined;
 
   useConversationRead(chatId, visible && historyReady && !busy);
@@ -127,7 +135,7 @@ export function Chat({
 
   useEffect(() => {
     let live = true;
-    if (!activeModelId) {
+    if (!activeModelId || multiSource || missingSource) {
       setSuggestionsLoading(false);
       setSuggestions([]);
       return;
@@ -149,24 +157,25 @@ export function Chat({
     return () => {
       live = false;
     };
-  }, [datasetId, activeModelId, activeModel, preferences.language]);
+  }, [datasetId, multiSource, missingSource, activeModelId, activeModel, preferences.language]);
 
-  const changeDataset = (id: string) => {
+  const changeDataset = (ids: string[]) => {
     setSuggestions([]);
-    setSuggestionsLoading(Boolean(activeModelId));
+    setSuggestionsLoading(Boolean(activeModelId) && ids.length === 1);
     setError('');
-    onDatasetChange(id);
+    onDatasetChange(ids);
   };
 
   const start = async ({ text }: PromptInputMessage) => {
-    if (!text.trim() || !activeModelId || busy || !historyReady) return;
+    if (!text.trim() || !activeModelId || busy || !historyReady || missingSource) return;
     setError('');
     setQuestion('');
     await sendMessage(
       { text: text.trim(), metadata: { createdAt: new Date().toISOString() } },
       {
         body: {
-          datasetId,
+          datasetId: conversationDatasetId,
+          datasetIds,
           strategy: preferences.strategy,
         },
       },
@@ -186,34 +195,6 @@ export function Chat({
       })
       .catch((cause) => toast.error(errorMessage(cause)));
   };
-
-  const datasetSelector = !conversationId && (
-    <Select value={datasetId} onValueChange={changeDataset} disabled={busy}>
-      <SelectTrigger
-        aria-label={i18n('chat.actions.switchDataset')}
-        title={datasetName}
-        className={cn(
-          'h-7 rounded-full border-transparent px-2.5',
-          starting
-            ? 'bg-workspace-control/70 text-muted-foreground hover:bg-workspace-control hover:text-ink'
-            : 'bg-surface shadow-card hover:bg-[light-dark(#f5f9ff,#263448)]',
-        )}
-      >
-        <SelectValue>
-          <DataSourceLogo type={dataset.sourceType} size={14} />
-          {datasetName}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent side="top">
-        {datasets.map(({ id, name, sourceType }) => (
-          <SelectItem key={id} value={id}>
-            <DataSourceLogo type={sourceType} size={14} />
-            {name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
 
   return (
     <TooltipProvider>
@@ -260,8 +241,8 @@ export function Chat({
           >
             {starting && (
               <ChatWelcomeHeader
-                datasetName={datasetName}
-                datasetSourceType={dataset.sourceType}
+                datasetName={dataset?.name ?? i18n('errors.dataset.notFound')}
+                datasetSourceType={dataset?.sourceType ?? ''}
                 onOpenDatasetPreview={onOpenDatasetPreview}
                 showModelNotice={!activeModelId}
                 error={displayError}
@@ -274,17 +255,27 @@ export function Chat({
                   'mt-[clamp(8px,calc(5vh-1.6rem),56px)] motion-safe:animate-fade-up motion-safe:[animation-delay:50ms] motion-safe:[animation-fill-mode:backwards]',
               )}
             >
-              {!starting && datasetSelector && <div className="mb-2">{datasetSelector}</div>}
               <MultimodalInput
                 welcome={starting}
-                datasetSelector={starting ? datasetSelector : null}
+                datasetSelector={
+                  (!conversationId || multiSource || dataset?.localFile || missingSource) && (
+                    <DatasetSelector
+                      datasets={datasets}
+                      datasetIds={datasetIds}
+                      selected={selected}
+                      canSwitch={!conversationId}
+                      busy={busy || historyLoading}
+                      onChange={changeDataset}
+                    />
+                  )
+                }
                 inputRef={inputRef}
                 value={question}
                 onChange={setQuestion}
                 onSubmit={start}
                 onStop={() => transport.stop(chatId)}
                 status={running && !streamBusy ? 'submitted' : status}
-                disabled={!activeModelId || !historyReady}
+                disabled={!activeModelId || !historyReady || missingSource}
                 models={models}
                 activeModelId={activeModelId}
                 onModelChange={changeModel}

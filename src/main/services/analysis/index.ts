@@ -26,7 +26,7 @@ import log from '../../util/log';
 type Emit = (chunk: AnalysisStreamChunk) => void;
 
 type AnalysisTask = {
-  datasetId: string;
+  datasetIds: string[];
   controller: AbortController;
   messageId: string;
   chunks: UIMessageChunk[];
@@ -34,11 +34,11 @@ type AnalysisTask = {
 };
 
 export class AnalysisService {
-  // Reuse each conversation's agent until its model, engine configuration or output language changes.
+  // A selection's order determines its DuckDB namespaces.
   private agents = new Map<
     string,
     {
-      dataset: Pick<DatasetRow, 'id' | 'name'>;
+      datasetIds: string[];
       engineKey: string;
       modelKey: string;
       language: Preferences['language'];
@@ -61,7 +61,7 @@ export class AnalysisService {
 
   async beginDatasetUpdate(datasetId: string) {
     if (this.updatingDatasets.has(datasetId)) throw new Error(i18n('errors.dataset.updateInProgress'));
-    if ([...this.tasks.values()].some((task) => task.datasetId === datasetId))
+    if ([...this.tasks.values()].some((task) => task.datasetIds.includes(datasetId)))
       throw new Error(i18n('errors.dataset.analysisInProgress'));
     this.updatingDatasets.add(datasetId);
     try {
@@ -77,18 +77,37 @@ export class AnalysisService {
   }
 
   private async disposeDatasetAgents(datasetId: string) {
-    const entries = [...this.agents.entries()].filter(([, entry]) => entry.dataset.id === datasetId);
+    const entries = [...this.agents.entries()].filter(([, entry]) => entry.datasetIds.includes(datasetId));
     for (const [id] of entries) this.agents.delete(id);
     const results = await Promise.allSettled(entries.map(async ([, entry]) => (await entry.agent).dispose()));
     const failed = results.find((result) => result.status === 'rejected');
     if (failed) throw failed.reason;
   }
 
-  getMessages(conversationId: string): ChatMessage[] {
-    required(this.repositories.conversations.get(conversationId), i18n('errors.conversation.notFound'));
-    return this.repositories.messages
-      .listByConversationId(conversationId)
-      .map(({ id, role, parts, createdAt }) => ({ id, role, parts, metadata: { createdAt } }));
+  getMessages(conversationId: string, datasets?: DatasetRow[]): ChatMessage[] {
+    const conversation = required(
+      this.repositories.conversations.get(conversationId),
+      i18n('errors.conversation.notFound'),
+    );
+    const messages = this.repositories.messages.listByConversationId(conversationId);
+    let start = 0;
+    if (datasets) {
+      // Only the agent needs history scoped to the current ordered selection.
+      start = messages.length;
+      for (let i = messages.length - 1; i >= 0; i--) {
+        const message = messages[i];
+        if (message.role !== 'user') continue;
+        const ids = message.analysisOptions.datasetIds ?? [conversation.datasetId];
+        if (ids.length !== datasets.length || ids.some((id, index) => id !== datasets[index].id)) break;
+        start = i;
+      }
+    }
+    return messages.slice(start).map(({ id, role, parts, createdAt }) => ({
+      id,
+      role,
+      parts,
+      metadata: { createdAt },
+    }));
   }
 
   getActivities() {
@@ -116,11 +135,25 @@ export class AnalysisService {
       .join('')
       .trim();
     if (!question) throw new Error(i18n('errors.analysis.questionRequired'));
-    if (this.updatingDatasets.has(input.datasetId)) throw new Error(i18n('errors.dataset.updateInProgress'));
-    const dataset = required(
-      this.repositories.datasets.get(input.datasetId),
-      i18n('errors.dataset.notFound'),
-    );
+    const datasetIds = input.datasetIds ?? [input.datasetId];
+    if (!datasetIds.length || new Set(datasetIds).size !== datasetIds.length) {
+      throw new Error(i18n('errors.analysis.localSourcesRequired'));
+    }
+    const datasets = datasetIds.map((id) => {
+      if (this.updatingDatasets.has(id)) throw new Error(i18n('errors.dataset.updateInProgress'));
+      return required(this.repositories.datasets.get(id), i18n('errors.dataset.notFound'));
+    });
+    if (!datasetIds.includes(input.datasetId)) {
+      const owner = this.repositories.datasets.get(input.datasetId);
+      if (!owner || !localFilePath(owner.sourceConfig))
+        throw new Error(i18n('errors.conversation.datasetMismatch'));
+    }
+    if (datasets.length > 1 || datasetIds[0] !== input.datasetId) {
+      const paths = datasets.map(({ sourceConfig }) => localFilePath(sourceConfig));
+      if (paths.some((file) => !file) || new Set(paths).size !== paths.length) {
+        throw new Error(i18n('errors.analysis.localSourcesRequired'));
+      }
+    }
     if (this.tasks.has(input.chatId)) throw new Error(i18n('errors.analysis.alreadyRunning'));
     const now = new Date().toISOString();
     const analysisOptions = { strategy: input.strategy, model: model.model };
@@ -130,12 +163,14 @@ export class AnalysisService {
         existing ??
         this.repositories.conversations.insert({
           id: input.chatId,
-          datasetId: dataset.id,
+          datasetId: datasetIds[0],
+          datasetIds,
           title: question,
           createdAt: now,
           updatedAt: now,
         });
-      if (conversation.datasetId !== dataset.id) throw new Error(i18n('errors.conversation.datasetMismatch'));
+      if (conversation.datasetId !== input.datasetId)
+        throw new Error(i18n('errors.conversation.datasetMismatch'));
 
       const sequence = this.repositories.messages.nextSequence(conversation.id);
       const needsInitialTitle =
@@ -148,22 +183,23 @@ export class AnalysisService {
         sequence,
         role: 'user',
         parts: input.message.parts,
-        analysisOptions,
+        analysisOptions: { ...analysisOptions, datasetIds },
         createdAt: now,
         updatedAt: now,
       });
       if (existing) {
         this.repositories.conversations.update(conversation.id, {
+          datasetIds,
           ...(needsInitialTitle ? { title: question } : {}),
           updatedAt: now,
         });
       }
       return { conversation, shouldName: !existing || needsInitialTitle };
     });
-    const agent = this.getAgent(conversation.id, model, dataset, preferences.engine, preferences.language);
+    const agent = this.getAgent(conversation.id, model, datasets, preferences.engine, preferences.language);
     const controller = new AbortController();
     const task: AnalysisTask = {
-      datasetId: dataset.id,
+      datasetIds,
       controller,
       messageId: input.message.id,
       chunks: [],
@@ -181,7 +217,7 @@ export class AnalysisService {
         if (chunk) task.chunks.push(chunk);
         task.emit(chunk);
       },
-      dataset,
+      datasets,
     );
 
     if (shouldName) return this.nameConversation(conversation.id, question, model, preferences.language);
@@ -223,13 +259,18 @@ export class AnalysisService {
   private getAgent(
     conversationId: string,
     model: ModelConfig,
-    dataset: DatasetRow,
+    datasets: DatasetRow[],
     engine: DuckDBEngineConfig,
     language: Preferences['language'],
   ): Promise<AnalysisAgent> {
+    const [dataset] = datasets;
     const credentialKey =
       dataset.sourceConfig.type === 'supabase' ? dataset.sourceConfig.options.accessToken : '';
-    const engineKey = JSON.stringify([engine, credentialKey]);
+    const engineKey = JSON.stringify([
+      engine,
+      credentialKey,
+      datasets.map(({ id, updatedAt }) => [id, updatedAt]),
+    ]);
     const modelKey = JSON.stringify([model.baseURL, model.model, model.apiKey]);
     const existing = this.agents.get(conversationId);
     if (existing?.engineKey === engineKey && existing.modelKey === modelKey && existing.language === language)
@@ -239,33 +280,41 @@ export class AnalysisService {
       void existing.agent.then((agent) => agent.dispose()).catch(() => {});
     }
 
-    const agent = createAnalysisAgent({ context: { dataset }, model, engine, language }).catch((error) => {
+    const agent = createAnalysisAgent({ datasets, model, engine, language }).catch((error) => {
       this.agents.delete(conversationId);
       throw error;
     });
-    this.agents.set(conversationId, { dataset, engineKey, modelKey, language, agent });
+    this.agents.set(conversationId, {
+      datasetIds: datasets.map(({ id }) => id),
+      engineKey,
+      modelKey,
+      language,
+      agent,
+    });
     return agent;
   }
 
   private async run(
     conversationId: string,
     agentPromise: Promise<AnalysisAgent>,
-    analysisOptions: Required<AnalysisOptions>,
+    analysisOptions: Required<Pick<AnalysisOptions, 'strategy' | 'model'>>,
     agentConfig: Preferences['agent'],
     controller: AbortController,
     emit: (chunk: UIMessageChunk | null) => void,
-    dataset: DatasetRow,
+    datasets: DatasetRow[],
   ) {
     let terminal: Extract<UIMessageChunk, { type: 'error' | 'abort' }> | undefined;
     try {
       const agent = await agentPromise;
-      const file = localFilePath(dataset.sourceConfig);
-      if (file) await checkLocalFile(file);
+      for (const { sourceConfig } of datasets) {
+        const file = localFilePath(sourceConfig);
+        if (file) await checkLocalFile(file);
+      }
       controller.signal.throwIfAborted();
       const createdAt = new Date().toISOString();
       const stream = await agent.stream({
-        messages: this.getMessages(conversationId),
-        disabledMcpTools: dataset.extras?.disabledMcpTools,
+        messages: this.getMessages(conversationId, datasets),
+        disabledMcpTools: datasets[0].extras?.disabledMcpTools,
         createdAt,
         toolOptions: { strategy: analysisOptions.strategy },
         agent: agentConfig,

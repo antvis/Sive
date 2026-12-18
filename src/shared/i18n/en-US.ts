@@ -136,6 +136,8 @@ export const enUS = {
   'chat.actions.sendQuestion': 'Send question',
   'chat.actions.stopAnalysis': 'Stop analysis',
   'chat.actions.switchDataset': 'Switch data source',
+  'chat.actions.addDataset': 'Add a local file',
+  'chat.actions.removeDataset': 'Remove data source {0}',
   'chat.analyzing': 'Analyzing…',
   'chat.askPrefix': 'Ask',
   'chat.askSuffix': '',
@@ -421,6 +423,7 @@ export const enUS = {
   'errors.analysis.cancelled': 'Analysis cancelled.',
   'errors.analysis.failed': 'Analysis failed. Please try again.',
   'errors.analysis.incomplete': 'Analysis did not finish.',
+  'errors.analysis.localSourcesRequired': 'Select distinct local files to ask about multiple data sources.',
   'errors.analysis.questionRequired': 'Enter an analysis question.',
   'errors.analysis.resultUnavailable':
     'The requested analysis result is unavailable. Use an analysisId from a successfully completed analyze call.',

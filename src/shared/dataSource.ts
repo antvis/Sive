@@ -220,3 +220,12 @@ export function inferDatasetSourceType(type: string, localFile?: boolean): strin
 export function findDatasetSource(type: string): DatasetSource | undefined {
   return sources.find((source) => source.type === (type === 'json' ? 'json-file' : type));
 }
+
+// Match the selector labels with AVA's DuckDB namespaces: A ... Z, AA, AB ...
+export function datasetLabel(index: number): string {
+  let label = '';
+  for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {
+    label = String.fromCharCode(65 + ((n - 1) % 26)) + label;
+  }
+  return label;
+}

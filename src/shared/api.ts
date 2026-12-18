@@ -122,6 +122,7 @@ export type ModelInput = {
 export type Conversation = {
   id: string;
   datasetId: string;
+  datasetIds: string[] | null;
   title: string;
   createdAt: string;
   updatedAt: string;
@@ -155,7 +156,9 @@ export type DatasetDetail = DatasetSummary & {
 
 export const analysisStartSchema = z.object({
   chatId: z.string().min(1),
+  // Conversations keep their original sidebar owner even when a follow-up changes the selection.
   datasetId: z.string().min(1),
+  datasetIds: z.array(z.string().min(1)).min(1).optional(),
   message: z.unknown().transform(async (value) => {
     const [message] = await validateUIMessages<ChatMessage>({ messages: [value] });
     if (message.role !== 'user' || !message.parts.every(isTextUIPart)) {

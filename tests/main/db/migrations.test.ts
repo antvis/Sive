@@ -19,8 +19,29 @@ describe('database migrations', () => {
   it('sets the schema version when creating a database', () => {
     const client = testDb.database.connection.$client;
 
-    expect(client.pragma('user_version', { simple: true })).toBe(3);
+    expect(client.pragma('user_version', { simple: true })).toBe(4);
+    expect(client.prepare('SELECT dataset_ids FROM conversations').columns()).toHaveLength(1);
     expect(client.prepare('SELECT theme_id, tool_call_id FROM snippets').columns()).toHaveLength(2);
+  });
+
+  it('upgrades v3 conversations and preserves the selected files when reopening v4', () => {
+    const client = testDb.database.connection.$client;
+    client.exec(`
+      ALTER TABLE conversations DROP COLUMN dataset_ids;
+      INSERT INTO conversations (id, dataset_id, title, created_at, updated_at)
+      VALUES ('c', 'a', 'Title', 'created', 'updated');
+      PRAGMA user_version = 3;
+    `);
+
+    migrateDatabase(client);
+    expect(client.pragma('user_version', { simple: true })).toBe(4);
+    const row = client.prepare('SELECT dataset_id, dataset_ids FROM conversations');
+    expect(row.get()).toEqual({ dataset_id: 'a', dataset_ids: null });
+
+    const selection = JSON.stringify(['b', 'a']);
+    client.prepare('UPDATE conversations SET dataset_ids = ?').run(selection);
+    migrateDatabase(client);
+    expect(row.get()).toEqual({ dataset_id: 'a', dataset_ids: selection });
   });
 
   it.each([
@@ -31,7 +52,7 @@ describe('database migrations', () => {
     'links a v2 snippet to the matching chart after editing and reopening: $spec',
     async ({ spec, other, trace }) => {
       const client = testDb.database.connection.$client;
-      client.exec('DROP TABLE snippets');
+      client.exec('DROP TABLE snippets; ALTER TABLE conversations DROP COLUMN dataset_ids');
       initializeWorkspace(client);
       addSnippetThemeId(client);
       client.pragma('user_version = 2');

@@ -25,8 +25,9 @@ const PREVIEW_WIDTH_KEY = 'sive.preview-width';
 
 type Props = AnalysisFrameProps & {
   dataset: DatasetSummary;
+  datasetIds: string[];
   datasets: DatasetSummary[];
-  onDatasetChange: (datasetId: string) => void;
+  onDatasetChange: (ids: string[]) => void;
   chatId: string;
   draftId: string;
   conversationId: string | null;
@@ -41,6 +42,7 @@ type Props = AnalysisFrameProps & {
 
 export function AnalysisPage({
   dataset,
+  datasetIds,
   datasets,
   onDatasetChange,
   titleBar,
@@ -208,11 +210,12 @@ export function AnalysisPage({
             <ToolPreviewContext value={showResult}>
               <Chat
                 key={draftId}
-                dataset={dataset}
+                conversationDatasetId={dataset.id}
+                datasetIds={datasetIds}
                 datasets={datasets}
-                onDatasetChange={(id) => {
-                  onDatasetChange(id);
-                  showDataset();
+                onDatasetChange={(ids) => {
+                  onDatasetChange(ids);
+                  if (ids[0] !== datasetIds[0]) showDataset();
                 }}
                 onOpenDatasetPreview={() => {
                   if (datasetCollapsed) focusPreviewAfterOpening.current = true;
@@ -260,7 +263,7 @@ export function AnalysisPage({
       >
         <ActiveModelContext value={activeModelId}>
           <AnalysisSidePanel
-            dataset={dataset}
+            dataset={datasets.find(({ id }) => id === datasetIds[0]) ?? dataset}
             fullscreen={fullscreen}
             fullscreenButtonRef={previewFullscreenButton}
             collapsed={datasetCollapsed}
