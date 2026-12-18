@@ -24,7 +24,7 @@ const singleServerSchema = z
   .transform((servers) => Object.entries(servers))
   .refine((entries) => entries.length === 1);
 
-function parseConfig(json: string) {
+export function parseConfig(json: string) {
   if (typeof json !== 'string' || json.length > 65536) throw new Error(i18n('errors.mcp.config'));
   let input: unknown;
   try {
