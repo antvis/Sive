@@ -20,6 +20,7 @@ import type {
 import { FILE_SOURCES } from '@shared/dataSource';
 import { analysisStartSchema } from '@shared/api';
 import { githubRepositoryListSchema, githubConnectionIdSchema } from '@shared/github';
+import { applyChartSchema, optimizeChartSchema } from '../services/chart/schema';
 import { setLocale, i18n } from '../util/i18n';
 import { localSource } from '../util/localFile';
 import { getStorageInfo, systemOpen } from '../util/system';
@@ -276,6 +277,20 @@ export function registerIpc(
     if (typeof conversationId !== 'string' || !conversationId || typeof messageId !== 'string' || !messageId)
       throw new Error(i18n('errors.conversation.invalidReadStatus'));
     services.analysis.markRead(conversationId, messageId);
+  });
+
+  ipcMain.handle('optimizeChart', (_event, input: unknown) =>
+    services.chart.optimize(
+      optimizeChartSchema.parse(input),
+      services.model.getDefaultModelConfig(),
+      services.settings.getPreferences().language,
+    ),
+  );
+
+  ipcMain.handle('applyChart', (_event, input: unknown) => {
+    const message = services.chart.apply(applyChartSchema.parse(input));
+    changed();
+    return message;
   });
 
   ipcMain.handle('snippetSave', (_event, input: SnippetSaveInput) => {

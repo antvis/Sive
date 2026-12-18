@@ -32,6 +32,14 @@ export class SnippetRepo {
       .get();
   }
 
+  detachChart(messageId: string, toolCallId: string) {
+    this.db
+      .update(snippets)
+      .set({ toolCallId: null })
+      .where(and(eq(snippets.messageId, messageId), eq(snippets.toolCallId, toolCallId)))
+      .run();
+  }
+
   list() {
     return this.db
       .select()

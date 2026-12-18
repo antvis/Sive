@@ -12,7 +12,7 @@ export const snippets = sqliteTable(
     // Logical foreign key: messages.id.
     messageId: text('message_id').notNull(),
 
-    // The visualize call, not the analysis it used. Unmatched legacy snippets have no call ID.
+    // Only snapshots matching the current visualization retain its call ID.
     toolCallId: text('tool_call_id'),
 
     // Snapshot of the analysis that produced the chart.

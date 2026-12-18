@@ -19,6 +19,7 @@ import { IpcChatTransport } from './ipc-chat-transport';
 import { useConversationActivity, useConversationRead } from '../../hooks/useConversationStatus';
 import { ChatWelcomeHeader } from './welcome';
 import { Messages } from './messages';
+import { ChartUpdatedContext } from './chart-optimizer';
 import { MultimodalInput } from './multimodal-input';
 
 type Props = {
@@ -178,6 +179,10 @@ export function Chat({
     window.workbench.modelActivate(id, model).catch((cause) => toast.error(errorMessage(cause)));
   };
 
+  const updateChartMessage = (updated: ChatMessage) => {
+    setMessages((current) => current.map((message) => (message.id === updated.id ? updated : message)));
+  };
+
   const changeMode = (type: string) => {
     window.workbench
       .settingsSavePreferences({
@@ -240,14 +245,16 @@ export function Chat({
           </div>
         )}
         {!starting && (
-          <Messages
-            key={chatId}
-            messages={messages}
-            snippets={snippets}
-            historyLoading={historyLoading}
-            isStreaming={busy}
-            error={displayError}
-          />
+          <ChartUpdatedContext value={busy ? null : updateChartMessage}>
+            <Messages
+              key={chatId}
+              messages={messages}
+              snippets={snippets}
+              historyLoading={historyLoading}
+              isStreaming={busy}
+              error={displayError}
+            />
+          </ChartUpdatedContext>
         )}
         <div className={starting ? 'min-h-0 flex-1 overflow-y-auto scrollbar-none' : 'shrink-0'}>
           <div
