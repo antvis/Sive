@@ -8,6 +8,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Modal } from '../../components/ui/dialog';
 import { SelectField } from '../../components/ui/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../components/ui/tooltip';
 import type { ModelProfile, ModelTestProgress } from '../../types';
 import { errorMessage } from '../../utils';
 import { ModelPicker } from './ModelPicker';
@@ -66,7 +67,7 @@ const providerPresets = [
   },
 ] satisfies { labelKey: MessageKey; logo: string; baseURL: string; model: string }[];
 
-function ModelEditor({ model, onClose }: { model?: ModelProfile; onClose: () => void }) {
+export function ModelEditor({ model, onClose }: { model?: ModelProfile; onClose: () => void }) {
   const i18n = useI18n();
   const [name, setName] = useState(model?.name ?? '');
   const [baseURL, setBaseURL] = useState(model?.baseURL ?? '');
@@ -199,20 +200,26 @@ function ModelEditor({ model, onClose }: { model?: ModelProfile; onClose: () => 
         <fieldset disabled={saving} className="grid min-w-0 gap-4 border-0 p-0">
           <div className="grid gap-1.5 text-sm">
             <span className="text-black dark:text-white">{i18n('settings.models.presets.title')}</span>
-            <div className="flex flex-wrap gap-2">
-              {providerPresets.map((preset) => (
-                <Button
-                  key={preset.labelKey}
-                  size="sm"
-                  className="gap-1.5 text-sm font-normal"
-                  disabled={saving || discovering}
-                  onClick={() => applyPreset(preset)}
-                >
-                  <img src={preset.logo} alt="" className="size-4 shrink-0 object-contain" />
-                  {i18n(preset.labelKey)}
-                </Button>
-              ))}
-            </div>
+            <TooltipProvider disableHoverableContent>
+              <div className="grid grid-cols-8 gap-2">
+                {providerPresets.map((preset) => (
+                  <Tooltip key={preset.labelKey}>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="icon"
+                        className="h-11 w-full"
+                        aria-label={i18n(preset.labelKey)}
+                        disabled={saving || discovering}
+                        onClick={() => applyPreset(preset)}
+                      >
+                        <img src={preset.logo} alt="" className="size-6 object-contain" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top">{i18n(preset.labelKey)}</TooltipContent>
+                  </Tooltip>
+                ))}
+              </div>
+            </TooltipProvider>
           </div>
           <SettingField
             label={i18n('settings.models.fields.nameTitle')}

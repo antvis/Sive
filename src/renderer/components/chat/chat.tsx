@@ -34,6 +34,7 @@ type Props = {
   onConversationChange: (id: string) => void;
   models: ModelProfile[];
   activeModelId: string;
+  onAddModel: () => void;
   preferences: Preferences;
 };
 
@@ -50,6 +51,7 @@ export function Chat({
   onConversationChange,
   models,
   activeModelId,
+  onAddModel,
   preferences,
 }: Props) {
   const i18n = useI18n();
@@ -287,6 +289,7 @@ export function Chat({
                 disabled={!activeModelId || !historyReady}
                 models={models}
                 activeModelId={activeModelId}
+                onAddModel={onAddModel}
                 onModelChange={changeModel}
                 mode={preferences.strategy.type}
                 onModeChange={changeMode}

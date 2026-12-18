@@ -14,6 +14,7 @@ import { usePanelToggleFocus } from '../../hooks/usePanelToggleFocus';
 import { ResizeHandle } from '../../components/ui/resize-handle';
 import type { DatasetSummary, ModelProfile, Preferences } from '../../types';
 import { readWidth, saveWidth } from '../../utils';
+import { ModelEditor } from '../settings/ModelSettings';
 import { AnalysisSidePanel, DATASET_PREVIEW_ID } from './AnalysisSidePanel';
 import { ActiveModelContext } from './active-model';
 import { useAnalysisTabs } from './useAnalysisTabs';
@@ -58,6 +59,7 @@ export function AnalysisPage({
   preferences,
 }: Props) {
   const i18n = useI18n();
+  const [addingModel, setAddingModel] = useState(false);
   const [initialPreviewWidth] = useState(() => readWidth(PREVIEW_WIDTH_KEY, 0) || undefined);
   const [initialConversationWidth] = useState(() =>
     initialPreviewWidth ? undefined : readWidth(CONVERSATION_WIDTH_KEY, DEFAULT_CONVERSATION_WIDTH),
@@ -227,9 +229,11 @@ export function AnalysisPage({
                 onConversationChange={onConversationChange}
                 models={models}
                 activeModelId={activeModelId}
+                onAddModel={() => setAddingModel(true)}
                 preferences={preferences}
               />
             </ToolPreviewContext>
+            {addingModel && <ModelEditor onClose={() => setAddingModel(false)} />}
           </div>
         </section>
       </Panel>
