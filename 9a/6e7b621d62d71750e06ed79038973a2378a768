@@ -1,0 +1,40 @@
+src/shared/i18n/en-US.ts
+  s_99e0291ba158bf::t_c48780fb9047e0 868
+src/renderer/pages/analysis/DatasetPanel.tsx
+  s_99e0291ba158bf::t_5dcc4b3ed4ddb7 216-229
+src/renderer/pages/analysis/AnalysisSidePanel.tsx
+  s_99e0291ba158bf::t_5dcc4b3ed4ddb7 2,7,18-24,33-35,50-51,65-67,127-164,200,209,261,263,275-278
+  s_99e0291ba158bf::t_68ba639606fb3a 193-199,264-274
+  s_99e0291ba158bf::t_384d97711eca81 165
+src/renderer/components/ui/panel-tabs.tsx
+  s_99e0291ba158bf::t_c48780fb9047e0 15,49,72
+src/renderer/components/chat/chat.tsx
+  s_99e0291ba158bf::t_c48780fb9047e0 27,45
+src/shared/i18n/zh-CN.ts
+  s_99e0291ba158bf::t_c48780fb9047e0 834
+src/renderer/pages/analysis/index.tsx
+  s_99e0291ba158bf::t_ccfa8f34f0682a 80-81,83-84
+  s_99e0291ba158bf::t_c48780fb9047e0 4,76-79,82,85-88,229,232,235,281-283
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "9a6e7b621d62d71750e06ed79038973a2378a768",
+  "prompts": {},
+  "sessions": {
+    "s_99e0291ba158bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2872c-7498-7270-8268-bb5b3e37a801",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_5dcc4b3ed4ddb7": 13,
+    "t_68ba639606fb3a": 13,
+    "t_c48780fb9047e0": 13,
+    "t_ccfa8f34f0682a": 13
+  }
+}
