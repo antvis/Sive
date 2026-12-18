@@ -78,6 +78,8 @@ const api = {
   },
   conversationRename: (id, title) => ipcRenderer.invoke('conversationRename', id, title),
   conversationArchive: (id) => ipcRenderer.invoke('conversationArchive', id),
+  optimizeChart: (input) => ipcRenderer.invoke('optimizeChart', input),
+  applyChart: (input) => ipcRenderer.invoke('applyChart', input),
   snippetSave: (input) => ipcRenderer.invoke('snippetSave', input),
   snippetUpdate: (snippetId, input) => ipcRenderer.invoke('snippetUpdate', snippetId, input),
   snippetRemove: (snippetId) => ipcRenderer.invoke('snippetRemove', snippetId),

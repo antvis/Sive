@@ -3,6 +3,7 @@ import type { UIMessage, UIMessageChunk } from 'ai';
 import { isTextUIPart, validateUIMessages } from 'ai';
 import { z } from 'zod';
 import { getMessages } from './i18n';
+import type { ApplyChartInput, ChartPreview, OptimizeChartInput } from './chart-optimization';
 import type {
   SqlCollectionGenerateInput,
   SqlCollectionExecuteInput,
@@ -254,6 +255,8 @@ export type WorkbenchApi = {
   analysisOnChunk(
     callback: (subscriptionId: string, messageId: string, chunk: AnalysisStreamChunk) => void,
   ): () => void;
+  optimizeChart(input: OptimizeChartInput): Promise<ChartPreview>;
+  applyChart(input: ApplyChartInput): Promise<ChatMessage>;
   snippetSave(input: SnippetSaveInput): Promise<Snippet>;
   snippetUpdate(snippetId: string, input: SnippetUpdateInput): Promise<void>;
   snippetRemove(snippetId: string): Promise<void>;

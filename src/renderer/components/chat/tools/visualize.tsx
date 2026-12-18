@@ -1,8 +1,10 @@
 import { useI18n } from '../../../i18n';
 import { ChartLineIcon } from 'lucide-react';
-import { useRef } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { Snippet, SnippetContent } from '@shared/schema';
+import { isOptimizableChart } from '@shared/chart-optimization';
+import { ChartOptimizer, ChartUpdatedContext } from '../chart-optimizer';
 import { SnippetCard } from '../../SnippetCard';
 import { getToolErrorText, ToolOutput } from '../../ai-elements/tool';
 import type { ToolPart } from '../../ai-elements/tool';
@@ -23,6 +25,8 @@ function VisualizeTool({
 }) {
   const i18n = useI18n();
   const savingRef = useRef(false);
+  const onUpdated = useContext(ChartUpdatedContext);
+  const [optimizing, setOptimizing] = useState(false);
   const saved = snippets.some(
     (snippet) => snippet.messageId === messageId && snippet.toolCallId === toolCallId,
   );
@@ -38,7 +42,27 @@ function VisualizeTool({
     }
   };
 
-  return <SnippetCard data={visualization} saved={saved} onSave={isStreaming ? undefined : save} />;
+  const { spec } = visualization;
+  const canOptimize = !isStreaming && onUpdated && isOptimizableChart(spec);
+  return (
+    <>
+      <SnippetCard
+        data={visualization}
+        saved={saved}
+        onSave={isStreaming ? undefined : save}
+        onOptimize={canOptimize ? () => setOptimizing(true) : undefined}
+      />
+      {canOptimize && optimizing && (
+        <ChartOptimizer
+          messageId={messageId}
+          toolCallId={toolCallId}
+          spec={spec}
+          onUpdated={onUpdated}
+          onClose={() => setOptimizing(false)}
+        />
+      )}
+    </>
+  );
 }
 
 export function VisualizeToolCall({
