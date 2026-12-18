@@ -7,6 +7,7 @@ import { DBConnection } from './db';
 import { registerIpc } from './ipc';
 import { setLocale } from './util/i18n';
 import log from './util/log';
+import { errorDetails } from './util/log';
 import { updateApplicationMenu } from './menu';
 import { createServices } from './services';
 import { initializeSentry } from './util/sentry';
@@ -31,7 +32,7 @@ async function initialize() {
       registerTelemetry(DevToolsTelemetry());
       log.info('AI SDK DevTools tracing enabled.');
     } catch (error) {
-      log.warn('Failed to enable AI SDK DevTools.', error instanceof Error ? error.name : 'UnknownError');
+      log.warn('Failed to enable AI SDK DevTools.', errorDetails(error));
     }
   }
   if (process.platform === 'darwin') app.dock?.setIcon(appIconPath);
@@ -59,7 +60,7 @@ void app
   .whenReady()
   .then(initialize)
   .catch((error: unknown) => {
-    log.error('Main process initialization failed.', error instanceof Error ? error.name : 'UnknownError');
+    log.error('Main process initialization failed.', errorDetails(error));
     captureException(error);
     void flush(2000).finally(() => app.quit());
   });
