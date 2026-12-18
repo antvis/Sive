@@ -12,6 +12,7 @@ type PanelTab = {
   id: string;
   title: string;
   icon?: ReactNode;
+  action?: ReactNode;
 };
 
 type Props = {
@@ -45,7 +46,7 @@ export function PanelTabList({ label, tabs, activeTabId, visible, className, onC
   return (
     <Tabs.List aria-label={label} className={clsx('flex min-w-0 items-center', className)}>
       <div className="flex min-w-0 items-center gap-1 overflow-x-auto scrollbar-none [-webkit-app-region:no-drag]">
-        {tabs.map(({ id, title, icon }) => (
+        {tabs.map(({ id, title, icon, action }) => (
           <div
             key={id}
             className={clsx(
@@ -68,6 +69,7 @@ export function PanelTabList({ label, tabs, activeTabId, visible, className, onC
               {icon}
               <span className="truncate">{title}</span>
             </Tabs.Trigger>
+            {action}
             <Button
               variant="ghost"
               size="icon-xs"

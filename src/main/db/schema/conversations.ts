@@ -9,6 +9,9 @@ export const conversations = sqliteTable(
     // Logical foreign key: datasets.id.
     datasetId: text('dataset_id').notNull(),
 
+    // Ordered selection at the last submission. Older conversations use datasetId.
+    datasetIds: text('dataset_ids', { mode: 'json' }).$type<string[]>(),
+
     // Title of the conversation.
     title: text('title').notNull(),
 

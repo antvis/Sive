@@ -14,6 +14,7 @@ export type DataSourceConfig = AvaSource | { type: 'mcp'; options: { json: strin
 export type AnalysisOptions = {
   strategy?: AnalysisStrategyConfig;
   model?: string;
+  datasetIds?: string[];
 };
 
 export type SnippetSpec = ChartConfig;

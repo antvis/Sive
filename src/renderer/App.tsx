@@ -23,15 +23,16 @@ const RECENT_CONVERSATION_LIMIT = 5;
 
 type AnalysisSelection = {
   datasetId: string;
+  datasetIds: string[];
   chatId: string;
   draftId: string;
   saved: boolean;
 };
 
-const analysisSelection = (datasetId: string, conversationId?: string): AnalysisSelection => {
-  const chatId = conversationId ?? generateId();
-  const saved = conversationId !== undefined;
-  return { datasetId, chatId, draftId: chatId, saved };
+const analysisSelection = (datasetId: string, conversation?: Conversation): AnalysisSelection => {
+  const chatId = conversation?.id ?? generateId();
+  const datasetIds = conversation?.datasetIds ?? [datasetId];
+  return { datasetId, datasetIds, chatId, draftId: chatId, saved: !!conversation };
 };
 
 export default function App() {
@@ -139,19 +140,21 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
     return { conversationsByDataset, recentConversations };
   }, [datasets, conversations, pins]);
 
-  const openAnalysis = (datasetId: string, conversationId?: string) => {
-    setAnalysis(analysisSelection(datasetId, conversationId));
+  const openAnalysis = (datasetId: string, conversation?: Conversation) => {
+    if (!conversation || conversation.id !== activeConversationId) {
+      setAnalysis(analysisSelection(datasetId, conversation));
+    }
     setPage('analysis');
   };
 
-  const changeDraftDataset = (datasetId: string) => {
+  const changeDatasets = (datasetIds: string[]) => {
+    if (!analysis) return;
     // A chat ID can already be tied to a data source if saving the first message fails.
-    const chatId = generateId();
-    setAnalysis((current) =>
-      current && !current.saved && current.datasetId !== datasetId
-        ? { ...current, datasetId, chatId }
-        : current,
-    );
+    if (!analysis.saved && analysis.datasetId !== datasetIds[0]) {
+      setAnalysis({ ...analysis, datasetId: datasetIds[0], datasetIds, chatId: generateId() });
+    } else {
+      setAnalysis({ ...analysis, datasetIds });
+    }
   };
 
   const confirmConversation = useCallback((chatId: string) => {
@@ -188,8 +191,9 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
               <AnalysisPage
                 {...frame}
                 dataset={analysisDataset}
+                datasetIds={analysis.datasetIds}
                 datasets={datasets}
-                onDatasetChange={changeDraftDataset}
+                onDatasetChange={changeDatasets}
                 chatId={analysis.chatId}
                 draftId={analysis.draftId}
                 conversationId={activeConversationId}
@@ -204,14 +208,14 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
             )
           : undefined
       }
-      onConversationSelect={(conversation) => openAnalysis(conversation.datasetId, conversation.id)}
+      onConversationSelect={(conversation) => openAnalysis(conversation.datasetId, conversation)}
       onConversationCreate={openAnalysis}
       onConversationArchive={(conversation) => {
         removePin({ type: 'conversation', id: conversation.id });
         const next = conversationsByDataset
           .get(conversation.datasetId)
           ?.find((item) => item.id !== conversation.id);
-        const selection = analysisSelection(conversation.datasetId, next?.id);
+        const selection = analysisSelection(conversation.datasetId, next);
         setAnalysis((current) => (current?.chatId === conversation.id ? selection : current));
       }}
       onNavigate={setPage}
