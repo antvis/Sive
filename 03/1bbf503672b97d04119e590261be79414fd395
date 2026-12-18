@@ -1,0 +1,47 @@
+src/shared/i18n/en-US.ts
+  s_817f4b2756a135::t_cef3bd9b080e1b 614
+  s_817f4b2756a135::t_62f97812a5ad71 503
+src/renderer/pages/analysis/index.tsx
+  s_817f4b2756a135::t_62f97812a5ad71 17,62,232,236
+src/shared/i18n/zh-CN.ts
+  s_817f4b2756a135::t_62f97812a5ad71 484
+  s_817f4b2756a135::t_cef3bd9b080e1b 590
+src/renderer/components/chat/chat.tsx
+  s_817f4b2756a135::t_62f97812a5ad71 37,54,292
+src/renderer/components/chat/multimodal-input.tsx
+  s_817f4b2756a135::t_e30a755afd7e6a 144-145,176,182
+  s_817f4b2756a135::t_cef3bd9b080e1b 3,8,172-175,177,181,183-204
+  s_817f4b2756a135::t_62f97812a5ad71 28,48,178-179
+src/renderer/pages/settings/ModelSettings.tsx
+  s_817f4b2756a135::t_c8f44047b431fd 203,210,215
+  s_817f4b2756a135::t_48d538b06fc056 11,204-209,211-214,216-222
+  s_817f4b2756a135::t_62f97812a5ad71 70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "031bbf503672b97d04119e590261be79414fd395",
+  "prompts": {},
+  "sessions": {
+    "s_817f4b2756a135": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28872-2d65-77c1-a677-7257c5729c3c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_232d9bf0d17c2a": 1,
+    "t_30a4db9a409c44": 1,
+    "t_48d538b06fc056": 5,
+    "t_62f97812a5ad71": 4,
+    "t_65fcd3e0a9c364": 4,
+    "t_8aeb91d413b73e": 3,
+    "t_9150b42fd19c8c": 3,
+    "t_c8f44047b431fd": 5,
+    "t_cef3bd9b080e1b": 1,
+    "t_e30a755afd7e6a": 1
+  }
+}
