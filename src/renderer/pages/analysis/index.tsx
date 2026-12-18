@@ -1,7 +1,7 @@
 import { useI18n } from '../../i18n';
 import { PanelRightIcon } from 'lucide-react';
 import type { Snippet } from '@shared/api';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Group, Panel, usePanelRef } from 'react-resizable-panels';
 import type { AnalysisFrameProps } from '../../components/AppShell';
@@ -73,6 +73,19 @@ export function AnalysisPage({
   const capturingPreviewLayout = useRef(false);
   const rememberToggleFocus = usePanelToggleFocus(workspace, DATASET_PREVIEW_ID, datasetCollapsed);
   const { activeTabId, tabs, selectTab, openDataset, openResult, closeTab } = useAnalysisTabs(chatId);
+  const selected = useMemo(() => {
+    const byId = new Map(datasets.map((item) => [item.id, item]));
+    return datasetIds.map((id) => byId.get(id));
+  }, [datasets, datasetIds]);
+  const [preview, setPreview] = useState({ draftId, id: selected[0]?.id });
+  const available = selected.filter((item) => item && !item.fileUnavailable);
+  const previewDataset =
+    (draftId === preview.draftId && available.find((item) => item?.id === preview.id)) ||
+    available[0] ||
+    selected.find((item) => item !== undefined);
+  if (preview.draftId !== draftId || preview.id !== previewDataset?.id) {
+    setPreview({ draftId, id: previewDataset?.id });
+  }
 
   const restorePreview = useCallback(() => {
     const panel = previewPanel.current;
@@ -213,11 +226,13 @@ export function AnalysisPage({
                 conversationDatasetId={dataset.id}
                 datasetIds={datasetIds}
                 datasets={datasets}
+                selected={selected}
                 onDatasetChange={(ids) => {
                   onDatasetChange(ids);
-                  if (ids[0] !== datasetIds[0]) showDataset();
+                  if (datasetIds.length === 1 && ids[0] !== datasetIds[0]) showDataset();
                 }}
                 onOpenDatasetPreview={() => {
+                  setPreview({ draftId, id: datasetIds[0] });
                   if (datasetCollapsed) focusPreviewAfterOpening.current = true;
                   else previewFullscreenButton.current?.focus({ preventScroll: true });
                   showDataset();
@@ -263,7 +278,9 @@ export function AnalysisPage({
       >
         <ActiveModelContext value={activeModelId}>
           <AnalysisSidePanel
-            dataset={datasets.find(({ id }) => id === datasetIds[0]) ?? dataset}
+            dataset={previewDataset}
+            selected={selected}
+            onPreviewChange={(id) => setPreview({ draftId, id })}
             fullscreen={fullscreen}
             fullscreenButtonRef={previewFullscreenButton}
             collapsed={datasetCollapsed}

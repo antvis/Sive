@@ -865,6 +865,7 @@ export const enUS = {
   'sidePanel.actions.exitFullscreen': 'Exit side panel full screen',
   'sidePanel.actions.expand': 'Expand side panel',
   'sidePanel.actions.openDataPreview': 'Open data preview',
+  'sidePanel.actions.switchPreview': 'Switch preview data source',
   'sidePanel.regionLabel': 'Side panel',
   'sidePanel.resizeLabel': 'Resize conversation and side panel',
   'sidePanel.tabs.closeLabel': 'Close {0} tab',

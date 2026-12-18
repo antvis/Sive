@@ -24,6 +24,7 @@ type Props = {
   conversationDatasetId: string;
   datasetIds: string[];
   datasets: DatasetSummary[];
+  selected: (DatasetSummary | undefined)[];
   onDatasetChange: (ids: string[]) => void;
   onOpenDatasetPreview: () => void;
   toolbar: ReactNode;
@@ -41,6 +42,7 @@ export function Chat({
   conversationDatasetId,
   datasetIds,
   datasets,
+  selected,
   onDatasetChange,
   onOpenDatasetPreview,
   toolbar,
@@ -55,10 +57,6 @@ export function Chat({
 }: Props) {
   const i18n = useI18n();
   const [datasetId] = datasetIds;
-  const selected = useMemo(() => {
-    const byId = new Map(datasets.map((item) => [item.id, item]));
-    return datasetIds.map((id) => byId.get(id));
-  }, [datasets, datasetIds]);
   const [dataset] = selected;
   const multiSource = datasetIds.length > 1;
   const missingSource = selected.some((item) => !item);
