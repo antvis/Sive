@@ -54,6 +54,11 @@ export type AnalysisTrace = {
 
 type AnalysisToolResult = {
   result: AnalysisResponse | null;
+  /**
+   * Present when the analysis failed, so the model can read the failure
+   * reason from the tool output and self-correct on the next turn.
+   */
+  error?: string;
   trace?: AnalysisTrace;
 };
 
