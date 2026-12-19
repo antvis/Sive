@@ -14,7 +14,11 @@ import { i18n } from './i18n';
 const serverSchema = z.strictObject({
   command: z.string().trim().min(1).optional(),
   args: z.array(z.string()).optional(),
-  type: z.string().toLowerCase().optional(),
+  type: z
+    .preprocess(
+      (value) => (typeof value === 'string' ? value.trim().toLowerCase() : value),
+      z.enum(['sse', 'http', 'stdio']).optional(),
+    ),
   url: z.url({ protocol: /^https?$/ }).optional(),
   headers: z.record(z.string(), z.string()).optional(),
 });
@@ -24,7 +28,7 @@ const singleServerSchema = z
   .transform((servers) => Object.entries(servers))
   .refine((entries) => entries.length === 1);
 
-function parseConfig(json: string) {
+export function parseConfig(json: string) {
   if (typeof json !== 'string' || json.length > 65536) throw new Error(i18n('errors.mcp.config'));
   let input: unknown;
   try {
