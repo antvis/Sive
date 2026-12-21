@@ -9,6 +9,7 @@ import type { AnalysisToolOutput } from '@shared/analysis-trace';
 import { analysisStartSchema } from '@shared/api';
 import type { Preferences, SnippetContent } from '@shared/api';
 import { applyDatasetSemantic, createAnalysisTraceCollector } from '../util/ava';
+import { errorText } from '../util/error';
 import { localFilePath } from '../util/localFile';
 import { getTextFromLastUserMessage } from '../util/message';
 import { generateSnippet } from './snippet-agent';
@@ -104,6 +105,7 @@ export function createTools(
       inputSchema: analyzeInput,
       contextSchema: z.object({ strategy: analysisStartSchema.shape.strategy }),
       async execute({ query, dataId }, { toolCallId, context: { strategy } }) {
+        let failure: string | undefined;
         const options = {
           datasetId: dataset.id,
           datasetName: dataset.name,
@@ -123,12 +125,20 @@ export function createTools(
             }
             return ava.analyze(query, { strategy });
           })
-          .catch(() => null);
-        return { result, trace: collector.toJSON() };
+          .catch((error) => {
+            failure = errorText(error);
+            return null;
+          });
+        return failure
+          ? { result, error: failure, trace: collector.toJSON() }
+          : { result, trace: collector.toJSON() };
       },
       toModelOutput({ output, toolCallId }) {
         if (!isAnalysisToolResult(output) || output.result === null) {
-          return { type: 'error-text', value: '分析未完成。' };
+          return {
+            type: 'error-text',
+            value: output.error ? `分析未完成：${output.error}` : '分析未完成。',
+          };
         }
         return {
           type: 'json',
