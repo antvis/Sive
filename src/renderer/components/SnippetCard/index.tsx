@@ -1,6 +1,6 @@
 import { useI18n } from '../../i18n';
 import type { SnippetContent, SnippetUpdateInput } from '@shared/schema';
-import { PencilIcon, PinIcon, ShareIcon, Trash2Icon } from 'lucide-react';
+import { PencilIcon, PinIcon, ShareIcon, SparklesIcon, Trash2Icon } from 'lucide-react';
 import { useContext } from 'react';
 import { ChartThemeContext } from '../../theme';
 import { cn } from '../../lib/utils';
@@ -20,6 +20,7 @@ export type SnippetCardProps = {
   createdAt?: string;
   saved?: boolean;
   onSave?: () => Promise<void>;
+  onOptimize?: () => void;
   onUpdate?: (input: SnippetUpdateInput) => Promise<void>;
   onDelete?: () => void;
   onShare?: () => void;
@@ -45,6 +46,7 @@ export function SnippetCard({
   createdAt,
   saved,
   onSave,
+  onOptimize,
   onUpdate,
   onDelete,
   onShare,
@@ -57,7 +59,8 @@ export function SnippetCard({
   const Template = layoutComponents[layout.id];
   const card = useSnippetCard(data, layout.id, onUpdate, theme);
   const { editing, busy, run, startEditing } = card;
-  const showActions = mode !== 'export' && !editing && (onSave || onUpdate || onDelete || onShare);
+  const showActions =
+    mode !== 'export' && !editing && (onSave || onOptimize || onUpdate || onDelete || onShare);
   const saveLabel = saved
     ? i18n('snippet.status.saved')
     : busy
@@ -68,7 +71,11 @@ export function SnippetCard({
       className={cn(
         'group/snippet relative w-full min-w-0 [--accent:var(--client-accent)]',
         showActions &&
-          (onUpdate || onDelete || onShare ? '[&>article>header]:pr-36' : '[&>article>header]:pr-8'),
+          (onUpdate || onDelete || onShare
+            ? '[&>article>header]:pr-36'
+            : onOptimize
+              ? '[&>article>header]:pr-16'
+              : '[&>article>header]:pr-8'),
       )}
     >
       <ChartThemeContext value={theme ?? appTheme}>
@@ -126,6 +133,18 @@ export function SnippetCard({
               onClick={onDelete}
             >
               <Trash2Icon className="size-[14px]" aria-hidden />
+            </Button>
+          )}
+          {onOptimize && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={i18n('snippet.optimize.title')}
+              title={i18n('snippet.optimize.title')}
+              disabled={busy}
+              onClick={onOptimize}
+            >
+              <SparklesIcon className="size-[14px]" aria-hidden />
             </Button>
           )}
           {onSave && (
