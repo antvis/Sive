@@ -1,0 +1,53 @@
+site/style.css
+  s_54b9edc31a2f7f::t_1f27b4c2be4197 39
+  s_fbe742f5ff6f48::t_b981c120b7a339 1083
+  s_fbe742f5ff6f48::t_3942f70eff7a0c 585-587,861-863,1069-1075,1077-1078,1081-1082,1138-1140
+site/main.ts
+  s_54b9edc31a2f7f::t_1f27b4c2be4197 8,10
+  s_fbe742f5ff6f48::t_e8764dbc4388bd 86-88
+site/index.html
+  s_54b9edc31a2f7f::t_faaa27e95b1ddd 141
+  s_fbe742f5ff6f48::t_e8764dbc4388bd 12-15,86-91,130-131,137-138,165-166,170-171,190-191,195-196,215-216,220-221,240-241,245-247,273-274,280-281,317-318,323,333-334
+  s_fbe742f5ff6f48::t_52ba63b4b36f2f 17-18
+  s_fbe742f5ff6f48::t_b981c120b7a339 123-124
+  s_fbe742f5ff6f48::t_c0421ddf815598 94
+  s_54b9edc31a2f7f::t_0611c5fcbbb576 83,127,129,133-134,136,140
+  s_fbe742f5ff6f48::t_8f0f6c615eb548 2,8,11,16,24,28-32,71,84,92,95-96,105,109,113,117,120,126,128,132,135,139,149,158,168,179,193,204,218,229,243,255,266-268,271,275,278,282,285,287-292,298,309-311,314,316,321-322,324-325,327,331,336,339,343,345
+  s_54b9edc31a2f7f::t_1f27b4c2be4197 85
+site/installers.ts
+  s_fbe742f5ff6f48::t_9828695b9f89bc 42
+  s_fbe742f5ff6f48::t_8903504980d50f 40-41,43-44,51,58,61
+site/zh/index.html
+  s_fbe742f5ff6f48::t_e8764dbc4388bd 83-88
+  s_fbe742f5ff6f48::t_b981c120b7a339 120
+  s_fbe742f5ff6f48::t_8f0f6c615eb548 1-13,16-82,89-119,123-348
+  s_fbe742f5ff6f48::t_52ba63b4b36f2f 14-15
+  s_fbe742f5ff6f48::t_b311126afda559 121-122
+site/vite.config.ts
+  s_fbe742f5ff6f48::t_c0421ddf815598 2-9,14-20
+  s_fbe742f5ff6f48::t_9828695b9f89bc 1,12,36-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d9ecb80eedaf5d4ffa31d2b613389fffa995bf09",
+  "prompts": {},
+  "sessions": {
+    "s_54b9edc31a2f7f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24f81-209b-7573-a352-0a36377e7207",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    },
+    "s_fbe742f5ff6f48": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24fb8-e078-7ca0-8068-fd8514aafc5d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  }
+}

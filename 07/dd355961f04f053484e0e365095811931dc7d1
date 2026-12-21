@@ -1,0 +1,42 @@
+src/main/index.ts
+  s_c92635adb76916::t_f138948e125920 5,28-36
+electron.vite.config.ts
+  s_c92635adb76916::t_f138948e125920 43
+src/main/ai/agent.ts
+  s_c92635adb76916::t_f138948e125920 87
+README.md
+  s_c92635adb76916::t_f024c813417d48 116-117
+README.zh-CN.md
+  s_c92635adb76916::t_f024c813417d48 116-117
+tsconfig.node.json
+  s_c92635adb76916::t_23fbcd9522c2bb 6
+src/main/ai/snippet-agent.ts
+  s_c92635adb76916::t_f138948e125920 48
+.gitignore
+  s_c92635adb76916::t_f138948e125920 23
+package.json
+  s_c92635adb76916::t_f138948e125920 17,56
+src/main/ai/completions.ts
+  s_c92635adb76916::t_f138948e125920 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "07dd355961f04f053484e0e365095811931dc7d1",
+  "prompts": {},
+  "sessions": {
+    "s_c92635adb76916": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27ef8-9266-7693-87bd-30f51e3180c6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_23fbcd9522c2bb": 1,
+    "t_f024c813417d48": 2,
+    "t_f138948e125920": 1
+  }
+}
