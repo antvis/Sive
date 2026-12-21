@@ -1,5 +1,4 @@
 import { i18n } from '../../util/i18n';
-import { randomUUID } from 'node:crypto';
 import type { Repositories } from '../../db/repository';
 import type { DBConnection } from '../../db/repository/db-connection';
 import { required } from '../../util';
@@ -16,20 +15,6 @@ export class ConversationService {
 
   listArchived() {
     return this.repositories.conversations.listArchived();
-  }
-
-  create(datasetId: string) {
-    required(this.repositories.datasets.get(datasetId), i18n('errors.dataset.notFound'));
-    const now = new Date().toISOString();
-    return this.database.write(() =>
-      this.repositories.conversations.insert({
-        id: randomUUID(),
-        datasetId,
-        title: i18n('conversation.defaultTitle'),
-        createdAt: now,
-        updatedAt: now,
-      }),
-    );
   }
 
   rename(id: string, title: string) {

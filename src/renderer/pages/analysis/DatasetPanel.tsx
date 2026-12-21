@@ -213,11 +213,20 @@ function McpToolRow({
 
 type DatasetPanelProps = { dataset: DatasetSummary; visible: boolean };
 
-export function DatasetPanel(props: DatasetPanelProps) {
-  return props.dataset.sourceType === 'mcp' ? (
-    <McpToolsPanel {...props} />
-  ) : (
-    <TableDatasetPanel datasetId={props.dataset.id} />
+export function DatasetPanel({ dataset, visible, active }: DatasetPanelProps & { active: boolean }) {
+  // Load on first preview, then preserve this file's SQL and semantic drafts while switching.
+  const [visited, setVisited] = useState(active);
+  if (!visited && !active) return null;
+  if (!visited) setVisited(true);
+
+  return (
+    <div hidden={!active} className="h-full">
+      {dataset.sourceType === 'mcp' ? (
+        <McpToolsPanel dataset={dataset} visible={visible && active} />
+      ) : (
+        <TableDatasetPanel datasetId={dataset.id} />
+      )}
+    </div>
   );
 }
 

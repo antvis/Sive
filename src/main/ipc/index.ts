@@ -244,7 +244,7 @@ export function registerIpc(
 
   ipcMain.handle('analysisStart', async ({ sender }, input: AnalysisStartInput, subscriptionId: string) => {
     input = await analysisStartSchema.parseAsync(input);
-    await services.dataset.prepareOAuth(input.datasetId);
+    if (input.datasetIds.length === 1) await services.dataset.prepareOAuth(input.datasetIds[0]);
     const titleUpdate = services.analysis.start(
       input,
       services.model.getDefaultModelConfig(),

@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { WorkspaceState } from '../types';
 
-export type SidebarPin = { type: 'conversation' | 'dataset'; id: string };
-
 const STORAGE_KEY = 'sive.sidebar-pins';
 const LEGACY_CONVERSATIONS_KEY = 'sive.pinned-conversations';
 const LEGACY_DATASETS_KEY = 'sive.pinned-conversation-groups';
@@ -16,31 +14,17 @@ function readArray(key: string): unknown[] {
   }
 }
 
-function readPins(): SidebarPin[] {
+function readPins(): string[] {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    const pins =
-      saved !== null
-        ? readArray(STORAGE_KEY).filter(
-            (pin): pin is SidebarPin =>
-              typeof pin === 'object' &&
-              pin !== null &&
-              'type' in pin &&
-              (pin.type === 'conversation' || pin.type === 'dataset') &&
-              'id' in pin &&
-              typeof pin.id === 'string',
-          )
-        : [
-            ...readArray(LEGACY_CONVERSATIONS_KEY)
-              .filter((id): id is string => typeof id === 'string')
-              .map((id): SidebarPin => ({ type: 'conversation', id })),
-            ...readArray(LEGACY_DATASETS_KEY)
-              .filter((id): id is string => typeof id === 'string')
-              .map((id): SidebarPin => ({ type: 'dataset', id })),
-          ];
-    return pins.filter(
-      (pin, index) => pins.findIndex((item) => item.type === pin.type && item.id === pin.id) === index,
-    );
+    const ids =
+      localStorage.getItem(STORAGE_KEY) === null
+        ? readArray(LEGACY_CONVERSATIONS_KEY)
+        : readArray(STORAGE_KEY).map((pin) =>
+            typeof pin === 'object' && pin && 'type' in pin && pin.type === 'conversation' && 'id' in pin
+              ? pin.id
+              : pin,
+          );
+    return [...new Set(ids.filter((id): id is string => typeof id === 'string'))];
   } catch {
     return [];
   }
@@ -53,15 +37,8 @@ export function usePinnedConversations(state: WorkspaceState | null) {
     // Wait for the complete workspace before discarding archived or deleted items.
     if (!state) return;
 
-    const datasetIds = new Set(state.datasets.map((dataset) => dataset.id));
-    const conversationIds = new Set(
-      state.conversations
-        .filter((conversation) => !conversation.archivedAt && datasetIds.has(conversation.datasetId))
-        .map((conversation) => conversation.id),
-    );
-    const validPins = pins.filter((pin) =>
-      (pin.type === 'dataset' ? datasetIds : conversationIds).has(pin.id),
-    );
+    const conversationIds = new Set(state.conversations.map((item) => item.id));
+    const validPins = pins.filter((id) => conversationIds.has(id));
     if (validPins.length !== pins.length) {
       setPins(validPins);
       return;
@@ -76,16 +53,7 @@ export function usePinnedConversations(state: WorkspaceState | null) {
     }
   }, [pins, state]);
 
-  const togglePin = (pin: SidebarPin) => {
-    setPins((current) => {
-      const remaining = current.filter((item) => item.type !== pin.type || item.id !== pin.id);
-      return remaining.length === current.length ? [pin, ...current] : remaining;
-    });
-  };
-
-  const removePin = (pin: SidebarPin) => {
-    setPins((current) => current.filter((item) => item.type !== pin.type || item.id !== pin.id));
-  };
-
-  return { pins, togglePin, removePin };
+  const togglePin = (id: string) =>
+    setPins((current) => (current.includes(id) ? current.filter((item) => item !== id) : [id, ...current]));
+  return { pins, togglePin };
 }

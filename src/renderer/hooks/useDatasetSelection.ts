@@ -1,0 +1,41 @@
+import { useCallback, useMemo, useState } from 'react';
+import type { DatasetSummary } from '../types';
+
+export function useDatasetSelection(datasets: DatasetSummary[], initialIds: string[]) {
+  const [lastSelection, restore] = useState(initialIds);
+  // An empty draft explicitly clears the inherited selection.
+  const [draft, setDraft] = useState<string[]>();
+  const datasetIds = draft ?? lastSelection;
+  const byId = useMemo(() => new Map(datasets.map((item) => [item.id, item])), [datasets]);
+  const selected = datasetIds.map((id) => byId.get(id));
+  const files = selected.flatMap((item) => item?.fileGroupId ?? []);
+  const [previewId, setPreviewId] = useState<string>();
+  const available = selected.filter((item) => item && !item.fileUnavailable);
+  const preview = available.find((item) => item?.id === previewId) ?? available[0] ?? selected.find(Boolean);
+
+  const change = (ids: string[]) => {
+    setDraft(ids);
+    if (previewId && !ids.includes(previewId)) setPreviewId(undefined);
+  };
+
+  const commit = useCallback((ids: string[]) => {
+    restore(ids);
+    setDraft(undefined);
+  }, []);
+
+  return {
+    datasets,
+    byId,
+    datasetIds,
+    selected,
+    preview,
+    setPreviewId,
+    editing: draft !== undefined,
+    duplicate: new Set(files).size !== files.length,
+    change,
+    restore,
+    commit,
+  };
+}
+
+export type DatasetSelection = ReturnType<typeof useDatasetSelection>;

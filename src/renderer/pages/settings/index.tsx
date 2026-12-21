@@ -188,9 +188,7 @@ function SettingsContent({ state }: { state: WorkspaceState }) {
           )}
           {section === 'analysis' && <AnalysisSettings preferences={state.preferences} />}
           {section === 'storage' && <StorageSettings />}
-          {section === 'archived' && (
-            <ArchivedConversations conversations={state.archivedConversations} datasets={state.datasets} />
-          )}
+          {section === 'archived' && <ArchivedConversations conversations={state.archivedConversations} />}
           {section === 'privacy' && <PrivacySettings preferences={state.preferences} />}
           {section === 'about' && <AboutSettings preferences={state.preferences} />}
         </div>

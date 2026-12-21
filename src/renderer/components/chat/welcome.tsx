@@ -5,7 +5,7 @@ import { cn } from '../../lib/utils';
 import { DataSourceLogo } from '../DataSourceLogo';
 
 type ChatWelcomeHeaderProps = {
-  datasetName: string;
+  datasetName?: string;
   datasetSourceType: string;
   onOpenDatasetPreview: () => void;
   showModelNotice: boolean;
@@ -29,28 +29,34 @@ export function ChatWelcomeHeader({
         data-draft-slide
         className="flex max-w-full items-center text-[1.77rem]/[1.35] font-[650] tracking-[-0.025em] text-[light-dark(#0e1a2b,var(--ink))]"
       >
-        <span className="shrink-0">{i18n('chat.askPrefix')}</span>
-        <button
-          type="button"
-          title={i18n('chat.welcome.previewDataset', [datasetName])}
-          className={cn(
-            'mx-[3px] inline-flex min-w-0 items-center gap-[6px] rounded-lg border border-[light-dark(#dbefff,#355876)] py-px ps-[6px] pe-[10px] text-left',
-            'bg-linear-to-b from-surface to-[light-dark(#f0f9ff,#223648)] text-accent shadow-[0_2px_6px_-3px_#259de84d]',
-            'hover:border-[light-dark(#bfe3ff,#5687a8)] hover:shadow-[0_8px_16px_-8px_#259de880] focus-visible:outline-2 focus-visible:outline-offset-2',
-            'motion-safe:transition-[translate,rotate,border-color,box-shadow] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.22,1,.36,1)] motion-safe:hover:-translate-y-[2px] motion-safe:hover:-rotate-1',
-          )}
-          onClick={onOpenDatasetPreview}
-        >
-          <DataSourceLogo type={datasetSourceType} size={18} />
-          <span className="min-w-0 truncate">{datasetName}</span>
-        </button>
-        <span className="shrink-0">{i18n('chat.askSuffix')}</span>
+        {datasetName ? (
+          <>
+            <span className="shrink-0">{i18n('chat.askPrefix')}</span>
+            <button
+              type="button"
+              title={i18n('chat.welcome.previewDataset', [datasetName])}
+              className={cn(
+                'mx-[3px] inline-flex min-w-0 items-center gap-[6px] rounded-lg border border-[light-dark(#dbefff,#355876)] py-px ps-[6px] pe-[10px] text-left',
+                'bg-linear-to-b from-surface to-[light-dark(#f0f9ff,#223648)] text-accent shadow-[0_2px_6px_-3px_#259de84d]',
+                'hover:border-[light-dark(#bfe3ff,#5687a8)] hover:shadow-[0_8px_16px_-8px_#259de880] focus-visible:outline-2 focus-visible:outline-offset-2',
+                'motion-safe:transition-[translate,rotate,border-color,box-shadow] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.22,1,.36,1)] motion-safe:hover:-translate-y-[2px] motion-safe:hover:-rotate-1',
+              )}
+              onClick={onOpenDatasetPreview}
+            >
+              <DataSourceLogo type={datasetSourceType} size={18} />
+              <span className="min-w-0 truncate">{datasetName}</span>
+            </button>
+            <span className="shrink-0">{i18n('chat.askSuffix')}</span>
+          </>
+        ) : (
+          i18n('chat.input.defaultPlaceholder')
+        )}
       </h1>
       <p
         data-draft-slide
         className="mt-[8px] min-h-[3lh] text-[1.04rem]/[1.55] font-light text-[light-dark(#687589,var(--muted-foreground))]"
       >
-        {i18n('chat.welcome.description')}
+        {i18n(datasetName ? 'chat.welcome.description' : 'chat.welcome.general')}
       </p>
       {showModelNotice && (
         <p data-draft-slide className="mt-3 text-sm text-muted-foreground">

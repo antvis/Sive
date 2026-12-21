@@ -19,8 +19,46 @@ describe('database migrations', () => {
   it('sets the schema version when creating a database', () => {
     const client = testDb.database.connection.$client;
 
-    expect(client.pragma('user_version', { simple: true })).toBe(3);
+    expect(client.pragma('user_version', { simple: true })).toBe(4);
     expect(client.prepare('SELECT theme_id, tool_call_id FROM snippets').columns()).toHaveLength(2);
+  });
+
+  it('upgrades v3 conversations and preserves the selected files when reopening v4', () => {
+    const client = testDb.database.connection.$client;
+    client.exec('DROP TABLE conversations');
+    initializeWorkspace(client);
+    client.exec(`
+      INSERT INTO conversations (id, dataset_id, title, created_at, updated_at)
+      VALUES ('c', 'a', 'Title', 'created', 'updated');
+      INSERT INTO messages (id, conversation_id, sequence, role, parts, analysis_options, created_at, updated_at)
+      VALUES ('q', 'c', 0, 'user', '[]', '{"model":"test"}', 'created', 'updated'),
+             ('r', 'c', 1, 'assistant', '[]', '{}', 'created', 'updated');
+      PRAGMA user_version = 3;
+    `);
+
+    migrateDatabase(client);
+    expect(client.pragma('user_version', { simple: true })).toBe(4);
+    expect(
+      client
+        .prepare('SELECT * FROM conversations')
+        .columns()
+        .map(({ name }) => name),
+    ).not.toContain('dataset_id');
+    expect(client.pragma('table_info(conversations)')).not.toContainEqual(
+      expect.objectContaining({ name: 'dataset_ids' }),
+    );
+    expect(
+      client.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'idx_conversations_dataset'").get(),
+    ).toBeUndefined();
+
+    migrateDatabase(client);
+    expect(
+      client
+        .prepare('SELECT analysis_options FROM messages ORDER BY sequence')
+        .pluck()
+        .all()
+        .map((value) => JSON.parse(String(value))),
+    ).toEqual([{ model: 'test', datasetIds: ['a'] }, {}]);
   });
 
   it.each([
@@ -31,7 +69,7 @@ describe('database migrations', () => {
     'links a v2 snippet to the matching chart after editing and reopening: $spec',
     async ({ spec, other, trace }) => {
       const client = testDb.database.connection.$client;
-      client.exec('DROP TABLE snippets');
+      client.exec('DROP TABLE snippets; DROP TABLE conversations');
       initializeWorkspace(client);
       addSnippetThemeId(client);
       client.pragma('user_version = 2');
@@ -92,7 +130,9 @@ describe('database migrations', () => {
 
   it('rolls back schema changes and leaves the version unchanged when an upgrade fails', async () => {
     const client = testDb.database.connection.$client;
-    client.exec('DROP TABLE sql_collections; ALTER TABLE datasets DROP COLUMN semantic');
+    client.exec(
+      'DROP TABLE sql_collections; DROP TABLE conversations; ALTER TABLE datasets DROP COLUMN semantic',
+    );
     client.pragma('user_version = 0');
 
     await expect(DBConnection.connect(dirname(client.name))).rejects.toThrow('no such column: semantic');

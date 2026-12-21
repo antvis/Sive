@@ -1,5 +1,6 @@
 import { i18n } from '../../util/i18n';
 import { getMessages } from '@shared/i18n';
+import { sameDatasetSelection } from '@shared/dataSource';
 import { isTextUIPart } from 'ai';
 import type { UIMessageChunk } from 'ai';
 import { isAnalysisToolResult } from '@shared/analysis-trace';
@@ -27,7 +28,7 @@ import { errorDetails } from '../../util/log';
 type Emit = (chunk: AnalysisStreamChunk) => void;
 
 type AnalysisTask = {
-  datasetId: string;
+  datasetIds: string[];
   controller: AbortController;
   messageId: string;
   chunks: UIMessageChunk[];
@@ -35,11 +36,11 @@ type AnalysisTask = {
 };
 
 export class AnalysisService {
-  // Reuse each conversation's agent until its model, engine configuration or output language changes.
+  // A selection's order determines its DuckDB namespaces.
   private agents = new Map<
     string,
     {
-      dataset: Pick<DatasetRow, 'id' | 'name'>;
+      datasetIds: string[];
       engineKey: string;
       modelKey: string;
       language: Preferences['language'];
@@ -62,7 +63,7 @@ export class AnalysisService {
 
   async beginDatasetUpdate(datasetId: string) {
     if (this.updatingDatasets.has(datasetId)) throw new Error(i18n('errors.dataset.updateInProgress'));
-    if ([...this.tasks.values()].some((task) => task.datasetId === datasetId))
+    if ([...this.tasks.values()].some((task) => task.datasetIds.includes(datasetId)))
       throw new Error(i18n('errors.dataset.analysisInProgress'));
     this.updatingDatasets.add(datasetId);
     try {
@@ -78,18 +79,30 @@ export class AnalysisService {
   }
 
   private async disposeDatasetAgents(datasetId: string) {
-    const entries = [...this.agents.entries()].filter(([, entry]) => entry.dataset.id === datasetId);
+    const entries = [...this.agents.entries()].filter(([, entry]) => entry.datasetIds.includes(datasetId));
     for (const [id] of entries) this.agents.delete(id);
     const results = await Promise.allSettled(entries.map(async ([, entry]) => (await entry.agent).dispose()));
     const failed = results.find((result) => result.status === 'rejected');
     if (failed) throw failed.reason;
   }
 
-  getMessages(conversationId: string): ChatMessage[] {
+  getMessages(conversationId: string, selection?: string[]): ChatMessage[] {
     required(this.repositories.conversations.get(conversationId), i18n('errors.conversation.notFound'));
-    return this.repositories.messages
-      .listByConversationId(conversationId)
-      .map(({ id, role, parts, createdAt }) => ({ id, role, parts, metadata: { createdAt } }));
+    const messages = this.repositories.messages.listByConversationId(conversationId);
+    const history: ChatMessage[] = [];
+    // Replies inherit the preceding question's ordered selection.
+    let includeTools = false;
+    for (const { id, role, parts, createdAt, analysisOptions } of messages) {
+      let datasetIds: string[] | undefined;
+      if (role === 'user') {
+        datasetIds = analysisOptions.datasetIds;
+        includeTools = !!selection?.length && sameDatasetSelection(selection, datasetIds);
+      }
+      const visible = !selection || includeTools ? parts : parts.filter(isTextUIPart);
+      if (!selection || visible.length)
+        history.push({ id, role, parts: visible, metadata: { createdAt, datasetIds } });
+    }
+    return history;
   }
 
   getActivities() {
@@ -117,26 +130,31 @@ export class AnalysisService {
       .join('')
       .trim();
     if (!question) throw new Error(i18n('errors.analysis.questionRequired'));
-    if (this.updatingDatasets.has(input.datasetId)) throw new Error(i18n('errors.dataset.updateInProgress'));
-    const dataset = required(
-      this.repositories.datasets.get(input.datasetId),
-      i18n('errors.dataset.notFound'),
-    );
+    const { datasetIds } = input;
+    const datasets = datasetIds.map((id) => {
+      if (this.updatingDatasets.has(id)) throw new Error(i18n('errors.dataset.updateInProgress'));
+      return required(this.repositories.datasets.get(id), i18n('errors.dataset.notFound'));
+    });
+    if (datasets.length > 1) {
+      const paths = datasets.map(({ sourceConfig }) => localFilePath(sourceConfig));
+      if (paths.some((file) => !file) || new Set(paths).size !== paths.length) {
+        throw new Error(i18n('errors.analysis.localSourcesRequired'));
+      }
+    }
     if (this.tasks.has(input.chatId)) throw new Error(i18n('errors.analysis.alreadyRunning'));
     const now = new Date().toISOString();
-    const analysisOptions = { strategy: input.strategy, model: model.model };
+    const analysisOptions: AnalysisOptions = { model: model.model };
+    if (datasets.length) analysisOptions.strategy = input.strategy;
     const { conversation, shouldName } = this.database.write(() => {
       const existing = this.repositories.conversations.get(input.chatId);
       const conversation =
         existing ??
         this.repositories.conversations.insert({
           id: input.chatId,
-          datasetId: dataset.id,
           title: question,
           createdAt: now,
           updatedAt: now,
         });
-      if (conversation.datasetId !== dataset.id) throw new Error(i18n('errors.conversation.datasetMismatch'));
 
       const sequence = this.repositories.messages.nextSequence(conversation.id);
       const needsInitialTitle =
@@ -149,7 +167,7 @@ export class AnalysisService {
         sequence,
         role: 'user',
         parts: input.message.parts,
-        analysisOptions,
+        analysisOptions: { ...analysisOptions, datasetIds },
         createdAt: now,
         updatedAt: now,
       });
@@ -161,10 +179,10 @@ export class AnalysisService {
       }
       return { conversation, shouldName: !existing || needsInitialTitle };
     });
-    const agent = this.getAgent(conversation.id, model, dataset, preferences.engine, preferences.language);
+    const agent = this.getAgent(conversation.id, model, datasets, preferences.engine, preferences.language);
     const controller = new AbortController();
     const task: AnalysisTask = {
-      datasetId: dataset.id,
+      datasetIds,
       controller,
       messageId: input.message.id,
       chunks: [],
@@ -176,13 +194,13 @@ export class AnalysisService {
       conversation.id,
       agent,
       analysisOptions,
-      preferences.agent,
+      { ...preferences.agent, strategy: input.strategy },
       controller,
       (chunk) => {
         if (chunk) task.chunks.push(chunk);
         task.emit(chunk);
       },
-      dataset,
+      datasets,
     );
 
     if (shouldName) return this.nameConversation(conversation.id, question, model, preferences.language);
@@ -224,13 +242,18 @@ export class AnalysisService {
   private getAgent(
     conversationId: string,
     model: ModelConfig,
-    dataset: DatasetRow,
+    datasets: DatasetRow[],
     engine: DuckDBEngineConfig,
     language: Preferences['language'],
   ): Promise<AnalysisAgent> {
+    const [dataset] = datasets;
     const credentialKey =
-      dataset.sourceConfig.type === 'supabase' ? dataset.sourceConfig.options.accessToken : '';
-    const engineKey = JSON.stringify([engine, credentialKey]);
+      dataset?.sourceConfig.type === 'supabase' ? dataset.sourceConfig.options.accessToken : '';
+    const engineKey = JSON.stringify([
+      engine,
+      credentialKey,
+      datasets.map(({ id, updatedAt }) => [id, updatedAt]),
+    ]);
     const modelKey = JSON.stringify([model.baseURL, model.model, model.apiKey]);
     const existing = this.agents.get(conversationId);
     if (existing?.engineKey === engineKey && existing.modelKey === modelKey && existing.language === language)
@@ -240,35 +263,45 @@ export class AnalysisService {
       void existing.agent.then((agent) => agent.dispose()).catch(() => {});
     }
 
-    const agent = createAnalysisAgent({ context: { dataset }, model, engine, language }).catch((error) => {
+    const agent = createAnalysisAgent({ datasets, model, engine, language }).catch((error) => {
       this.agents.delete(conversationId);
       throw error;
     });
-    this.agents.set(conversationId, { dataset, engineKey, modelKey, language, agent });
+    this.agents.set(conversationId, {
+      datasetIds: datasets.map(({ id }) => id),
+      engineKey,
+      modelKey,
+      language,
+      agent,
+    });
     return agent;
   }
 
   private async run(
     conversationId: string,
     agentPromise: Promise<AnalysisAgent>,
-    analysisOptions: Required<AnalysisOptions>,
-    agentConfig: Preferences['agent'],
+    analysisOptions: AnalysisOptions,
+    agentConfig: Preferences['agent'] & Pick<AnalysisStartInput, 'strategy'>,
     controller: AbortController,
     emit: (chunk: UIMessageChunk | null) => void,
-    dataset: DatasetRow,
+    datasets: DatasetRow[],
   ) {
     let terminal: Extract<UIMessageChunk, { type: 'error' | 'abort' }> | undefined;
     try {
       const agent = await agentPromise;
-      const file = localFilePath(dataset.sourceConfig);
-      if (file) await checkLocalFile(file);
+      for (const { sourceConfig } of datasets) {
+        const file = localFilePath(sourceConfig);
+        if (file) await checkLocalFile(file);
+      }
       controller.signal.throwIfAborted();
       const createdAt = new Date().toISOString();
       const stream = await agent.stream({
-        messages: this.getMessages(conversationId),
-        disabledMcpTools: dataset.extras?.disabledMcpTools,
+        messages: this.getMessages(
+          conversationId,
+          datasets.map(({ id }) => id),
+        ),
+        disabledMcpTools: datasets[0]?.extras?.disabledMcpTools,
         createdAt,
-        toolOptions: { strategy: analysisOptions.strategy },
         agent: agentConfig,
         abortSignal: controller.signal,
         onEnd: ({ responseMessage, outcome, isAborted }) => {
@@ -295,7 +328,7 @@ export class AnalysisService {
                 createdAt,
                 updatedAt: new Date().toISOString(),
               });
-              this.repositories.conversations.update(conversationId, {});
+              this.repositories.conversations.update(conversationId, { updatedAt: new Date().toISOString() });
             });
           }
           if (cancelled) return;

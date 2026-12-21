@@ -1,5 +1,5 @@
 import { useI18n } from '../../i18n';
-import type { ChatMessage, Snippet } from '@shared/api';
+import type { ChatMessage, DatasetSummary, Snippet } from '@shared/api';
 import { LoaderCircleIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { Conversation, ConversationContent, ConversationScrollButton } from '../ai-elements/conversation';
@@ -8,13 +8,14 @@ import { getMessagesForDisplay } from './util';
 
 type Props = {
   messages: ChatMessage[];
+  datasetsById: ReadonlyMap<string, DatasetSummary>;
   snippets: Snippet[];
   historyLoading: boolean;
   isStreaming: boolean;
   error?: string;
 };
 
-export function Messages({ messages, snippets, historyLoading, isStreaming, error }: Props) {
+export function Messages({ messages, datasetsById, snippets, historyLoading, isStreaming, error }: Props) {
   const i18n = useI18n();
   const latestMessage = messages.at(-1);
   const displayMessages = useMemo(() => getMessagesForDisplay(messages), [messages]);
@@ -34,6 +35,7 @@ export function Messages({ messages, snippets, historyLoading, isStreaming, erro
           displayMessages.map((message) => (
             <PreviewMessage
               key={message.id}
+              datasetsById={datasetsById}
               message={message}
               snippets={snippets}
               isStreaming={isStreaming && message.id === latestMessage?.id}

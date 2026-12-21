@@ -104,7 +104,7 @@ export function ConnectionDialog({
         setTested(true);
       } else {
         const saved = await window.workbench.datasetSave(name, config, datasetId, authSessionId);
-        if (saved) cacheMcpTools(saved);
+        if (config.type === 'mcp') cacheMcpTools(saved);
         toast.success(
           datasetId
             ? i18n('connections.notifications.updated', [label])

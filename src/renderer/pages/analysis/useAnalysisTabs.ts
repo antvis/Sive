@@ -6,18 +6,25 @@ const datasetTab = { id: 'dataset-preview', kind: 'dataset' } as const;
 export type AnalysisTab = typeof datasetTab | (ToolPreviewTab & { kind: 'result' });
 
 type TabSelection = {
-  chatId: string;
+  hasSources: boolean;
   activeTabId: string;
   tabs: AnalysisTab[];
 };
 
-const initialTabs = { activeTabId: datasetTab.id, tabs: [datasetTab] };
+function initialTabs(hasSources: boolean): TabSelection {
+  return { hasSources, activeTabId: hasSources ? datasetTab.id : '', tabs: hasSources ? [datasetTab] : [] };
+}
 
-export function useAnalysisTabs(chatId: string) {
-  const [selection, setSelection] = useState<TabSelection>({ chatId, ...initialTabs });
-
-  if (selection.chatId !== chatId) {
-    setSelection({ chatId, ...initialTabs });
+export function useAnalysisTabs(hasSources: boolean) {
+  const [selection, setSelection] = useState(() => initialTabs(hasSources));
+  if (selection.hasSources !== hasSources) {
+    const results = selection.tabs.filter((tab) => tab.kind === 'result');
+    const activeResult = results.find((tab) => tab.id === selection.activeTabId);
+    setSelection({
+      hasSources,
+      tabs: hasSources ? [datasetTab, ...results] : results,
+      activeTabId: activeResult?.id ?? (hasSources ? datasetTab.id : (results[0]?.id ?? '')),
+    });
   }
 
   const selectTab = (id: string) => setSelection((current) => ({ ...current, activeTabId: id }));

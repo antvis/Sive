@@ -1,8 +1,10 @@
 import { useI18n } from '../../i18n';
+import { datasetLabel } from '@shared/dataSource';
 import { Tabs, TabsContent } from '../../components/ui/tabs';
 import clsx from 'clsx';
 import {
   ChartNoAxesCombinedIcon,
+  ChevronDownIcon,
   Maximize2Icon,
   Minimize2Icon,
   PanelRightIcon,
@@ -13,6 +15,13 @@ import type { RefObject } from 'react';
 import { DataSourceLogo } from '../../components/DataSourceLogo';
 import { AnalyzeTool } from '../../components/chat/tools/analyze';
 import { Button } from '../../components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '../../components/ui/dropdown-menu';
 import { PanelTabList } from '../../components/ui/panel-tabs';
 import type { DatasetSummary } from '../../types';
 import { DatasetPanel } from './DatasetPanel';
@@ -21,7 +30,9 @@ import type { AnalysisTab } from './useAnalysisTabs';
 export const DATASET_PREVIEW_ID = 'dataset';
 
 type Props = {
-  dataset: DatasetSummary;
+  dataset: DatasetSummary | undefined;
+  selected: (DatasetSummary | undefined)[];
+  onPreviewChange: (id: string) => void;
   fullscreen: boolean;
   fullscreenButtonRef: RefObject<HTMLButtonElement | null>;
   collapsed: boolean;
@@ -36,6 +47,8 @@ type Props = {
 
 export function AnalysisSidePanel({
   dataset,
+  selected,
+  onPreviewChange,
   fullscreen,
   fullscreenButtonRef,
   collapsed,
@@ -49,7 +62,9 @@ export function AnalysisSidePanel({
 }: Props) {
   const i18n = useI18n();
   const visible = !collapsed || fullscreen;
-  const hasDataset = tabs.some((tab) => tab.kind === 'dataset');
+  const datasetTab = tabs.find((tab) => tab.kind === 'dataset');
+  const multiSource = selected.length > 1;
+  const datasetName = dataset?.name ?? i18n('errors.dataset.notFound');
   const FullscreenIcon = fullscreen ? Minimize2Icon : Maximize2Icon;
   const fullscreenLabel = fullscreen
     ? i18n('sidePanel.actions.exitFullscreen')
@@ -109,6 +124,45 @@ export function AnalysisSidePanel({
     return () => window.removeEventListener('keydown', keydown);
   }, []);
 
+  const switchPreview = multiSource && datasetTab && (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          className="hover:bg-ink/5"
+          aria-label={i18n('sidePanel.actions.switchPreview')}
+          title={i18n('sidePanel.actions.switchPreview')}
+        >
+          <ChevronDownIcon className="size-3.5" aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center" className="w-max max-w-72">
+        <DropdownMenuRadioGroup
+          value={dataset?.id}
+          onValueChange={(id) => {
+            onPreviewChange(id);
+            onTabChange(datasetTab.id);
+          }}
+        >
+          {selected.map((item, index) => (
+            <DropdownMenuRadioItem
+              key={item?.id ?? index}
+              value={item?.id ?? ''}
+              disabled={!item || item.fileUnavailable}
+            >
+              <span className="text-xs text-muted-foreground">{datasetLabel(index)}</span>
+              {item && <DataSourceLogo type={item.sourceType} localFile={item.localFile} size={14} />}
+              <span className="truncate" title={item?.name}>
+                {item?.name ?? i18n('errors.dataset.notFound')}
+              </span>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
   return (
     <Tabs asChild value={activeTabId} onValueChange={onTabChange}>
       <section
@@ -136,8 +190,14 @@ export function AnalysisSidePanel({
               tab.kind === 'dataset'
                 ? {
                     id: tab.id,
-                    title: dataset.name,
-                    icon: <DataSourceLogo type={dataset.sourceType} size={14} />,
+                    title:
+                      multiSource && dataset
+                        ? `${datasetLabel(selected.indexOf(dataset))} ${datasetName}`
+                        : datasetName,
+                    icon: dataset && (
+                      <DataSourceLogo type={dataset.sourceType} localFile={dataset.localFile} size={14} />
+                    ),
+                    action: switchPreview,
                   }
                 : { ...tab, icon: <ChartNoAxesCombinedIcon size={14} className="shrink-0" aria-hidden /> },
             )}
@@ -146,7 +206,7 @@ export function AnalysisSidePanel({
             className="flex-1"
             onClose={onTabClose}
           />
-          {!hasDataset && !!tabs.length && (
+          {dataset && !datasetTab && !!tabs.length && (
             <Button
               variant="ghost"
               size="icon-sm"
@@ -198,10 +258,24 @@ export function AnalysisSidePanel({
                 : 'overflow-auto p-4 text-sm text-foreground [&_code]:font-chat-mono [&_pre]:font-chat-mono',
             )}
           >
-            {tab.kind === 'dataset' ? (
-              <DatasetPanel key={dataset.id} dataset={dataset} visible={visible && tab.id === activeTabId} />
-            ) : (
+            {tab.kind === 'result' ? (
               <AnalyzeTool call={tab.call} sidePanel />
+            ) : dataset ? (
+              selected.map(
+                (item) =>
+                  item && (
+                    <DatasetPanel
+                      key={item.id}
+                      dataset={item}
+                      active={item.id === dataset.id}
+                      visible={visible && tab.id === activeTabId}
+                    />
+                  ),
+              )
+            ) : (
+              <div role="alert" className="grid h-full place-items-center p-6 text-center text-danger">
+                {i18n('errors.dataset.notFound')}
+              </div>
             )}
           </TabsContent>
         ))}

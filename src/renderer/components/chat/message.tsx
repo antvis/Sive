@@ -4,7 +4,8 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { isTextUIPart, isToolUIPart } from 'ai';
 import { Message, MessageContent, MessageResponse } from '../ai-elements/message';
 import { Button } from '../ui/button';
-import type { ChatMessage, Snippet } from '@shared/api';
+import type { ChatMessage, DatasetSummary, Snippet } from '@shared/api';
+import { DataSourceLogo } from '../DataSourceLogo';
 import { MessageActions } from './message-actions';
 import { ChatToolCall } from './tools';
 import { getTextFromUIMessage } from './util';
@@ -45,7 +46,16 @@ function StreamContent({
   );
 }
 
-function UserMessageContent({ text }: { text: string }) {
+type MessageSources = ReadonlyMap<string, DatasetSummary>;
+
+function UserMessageContent({
+  message,
+  datasetsById,
+}: {
+  message: ChatMessage;
+  datasetsById: MessageSources;
+}) {
+  const text = getTextFromUIMessage(message);
   const i18n = useI18n();
   const contentId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
@@ -71,7 +81,24 @@ function UserMessageContent({ text }: { text: string }) {
     <>
       <div id={contentId} className={expanded ? undefined : 'max-h-[6lh] overflow-hidden'}>
         <div ref={contentRef} onFocusCapture={() => setExpanded(true)}>
-          <MessageResponse>{text}</MessageResponse>
+          {message.metadata?.datasetIds?.length === 0 && (
+            <span className="me-1.5 text-sm text-muted-foreground">{i18n('chat.cleared')}</span>
+          )}
+          {message.metadata?.datasetIds?.map((id) => {
+            const item = datasetsById.get(id);
+            const name = item?.name ?? i18n('datasets.notifications.deleted');
+            return (
+              <span
+                key={id}
+                title={name}
+                className="me-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-foreground/10 px-2 py-0.5 align-middle text-sm leading-tight"
+              >
+                {item && <DataSourceLogo type={item.sourceType} localFile={item.localFile} size={14} />}
+                <span className="truncate">{name}</span>
+              </span>
+            );
+          })}
+          <MessageResponse className="inline [&>p:first-child]:inline">{text}</MessageResponse>
         </div>
       </div>
       {overflowing && (
@@ -93,10 +120,12 @@ function UserMessageContent({ text }: { text: string }) {
 
 export function PreviewMessage({
   message,
+  datasetsById,
   snippets,
   isStreaming = false,
 }: {
   message: ChatMessage;
+  datasetsById: MessageSources;
   snippets: Snippet[];
   isStreaming?: boolean;
 }) {
@@ -114,12 +143,12 @@ export function PreviewMessage({
           className={cn(
             'leading-[1.6] text-foreground',
             isUser
-              ? 'w-fit max-w-[min(88%,56ch)] overflow-hidden wrap-anywhere rounded-2xl rounded-br-sm bg-workspace-control px-4 py-2.5'
+              ? 'w-fit max-w-[88%] overflow-hidden wrap-anywhere rounded-2xl rounded-br-sm bg-workspace-control px-4 py-2.5'
               : 'min-w-0 flex-1',
           )}
         >
           {isUser ? (
-            <UserMessageContent text={getTextFromUIMessage(message)} />
+            <UserMessageContent message={message} datasetsById={datasetsById} />
           ) : (
             <StreamContent
               parts={parts}

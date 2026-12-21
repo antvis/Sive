@@ -9,7 +9,7 @@ export class IpcChatTransport implements ChatTransport<ChatMessage> {
   private readonly stopByChat = new Map<string, () => void>();
 
   constructor(
-    private onConversationChange: (id: string) => void,
+    private onAccepted: (id: string, datasetIds: string[]) => void,
     private onError: (error: unknown) => void,
   ) {}
 
@@ -30,7 +30,7 @@ export class IpcChatTransport implements ChatTransport<ChatMessage> {
     const input = await analysisStartSchema.parseAsync({ ...body, chatId, message: messages.at(-1) });
     const { stream } = this.subscribe(chatId, abortSignal, async (subscriptionId) => {
       await window.workbench.analysisStart(input, subscriptionId);
-      if (!abortSignal?.aborted) this.onConversationChange(chatId);
+      if (!abortSignal?.aborted) this.onAccepted(chatId, input.datasetIds);
       return true;
     });
     return stream;

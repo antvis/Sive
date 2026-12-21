@@ -4,6 +4,7 @@ import { createAnalysisAgent } from '../../../src/main/ai';
 import { generateConversationTitle } from '../../../src/main/ai/completions';
 import { createRepositories } from '../../../src/main/db/repository';
 import { AnalysisService } from '../../../src/main/services/analysis';
+import { ConversationService } from '../../../src/main/services/conversation';
 import type { AnalysisToolOutput } from '../../../src/shared/analysis-trace';
 import { DEFAULT_PREFERENCES } from '../../../src/shared/api';
 import { createTestDb } from '../../helpers/db';
@@ -17,6 +18,93 @@ vi.mock('electron', () => ({
     decryptString: (value: Buffer) => value.toString(),
   },
 }));
+
+it('keeps the full thread but scopes replies to the ordered selection across turns', async () => {
+  const db = await createTestDb();
+  try {
+    const repos = createRepositories(db.database);
+    const analysis = new AnalysisService(db.database, repos);
+    const conversations = new ConversationService(db.database, repos);
+    const timestamps = { createdAt: 'created', updatedAt: 'updated' };
+    repos.conversations.insert({ id: 'chat', title: 'Sales', ...timestamps });
+    let sequence = 0;
+    for (const datasetIds of [['a'], ['a', 'b'], ['b', 'a'], ['a', 'b'], ['b']]) {
+      for (const role of ['user', 'assistant'] as const) {
+        repos.messages.insert({
+          id: String(sequence),
+          conversationId: 'chat',
+          sequence: sequence++,
+          role,
+          parts:
+            role === 'user'
+              ? [{ type: 'text', text: 'question' }]
+              : [
+                  { type: 'text', text: 'reply' },
+                  {
+                    type: 'tool-schema',
+                    toolCallId: String(sequence),
+                    state: 'output-available',
+                    input: {},
+                    output: {},
+                  },
+                ],
+          analysisOptions: role === 'user' ? { datasetIds } : {},
+          ...timestamps,
+        });
+      }
+    }
+
+    const toolIds = (selection?: string[]) =>
+      analysis
+        .getMessages('chat', selection)
+        .filter((m) => m.parts.length > 1)
+        .map((m) => m.id);
+    expect(analysis.getMessages('chat', [])).toHaveLength(10);
+    expect(toolIds()).toEqual(['1', '3', '5', '7', '9']);
+    expect(toolIds([])).toEqual([]);
+    expect(toolIds(['a', 'b'])).toEqual(['3', '7']);
+    expect(toolIds(['b'])).toEqual(['9']);
+    conversations.archive('chat');
+    expect(conversations.listArchived()[0].id).toBe('chat');
+  } finally {
+    db.close();
+  }
+});
+
+it('starts without data and saves an explicit empty selection', async () => {
+  const db = await createTestDb();
+  try {
+    const repos = createRepositories(db.database);
+    const service = new AnalysisService(db.database, repos);
+    vi.mocked(createAnalysisAgent).mockResolvedValue({
+      stream: async () => ReadableStream.from([]),
+      dispose: async () => {},
+    });
+    vi.mocked(generateConversationTitle).mockResolvedValue('Chat');
+    const done = Promise.withResolvers<void>();
+    await service.start(
+      {
+        chatId: 'chat',
+        datasetIds: [],
+        strategy: { type: 'direct' },
+        message: { id: 'q', role: 'user', parts: [{ type: 'text', text: 'hello' }] },
+      },
+      { baseURL: 'https://example.com', model: 'test' },
+      DEFAULT_PREFERENCES,
+      (chunk) => {
+        if (chunk === null) done.resolve();
+      },
+    );
+    await done.promise;
+    expect(createAnalysisAgent).toHaveBeenLastCalledWith(expect.objectContaining({ datasets: [] }));
+    expect(repos.messages.listByConversationId('chat')[0].analysisOptions).toEqual({
+      model: 'test',
+      datasetIds: [],
+    });
+  } finally {
+    db.close();
+  }
+});
 
 it.each(
   (['zh-CN', 'en-US'] as const).flatMap((language) =>
@@ -44,7 +132,6 @@ it.each(
     if (title) {
       repositories.conversations.insert({
         id: 'chat',
-        datasetId: dataset.id,
         title,
         createdAt: now,
         updatedAt: now,
@@ -82,7 +169,7 @@ it.each(
     const titleUpdate = service.start(
       {
         chatId: 'chat',
-        datasetId: dataset.id,
+        datasetIds: [dataset.id],
         strategy,
         message: { id: 'user', role: 'user', parts: [{ type: 'text', text: query }] },
       },
@@ -112,7 +199,7 @@ it.each(
       service.start(
         {
           chatId: 'chat',
-          datasetId: dataset.id,
+          datasetIds: [dataset.id],
           strategy,
           message: { id, role: 'user', parts: [{ type: 'text', text: query }] },
         },

@@ -17,9 +17,10 @@ export function useImportLocal() {
         localStorage.getItem(DIRECTORY_KEY) ?? undefined,
       );
       if (dataset) {
-        await window.workbench.datasetSave(dataset.name, dataset.sourceConfig);
+        const saved = await window.workbench.datasetSave(dataset.name, dataset.sourceConfig);
         localStorage.setItem(DIRECTORY_KEY, dataset.directory);
         toast.success(i18n('datasets.notifications.imported', [dataset.name]));
+        return saved.id;
       }
     } catch (cause) {
       toast.error(errorMessage(cause));

@@ -28,7 +28,7 @@ const SIDEBAR_MAX_WIDTH = 320;
 const SIDEBAR_DEFAULT_WIDTH = 240;
 const SIDEBAR_WIDTH_KEY = 'sive.sidebar-width';
 
-export function AppShell({ page, activeDatasetId, renderAnalysis, children, ...sidebar }: AppShellProps) {
+export function AppShell({ page, renderAnalysis, children, ...sidebar }: AppShellProps) {
   const i18n = useI18n();
   const [initialSidebarWidth] = useState(() => readWidth(SIDEBAR_WIDTH_KEY, SIDEBAR_DEFAULT_WIDTH));
   const preferredSidebarWidth = useRef(initialSidebarWidth);
@@ -65,15 +65,11 @@ export function AppShell({ page, activeDatasetId, renderAnalysis, children, ...s
 
   const activeConversationId = hasAnalysis && !previewFullscreen ? sidebar.activeConversationId : null;
   const conversationTitle = activeConversationId
-    ? sidebar.conversationsByDataset
-        .get(activeDatasetId ?? '')
-        ?.find((conversation) => conversation.id === activeConversationId)?.title
+    ? sidebar.recentConversations.find((conversation) => conversation.id === activeConversationId)?.title
     : undefined;
 
   const titleBar = (
     <WorkspaceTitleBar
-      datasets={sidebar.datasets}
-      activeDatasetId={activeDatasetId}
       showSidebarActions={showSidebarActions}
       conversationTitle={conversationTitle}
       activeConversationId={activeConversationId}
@@ -117,7 +113,6 @@ export function AppShell({ page, activeDatasetId, renderAnalysis, children, ...s
           <WorkspaceSidebar
             {...sidebar}
             page={page}
-            activeDatasetId={activeDatasetId}
             inert={previewFullscreen || sidebarCollapsed}
             onCollapse={closeSidebar}
           />

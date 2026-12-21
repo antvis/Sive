@@ -1,10 +1,10 @@
-import { useI18n } from '../../i18n';
 import clsx from 'clsx';
 import { XIcon } from 'lucide-react';
+import { useI18n } from '../../i18n';
+import { Button } from './button';
 import { Tabs } from 'radix-ui';
 import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { Button } from './button';
 
 const tabScrollOptions = { block: 'nearest', inline: 'nearest', container: 'nearest' } as const;
 
@@ -12,6 +12,7 @@ type PanelTab = {
   id: string;
   title: string;
   icon?: ReactNode;
+  action?: ReactNode;
 };
 
 type Props = {
@@ -45,7 +46,7 @@ export function PanelTabList({ label, tabs, activeTabId, visible, className, onC
   return (
     <Tabs.List aria-label={label} className={clsx('flex min-w-0 items-center', className)}>
       <div className="flex min-w-0 items-center gap-1 overflow-x-auto scrollbar-none [-webkit-app-region:no-drag]">
-        {tabs.map(({ id, title, icon }) => (
+        {tabs.map(({ id, title, icon, action }) => (
           <div
             key={id}
             className={clsx(
@@ -68,11 +69,12 @@ export function PanelTabList({ label, tabs, activeTabId, visible, className, onC
               {icon}
               <span className="truncate">{title}</span>
             </Tabs.Trigger>
+            {action}
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label={i18n("sidePanel.tabs.closeLabel", [title])}
-              title={i18n("sidePanel.tabs.closeLabel", [title])}
+              aria-label={i18n('sidePanel.tabs.closeLabel', [title])}
+              title={i18n('sidePanel.tabs.closeLabel', [title])}
               tabIndex={-1}
               className="me-1 hover:bg-ink/5"
               onClick={() => closeTab(id)}

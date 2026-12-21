@@ -7,6 +7,7 @@ import type { DataSourceConfig, DatasetSemantic, Profile, Schema } from '@shared
 import { isAnalysisToolResult, requireAnalysisResult } from '@shared/analysis-trace';
 import type { AnalysisToolOutput } from '@shared/analysis-trace';
 import { analysisStartSchema } from '@shared/api';
+import { datasetLabel } from '@shared/dataSource';
 import type { Preferences, SnippetContent } from '@shared/api';
 import { applyDatasetSemantic, createAnalysisTraceCollector } from '../util/ava';
 import { errorText } from '../util/error';
@@ -25,10 +26,6 @@ export type ToolDataset = {
   semantic: DatasetSemantic;
 };
 
-export type ToolContext = {
-  dataset: ToolDataset;
-};
-
 export type ToolOptions = {
   strategy: AnalysisStrategyConfig;
 };
@@ -42,9 +39,29 @@ type AnalysisTools = Record<'source' | 'schema' | 'profile' | 'semantic', Execut
   visualize: ExecutableTool<Tool<{ analysisId: string; chartContext?: string }, SnippetContent | null>>;
 };
 
+function sourceSummary(dataset: ToolDataset, name: string) {
+  let fileSize: number | undefined;
+  const file = localFilePath(dataset.sourceConfig);
+  if (file) {
+    try {
+      fileSize = statSync(file).size;
+    } catch {
+      fileSize = undefined;
+    }
+  }
+  return {
+    name,
+    sourceType: dataset.sourceType,
+    rowCount: dataset.profile.models.find((model) => model.name === dataset.schema.models[0]?.name)?.metrics
+      .row_count,
+    columnCount: dataset.schema.models[0]?.columns.length ?? 0,
+    fileSize,
+  };
+}
+
 export function createTools(
   ava: AVA,
-  { dataset }: ToolContext,
+  datasets: ToolDataset[],
   model: LanguageModel,
   language: Preferences['language'],
   mcp?: ReturnType<typeof createMcpTools>,
@@ -54,31 +71,40 @@ export function createTools(
     ? query.extend({ dataId: z.string().describe('Table dataId from an MCP tool result in this turn.') })
     : query;
 
-  const source = dataset.sourceConfig as AvaSource;
+  const [dataset] = datasets;
+  const multiSource = datasets.length > 1;
+  const names = datasets.map(({ name }, index) => (multiSource ? `${datasetLabel(index)}: ${name}` : name));
+  const name = names.join(', ');
+  const semantic = multiSource
+    ? {
+        description: datasets
+          .map((item, index) => `${names[index]} ${item.semantic.description ?? ''}`.trim())
+          .join('\n'),
+      }
+    : dataset.semantic;
+
+  async function loadSource(dataId?: string) {
+    if (mcp) return ava.source({ type: 'json', options: { data: mcp.rows(dataId) } });
+    const sources = datasets.map(({ sourceConfig }, index) => {
+      const config = sourceConfig as AvaSource;
+      return multiSource ? { ...config, name: datasetLabel(index) } : config;
+    });
+    await ava.source(multiSource ? sources : sources[0]);
+    if (multiSource) {
+      // File view definitions contain absolute paths. Keep only the public table metadata.
+      const { models, relationships } = await ava.schema();
+      await ava.schema({}, () => ({ models, relationships }));
+    }
+  }
 
   return {
     source: tool({
       description: 'Load the configured dataset before the first analysis.',
       inputSchema: z.object({}),
       async execute() {
-        await ava.source(source);
-        let fileSize: number | undefined;
-        const file = localFilePath(dataset.sourceConfig);
-        if (file) {
-          try {
-            fileSize = statSync(file).size;
-          } catch {
-            fileSize = undefined;
-          }
-        }
-        return {
-          name: dataset.name,
-          sourceType: dataset.sourceType,
-          rowCount: dataset.profile.models.find((model) => model.name === dataset.schema.models[0]?.name)
-            ?.metrics.row_count,
-          columnCount: dataset.schema.models[0]?.columns.length ?? 0,
-          fileSize,
-        };
+        await loadSource();
+        const summaries = datasets.map((item, index) => sourceSummary(item, names[index]));
+        return multiSource ? summaries : summaries[0];
       },
     }),
     schema: tool({
@@ -95,8 +121,8 @@ export function createTools(
       description: 'Apply the configured business semantic layer after profiling.',
       inputSchema: z.object({}),
       async execute() {
-        await applyDatasetSemantic(ava, dataset);
-        return dataset.semantic;
+        await applyDatasetSemantic(ava, { name, semantic });
+        return semantic;
       },
     }),
     analyze: tool({
@@ -107,8 +133,8 @@ export function createTools(
       async execute({ query, dataId }, { toolCallId, context: { strategy } }) {
         let failure: string | undefined;
         const options = {
-          datasetId: dataset.id,
-          datasetName: dataset.name,
+          datasetIds: datasets.map(({ id }) => id),
+          datasetName: name,
           query,
           strategy,
           toolCallId,
@@ -118,10 +144,10 @@ export function createTools(
           .run(async () => {
             // Persisted tool calls do not restore an in-memory engine after a restart.
             if (mcp || !ava.engine) {
-              await ava.source(mcp ? { type: 'json', options: { data: mcp.rows(dataId) } } : source);
+              await loadSource(dataId);
               await ava.schema();
               await ava.profile({ metrics: ['row_count', 'null_count', 'min', 'max', 'mean'] });
-              await applyDatasetSemantic(ava, dataset);
+              await applyDatasetSemantic(ava, { name, semantic });
             }
             return ava.analyze(query, { strategy });
           })

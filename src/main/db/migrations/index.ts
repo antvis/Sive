@@ -2,8 +2,14 @@ import type SQLite from 'better-sqlite3';
 import { initializeWorkspace } from './0001-initialize-workspace';
 import { addSnippetThemeId } from './0002-add-snippet-theme-id';
 import { allowMultipleChartSnippets } from './0003-allow-multiple-chart-snippets';
+import { detachConversationDatasets } from './0004-detach-conversation-datasets';
 
-const migrations = [initializeWorkspace, addSnippetThemeId, allowMultipleChartSnippets];
+const migrations = [
+  initializeWorkspace,
+  addSnippetThemeId,
+  allowMultipleChartSnippets,
+  detachConversationDatasets,
+];
 
 export function migrateDatabase(client: SQLite.Database) {
   const latestVersion = migrations.length;
