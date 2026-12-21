@@ -837,7 +837,6 @@ export const zhCN = {
   'sidePanel.actions.switchPreview': '切换预览数据源',
   'sidePanel.regionLabel': '右侧面板',
   'sidePanel.resizeLabel': '调整对话与右侧面板宽度',
-  'sidePanel.tabs.closeLabel': '关闭{0}标签',
   'sidePanel.tabs.label': '右侧面板标签',
   'sidebar.actions.collapse': '收起侧边栏',
   'sidebar.actions.expand': '展开侧边栏',

@@ -871,7 +871,6 @@ export const enUS = {
   'sidePanel.actions.switchPreview': 'Switch preview data source',
   'sidePanel.regionLabel': 'Side panel',
   'sidePanel.resizeLabel': 'Resize conversation and side panel',
-  'sidePanel.tabs.closeLabel': 'Close {0} tab',
   'sidePanel.tabs.label': 'Side panel tabs',
   'sidebar.actions.collapse': 'Collapse sidebar',
   'sidebar.actions.expand': 'Expand sidebar',

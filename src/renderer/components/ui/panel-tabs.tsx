@@ -1,7 +1,4 @@
 import clsx from 'clsx';
-import { XIcon } from 'lucide-react';
-import { useI18n } from '../../i18n';
-import { Button } from './button';
 import { Tabs } from 'radix-ui';
 import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
@@ -25,7 +22,6 @@ type Props = {
 };
 
 export function PanelTabList({ label, tabs, activeTabId, visible, className, onClose }: Props) {
-  const i18n = useI18n();
   const activeTab = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
 
@@ -70,17 +66,6 @@ export function PanelTabList({ label, tabs, activeTabId, visible, className, onC
               <span className="truncate">{title}</span>
             </Tabs.Trigger>
             {action}
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={i18n('sidePanel.tabs.closeLabel', [title])}
-              title={i18n('sidePanel.tabs.closeLabel', [title])}
-              tabIndex={-1}
-              className="me-1 hover:bg-ink/5"
-              onClick={() => closeTab(id)}
-            >
-              <XIcon className="size-[12px]" aria-hidden />
-            </Button>
           </div>
         ))}
       </div>
