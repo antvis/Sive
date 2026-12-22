@@ -1,0 +1,24 @@
+src/renderer/components/chat/message.tsx
+  s_ec249bcc42080a::t_2a92fc36303bb4 91,105
+src/renderer/components/chat/util.ts
+  s_ec249bcc42080a::t_2a92fc36303bb4 18,37-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "af3887eae4dffa8fb4110f0c2ce6bbfe0ba471e9",
+  "prompts": {},
+  "sessions": {
+    "s_ec249bcc42080a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2974e-d1ac-7a40-9b0b-ce91842df0fc",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_2a92fc36303bb4": 41
+  }
+}
