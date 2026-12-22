@@ -1,12 +1,13 @@
-import type { UIMessageChunk } from 'ai';
+import { convertToModelMessages, type UIMessageChunk } from 'ai';
 import { expect, it, vi } from 'vitest';
 import { createAnalysisAgent } from '../../../src/main/ai';
 import { generateConversationTitle } from '../../../src/main/ai/completions';
 import { createRepositories } from '../../../src/main/db/repository';
 import { AnalysisService } from '../../../src/main/services/analysis';
+import { buildModelContext } from '../../../src/main/services/analysis/context';
 import { ConversationService } from '../../../src/main/services/conversation';
 import type { AnalysisToolOutput } from '../../../src/shared/analysis-trace';
-import { DEFAULT_PREFERENCES } from '../../../src/shared/api';
+import { DEFAULT_PREFERENCES, type ChatMessage } from '../../../src/shared/api';
 import { createTestDb } from '../../helpers/db';
 
 vi.mock('../../../src/main/ai', () => ({ createAnalysisAgent: vi.fn() }));
@@ -19,7 +20,21 @@ vi.mock('electron', () => ({
   },
 }));
 
-it('keeps the full thread but scopes replies to the ordered selection across turns', async () => {
+const question = (...datasetIds: string[]): ChatMessage => ({
+  id: `q-${datasetIds.join('-')}`,
+  role: 'user',
+  metadata: { createdAt: 'now', datasetIds },
+  parts: [{ type: 'text', text: '继续' }],
+});
+
+function followUp(history: ChatMessage[], ...ids: string[]) {
+  return buildModelContext(
+    [...history, question(...ids)],
+    ids.map((id) => ({ id, name: `${id}.csv` })),
+  );
+}
+
+it('keeps the full thread but reuses tools only in the uninterrupted ordered selection', async () => {
   const db = await createTestDb();
   try {
     const repos = createRepositories(db.database);
@@ -54,21 +69,79 @@ it('keeps the full thread but scopes replies to the ordered selection across tur
       }
     }
 
-    const toolIds = (selection?: string[]) =>
-      analysis
-        .getMessages('chat', selection)
-        .filter((m) => m.parts.length > 1)
-        .map((m) => m.id);
-    expect(analysis.getMessages('chat', [])).toHaveLength(10);
-    expect(toolIds()).toEqual(['1', '3', '5', '7', '9']);
-    expect(toolIds([])).toEqual([]);
-    expect(toolIds(['a', 'b'])).toEqual(['3', '7']);
-    expect(toolIds(['b'])).toEqual(['9']);
+    const history = analysis.getMessages('chat');
+
+    const toolIds = (messages: ChatMessage[]) => messages.filter((m) => m.parts.length > 1).map((m) => m.id);
+
+    expect(followUp(history)).toHaveLength(11);
+    expect(toolIds(followUp(history))).toEqual([]);
+    expect(toolIds(followUp(history, 'a', 'b'))).toEqual([]);
+    expect(toolIds(followUp(history, 'b'))).toEqual(['9']);
+    expect(toolIds(followUp(history.slice(0, 8), 'a', 'b'))).toEqual(['7']);
+    expect(toolIds(history)).toEqual(['1', '3', '5', '7', '9']);
     conversations.archive('chat');
     expect(conversations.listArchived()[0].id).toBe('chat');
   } finally {
     db.close();
   }
+});
+
+it('hands off analysis intent across source edits without replaying rows or tool IDs', async () => {
+  const history: ChatMessage[] = [
+    question('2015', '2016'),
+    {
+      id: 'answer',
+      role: 'assistant',
+      parts: [
+        {
+          type: 'tool-analyze',
+          state: 'output-available',
+          toolCallId: 'old-result',
+          input: {},
+          output: { result: { query: '按国家取幸福指数前十', data: ['private-row'] } },
+        },
+        {
+          type: 'tool-visualize',
+          state: 'output-available',
+          toolCallId: 'old-chart',
+          input: {},
+          output: { title: '年度趋势', spec: { type: 'line' } },
+        },
+      ],
+    },
+  ];
+  const messages = await convertToModelMessages(followUp(history, '2015', '2016', '2017'));
+  const context = JSON.stringify(messages);
+  expect(context).toContain('按国家取幸福指数前十');
+  expect(context).toContain('年度趋势 / line');
+  expect(context).toContain('C: 2017.csv');
+  expect(context).not.toMatch(/private-row|old-result|old-chart/);
+  expect(messages.at(-1)?.content).toEqual([{ type: 'text', text: '继续' }]);
+  const reduced = JSON.stringify(followUp(history, '2016', '2017'));
+  expect(reduced).toContain('已移除');
+  expect(reduced).toContain('A: 2016.csv');
+  expect(reduced).toContain('按国家取幸福指数前十');
+  const retry: ChatMessage[] = [
+    ...history,
+    question('2015', '2016', '2017'),
+    {
+      id: 'failed',
+      role: 'assistant',
+      parts: [
+        {
+          type: 'tool-analyze',
+          state: 'output-available',
+          toolCallId: 'retry',
+          input: {},
+          output: { result: null },
+        },
+      ],
+    },
+  ];
+  expect(JSON.stringify(followUp(retry, '2015', '2016', '2017'))).toContain('按国家取幸福指数前十');
+  expect(JSON.stringify(followUp(retry, '2017', '2018'))).not.toContain('幸福指数');
+  expect(JSON.stringify(followUp(history, '2018'))).not.toContain('幸福指数');
+  expect(JSON.stringify(followUp([...history, question()], '2015'))).not.toContain('幸福指数');
 });
 
 it('starts without data and saves an explicit empty selection', async () => {

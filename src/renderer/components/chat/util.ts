@@ -1,7 +1,6 @@
 import { isTextUIPart } from 'ai';
 import type { UIMessage } from 'ai';
 import { getAnalysisTraces } from '@shared/analysis-trace';
-import { sameDatasetSelection } from '@shared/dataSource';
 import type { ChatMessage } from '@shared/api';
 
 /**
@@ -14,21 +13,27 @@ export function getTextFromUIMessage(message: UIMessage, separator = ''): string
     .join(separator);
 }
 
+export type DisplayMessage = ChatMessage & { sourceChanges?: { id: string; sign: string }[] };
+
 /**
- * Show sources only when the ordered selection changes. Keep the original snapshots for follow-ups.
+ * Derive changed labels without modifying the snapshots used for follow-ups.
  * Attach the selected trace to chart output for rendering and pinning.
  */
-export function getMessagesForDisplay(messages: ChatMessage[]): ChatMessage[] {
+export function getMessagesForDisplay(messages: ChatMessage[]): DisplayMessage[] {
   const traces = getAnalysisTraces(messages);
   let previous: string[] = [];
 
   return messages.map((message) => {
     if (message.role === 'user' && message.metadata?.datasetIds) {
-      const { datasetIds, ...metadata } = message.metadata;
-      if (sameDatasetSelection(datasetIds, previous)) {
-        return { ...message, metadata };
-      }
+      const { datasetIds } = message.metadata;
+      const sourceChanges = [
+        ...previous.filter((id) => !datasetIds.includes(id)).map((id) => ({ id, sign: '−' })),
+        ...datasetIds
+          .filter((id) => !previous.includes(id))
+          .map((id) => ({ id, sign: previous.length ? '+' : '' })),
+      ];
       previous = datasetIds;
+      return sourceChanges.length ? { ...message, sourceChanges } : message;
     }
     if (message.role !== 'assistant' || !traces.size) return message;
     const parts = message.parts.map((part) => {

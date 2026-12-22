@@ -108,6 +108,10 @@ export function Chat({
   const historyKey = JSON.stringify([chatId, activity?.messageId, running]);
   const historyReady = loadedHistoryKey === historyKey && !historyLoading;
   const starting = !historyLoading && !busy && messages.length === 0;
+  const draftIds =
+    starting || invalidSources
+      ? datasetIds
+      : datasetIds.filter((id) => !selection.lastSelection.includes(id));
   const hasSuggestions = !suggestionsLoading && suggestions.length > 0;
   const rawError = selected.some((item) => item?.fileUnavailable)
     ? i18n('errors.files.unavailable')
@@ -287,12 +291,12 @@ export function Chat({
                   !busy && historyReady ? { datasets, datasetIds, onChange: changeDataset } : undefined
                 }
                 datasetSelector={
-                  (invalidSources || (starting ? !!datasetIds.length : selection.editing)) && (
+                  !!draftIds.length && (
                     <DatasetSelector
-                      datasetIds={datasetIds}
-                      selected={selected}
+                      datasetIds={draftIds}
+                      byId={selection.byId}
                       busy={busy || historyLoading}
-                      onChange={changeDataset}
+                      onRemove={(id) => changeDataset(datasetIds.filter((key) => key !== id))}
                     />
                   )
                 }

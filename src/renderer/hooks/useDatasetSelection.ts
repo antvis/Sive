@@ -14,7 +14,11 @@ export function useDatasetSelection(datasets: DatasetSummary[], initialIds: stri
   const preview = available.find((item) => item?.id === previewId) ?? available[0] ?? selected.find(Boolean);
 
   const change = (ids: string[]) => {
-    setDraft(ids);
+    // Re-selecting a removed source restores its original table position.
+    setDraft([
+      ...lastSelection.filter((id) => ids.includes(id)),
+      ...ids.filter((id) => !lastSelection.includes(id)),
+    ]);
     if (previewId && !ids.includes(previewId)) setPreviewId(undefined);
   };
 
@@ -30,7 +34,7 @@ export function useDatasetSelection(datasets: DatasetSummary[], initialIds: stri
     selected,
     preview,
     setPreviewId,
-    editing: draft !== undefined,
+    lastSelection,
     duplicate: new Set(files).size !== files.length,
     change,
     restore,

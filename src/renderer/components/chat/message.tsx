@@ -8,7 +8,7 @@ import type { ChatMessage, DatasetSummary, Snippet } from '@shared/api';
 import { DataSourceLogo } from '../DataSourceLogo';
 import { MessageActions } from './message-actions';
 import { ChatToolCall } from './tools';
-import { getTextFromUIMessage } from './util';
+import { getTextFromUIMessage, type DisplayMessage } from './util';
 
 export function isVisibleAssistantPart(part: ChatMessage['parts'][number]) {
   if (isTextUIPart(part)) return Boolean(part.text.trim());
@@ -52,7 +52,7 @@ function UserMessageContent({
   message,
   datasetsById,
 }: {
-  message: ChatMessage;
+  message: DisplayMessage;
   datasetsById: MessageSources;
 }) {
   const text = getTextFromUIMessage(message);
@@ -61,6 +61,13 @@ function UserMessageContent({
   const contentRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
+  const ids = message.metadata?.datasetIds ?? [];
+  const scope =
+    message.sourceChanges && ids.length
+      ? i18n('chat.turnSources', [
+          ids.map((id) => datasetsById.get(id)?.name ?? i18n('datasets.notifications.deleted')).join(', '),
+        ])
+      : undefined;
 
   useLayoutEffect(() => {
     const content = contentRef.current;
@@ -81,23 +88,22 @@ function UserMessageContent({
     <>
       <div id={contentId} className={expanded ? undefined : 'max-h-[6lh] overflow-hidden'}>
         <div ref={contentRef} onFocusCapture={() => setExpanded(true)}>
-          {message.metadata?.datasetIds?.length === 0 && (
-            <span className="me-1.5 text-sm text-muted-foreground">{i18n('chat.cleared')}</span>
-          )}
-          {message.metadata?.datasetIds?.map((id) => {
-            const item = datasetsById.get(id);
-            const name = item?.name ?? i18n('datasets.notifications.deleted');
-            return (
-              <span
-                key={id}
-                title={name}
-                className="me-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-foreground/10 px-2 py-0.5 align-middle text-sm leading-tight"
-              >
-                {item && <DataSourceLogo type={item.sourceType} localFile={item.localFile} size={14} />}
-                <span className="truncate">{name}</span>
-              </span>
-            );
-          })}
+          {!!ids.length &&
+            message.sourceChanges?.map(({ id, sign }) => {
+              const item = datasetsById.get(id);
+              const name = item?.name ?? i18n('datasets.notifications.deleted');
+              return (
+                <span
+                  key={id}
+                  title={sign === '−' ? `${sign} ${name}\n${scope}` : scope}
+                  className="me-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-foreground/10 px-2 py-0.5 align-middle text-sm leading-tight"
+                >
+                  {sign}
+                  {item && <DataSourceLogo type={item.sourceType} localFile={item.localFile} size={14} />}
+                  <span className="truncate">{name}</span>
+                </span>
+              );
+            })}
           <MessageResponse className="inline [&>p:first-child]:inline">{text}</MessageResponse>
         </div>
       </div>
@@ -124,7 +130,7 @@ export function PreviewMessage({
   snippets,
   isStreaming = false,
 }: {
-  message: ChatMessage;
+  message: DisplayMessage;
   datasetsById: MessageSources;
   snippets: Snippet[];
   isStreaming?: boolean;

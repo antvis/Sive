@@ -1,6 +1,6 @@
 import { i18n } from '../../util/i18n';
 import { getMessages } from '@shared/i18n';
-import { sameDatasetSelection } from '@shared/dataSource';
+import { buildModelContext } from './context';
 import { isTextUIPart } from 'ai';
 import type { UIMessageChunk } from 'ai';
 import { isAnalysisToolResult } from '@shared/analysis-trace';
@@ -86,23 +86,15 @@ export class AnalysisService {
     if (failed) throw failed.reason;
   }
 
-  getMessages(conversationId: string, selection?: string[]): ChatMessage[] {
+  getMessages(conversationId: string): ChatMessage[] {
     required(this.repositories.conversations.get(conversationId), i18n('errors.conversation.notFound'));
     const messages = this.repositories.messages.listByConversationId(conversationId);
-    const history: ChatMessage[] = [];
-    // Replies inherit the preceding question's ordered selection.
-    let includeTools = false;
-    for (const { id, role, parts, createdAt, analysisOptions } of messages) {
-      let datasetIds: string[] | undefined;
-      if (role === 'user') {
-        datasetIds = analysisOptions.datasetIds;
-        includeTools = !!selection?.length && sameDatasetSelection(selection, datasetIds);
-      }
-      const visible = !selection || includeTools ? parts : parts.filter(isTextUIPart);
-      if (!selection || visible.length)
-        history.push({ id, role, parts: visible, metadata: { createdAt, datasetIds } });
-    }
-    return history;
+    return messages.map(({ id, role, parts, createdAt, analysisOptions }) => ({
+      id,
+      role,
+      parts,
+      metadata: { createdAt, datasetIds: role === 'user' ? analysisOptions.datasetIds : undefined },
+    }));
   }
 
   getActivities() {
@@ -296,10 +288,7 @@ export class AnalysisService {
       controller.signal.throwIfAborted();
       const createdAt = new Date().toISOString();
       const stream = await agent.stream({
-        messages: this.getMessages(
-          conversationId,
-          datasets.map(({ id }) => id),
-        ),
+        messages: buildModelContext(this.getMessages(conversationId), datasets),
         disabledMcpTools: datasets[0]?.extras?.disabledMcpTools,
         createdAt,
         agent: agentConfig,
