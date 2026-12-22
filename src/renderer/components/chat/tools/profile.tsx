@@ -5,6 +5,7 @@ import { ChartColumnIcon, CheckIcon, CircleDashedIcon } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { formatMetric } from '../../../utils';
 import { Badge } from '../../ui/badge';
+import { TableName } from './table-name';
 import { Button } from '../../ui/button';
 import { Table } from '../../ui/table';
 import { Collapsible, CollapsibleContent, CollapsibleRowTrigger } from '../../ui/collapsible';
@@ -306,7 +307,9 @@ export function ProfileTool({ profile: { models } }: { profile: Profile }) {
           const stats = summaries[index];
           const heading = (
             <>
-              <span className="min-w-0 break-words text-sm font-semibold">{model.name}</span>
+              <span className="min-w-0 break-words text-sm font-semibold">
+                <TableName name={model.name} />
+              </span>
               <span className="ml-auto text-xs text-muted-foreground">
                 {stats.rowCount === undefined
                   ? i18n('profile.summary.rowCountUnavailable')

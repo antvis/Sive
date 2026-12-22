@@ -3,6 +3,7 @@ import type { Schema } from '@antv/ava';
 import { GitMergeIcon, KeyRoundIcon } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { Badge } from '../../ui/badge';
+import { TableName } from './table-name';
 import { Button } from '../../ui/button';
 import { Table } from '../../ui/table';
 import { Collapsible, CollapsibleContent, CollapsibleRowTrigger } from '../../ui/collapsible';
@@ -108,7 +109,9 @@ export function SchemaTool({ schema }: { schema: Schema }) {
       </div>
       {models.length === 1 ? (
         <div data-schema-table={models[0].name} className="grid min-w-0 scroll-mt-4 gap-2">
-          <p className="m-0 text-sm font-semibold">{models[0].name}</p>
+          <p className="m-0 text-sm font-semibold">
+            <TableName name={models[0].name} />
+          </p>
           <SchemaFields model={models[0]} />
         </div>
       ) : (
@@ -126,7 +129,9 @@ export function SchemaTool({ schema }: { schema: Schema }) {
                 className="scroll-mt-4"
               >
                 <CollapsibleRowTrigger className="hover:bg-transparent">
-                  <span className="min-w-0 break-words text-sm font-semibold">{model.name}</span>
+                  <span className="min-w-0 break-words text-sm font-semibold">
+                    <TableName name={model.name} />
+                  </span>
                   <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                     {i18n('profile.summary.columnCount', [model.columns.length])}
                   </span>

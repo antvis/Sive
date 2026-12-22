@@ -28,7 +28,7 @@ export function Messages({
 }: Props) {
   const i18n = useI18n();
   const latestMessage = messages.at(-1);
-  const displayMessages = useMemo(() => getMessagesForDisplay(messages), [messages]);
+  const displayMessages = useMemo(() => getMessagesForDisplay(messages, datasetsById), [messages, datasetsById]);
   const conversation = useRef<StickToBottomContext>(null);
 
   // Position restored history before paint; leave subsequent streaming updates to StickToBottom.

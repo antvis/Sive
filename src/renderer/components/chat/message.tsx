@@ -8,6 +8,7 @@ import type { ChatMessage, DatasetSummary, Snippet } from '@shared/api';
 import { DataSourceLogo } from '../DataSourceLogo';
 import { MessageActions } from './message-actions';
 import { ChatToolCall } from './tools';
+import { SourceNames } from './tools/table-name';
 import { getTextFromUIMessage, type DisplayMessage } from './util';
 
 export function isVisibleAssistantPart(part: ChatMessage['parts'][number]) {
@@ -166,12 +167,14 @@ export function PreviewMessage({
               onOpenDatasetPreview={onOpenDatasetPreview}
             />
           ) : (
-            <StreamContent
-              parts={parts}
-              messageId={message.id}
-              snippets={snippets}
-              isStreaming={isStreaming}
-            />
+            <SourceNames value={message.sourceNames}>
+              <StreamContent
+                parts={parts}
+                messageId={message.id}
+                snippets={snippets}
+                isStreaming={isStreaming}
+              />
+            </SourceNames>
           )}
         </MessageContent>
       </div>
