@@ -12,13 +12,17 @@ export function SeekDBDialog(props: ConnectionDialogProps) {
   return <MySQLProtocolDialog {...props} type="seekdb" />;
 }
 
+export function StarRocksDialog(props: ConnectionDialogProps) {
+  return <MySQLProtocolDialog {...props} type="starrocks" />;
+}
+
 function MySQLProtocolDialog({
   datasetId,
   onClose,
   type,
-}: ConnectionDialogProps & { type: 'mysql' | 'seekdb' }) {
+}: ConnectionDialogProps & { type: 'mysql' | 'seekdb' | 'starrocks' }) {
   const i18n = useI18n();
-  const defaultPort = type === 'seekdb' ? 2881 : 3306;
+  const defaultPort = type === 'seekdb' ? 2881 : type === 'starrocks' ? 9030 : 3306;
   const [form, setForm] = useState({
     name: '',
     host: type === 'seekdb' ? '127.0.0.1' : 'localhost',

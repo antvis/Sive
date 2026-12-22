@@ -105,6 +105,7 @@ export class DatasetService {
         break;
       case 'mysql':
       case 'seekdb':
+      case 'starrocks':
       case 'postgresql': {
         const { host, port, database, user } = sourceConfig.options;
         sourceConfig = {
