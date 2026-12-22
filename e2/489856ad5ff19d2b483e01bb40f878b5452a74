@@ -1,0 +1,35 @@
+tests/main/services/analysis.test.ts
+  s_ec249bcc42080a::t_72b751d3ce66cc 66,73-74,175-178,259-261
+src/shared/schema.ts
+  s_ec249bcc42080a::t_72b751d3ce66cc 14-17
+tests/main/db/migrations.test.ts
+  s_ec249bcc42080a::t_72b751d3ce66cc 28,57-60,71
+  s_ec249bcc42080a::t_fac13e5c8df0b6 56
+src/main/db/migrations/0004-detach-conversation-datasets.ts
+  s_ec249bcc42080a::t_72b751d3ce66cc 5-6,8
+src/main/services/analysis/index.ts
+  s_ec249bcc42080a::t_72b751d3ce66cc 92,96,162-163
+src/main/db/schema/messages.ts
+  s_ec249bcc42080a::t_72b751d3ce66cc 3,23-24
+  s_ec249bcc42080a::t_1339b42a746897 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "e2489856ad5ff19d2b483e01bb40f878b5452a74",
+  "prompts": {},
+  "sessions": {
+    "s_ec249bcc42080a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2974e-d1ac-7a40-9b0b-ce91842df0fc",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_72b751d3ce66cc": 39,
+    "t_fac13e5c8df0b6": 39
+  }
+}
