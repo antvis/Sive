@@ -3,6 +3,14 @@ import { sourceEngine } from '../../../src/main/util/engine';
 import type { DataSourceConfig } from '@shared/schema';
 
 describe('sourceEngine', () => {
+  it('routes sqlserver to its dedicated engine', () => {
+    const source: DataSourceConfig = {
+      type: 'sqlserver',
+      options: { host: 'localhost', database: 'db', user: 'u', password: 'p' },
+    };
+    expect(sourceEngine(source)).toEqual({ type: 'sqlserver' });
+  });
+
   it('routes clickhouse and supabase to their dedicated engines', () => {
     expect(
       sourceEngine({ type: 'clickhouse', options: { url: 'http://localhost:8123', database: 'default', username: 'default' } }),

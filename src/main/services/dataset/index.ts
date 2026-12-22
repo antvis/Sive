@@ -120,6 +120,24 @@ export class DatasetService {
         };
         break;
       }
+      case 'sqlserver': {
+        const { host, port, database, user, schema, encrypt, trustServerCertificate } =
+          sourceConfig.options;
+        sourceConfig = {
+          type: 'sqlserver',
+          options: {
+            host,
+            port,
+            database,
+            user,
+            password: '',
+            ...(schema ? { schema } : {}),
+            ...(encrypt !== undefined ? { encrypt } : {}),
+            ...(trustServerCertificate !== undefined ? { trustServerCertificate } : {}),
+          },
+        };
+        break;
+      }
       case 'mongodb': {
         const { host, port, database, user, authSource, tls, ssl } = sourceConfig.options;
         sourceConfig = {
