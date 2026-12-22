@@ -69,7 +69,7 @@ export function AnalysisPage({
   const focusPreviewAfterOpening = useRef(false);
   const capturingPreviewLayout = useRef(false);
   const selection = useDatasetSelection(datasets, initialDatasetIds);
-  const hasSources = selection.datasetIds.length > 0;
+  const hasSources = selection.datasetIds.length > 0 || !!selection.preview;
   const { activeTabId, tabs, selectTab, openDataset, openResult, closeTab } = useAnalysisTabs(hasSources);
   const rememberToggleFocus = usePanelToggleFocus(workspace, DATASET_PREVIEW_ID, datasetCollapsed);
 
@@ -210,8 +210,8 @@ export function AnalysisPage({
             <ToolPreviewContext value={showResult}>
               <Chat
                 selection={selection}
-                onOpenDatasetPreview={() => {
-                  selection.setPreviewId(selection.datasetIds[0]);
+                onOpenDatasetPreview={(id) => {
+                  selection.setPreviewId(id);
                   if (datasetCollapsed) focusPreviewAfterOpening.current = true;
                   else previewFullscreenButton.current?.focus({ preventScroll: true });
                   showDataset();

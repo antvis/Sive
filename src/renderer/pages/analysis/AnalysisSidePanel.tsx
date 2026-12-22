@@ -63,8 +63,15 @@ export function AnalysisSidePanel({
   const i18n = useI18n();
   const visible = !collapsed || fullscreen;
   const datasetTab = tabs.find((tab) => tab.kind === 'dataset');
-  const multiSource = selected.length > 1;
+  const historical = dataset && !selected.includes(dataset);
+  const previews = historical ? [...selected, dataset] : selected;
   const datasetName = dataset?.name ?? i18n('errors.dataset.notFound');
+
+  const previewLabel = (index: number) => {
+    if (index === selected.length) return i18n('sidePanel.historicalSource');
+    return selected.length > 1 ? datasetLabel(index) : '';
+  };
+
   const FullscreenIcon = fullscreen ? Minimize2Icon : Maximize2Icon;
   const fullscreenLabel = fullscreen
     ? i18n('sidePanel.actions.exitFullscreen')
@@ -124,7 +131,7 @@ export function AnalysisSidePanel({
     return () => window.removeEventListener('keydown', keydown);
   }, []);
 
-  const switchPreview = multiSource && datasetTab && (
+  const switchPreview = previews.length > 1 && datasetTab && (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
@@ -145,13 +152,15 @@ export function AnalysisSidePanel({
             onTabChange(datasetTab.id);
           }}
         >
-          {selected.map((item, index) => (
+          {previews.map((item, index) => (
             <DropdownMenuRadioItem
               key={item?.id ?? index}
               value={item?.id ?? ''}
               disabled={!item || item.fileUnavailable}
             >
-              <span className="text-xs text-muted-foreground">{datasetLabel(index)}</span>
+              {previewLabel(index) && (
+                <span className="text-xs text-muted-foreground">{previewLabel(index)}</span>
+              )}
               {item && <DataSourceLogo type={item.sourceType} localFile={item.localFile} size={14} />}
               <span className="truncate" title={item?.name}>
                 {item?.name ?? i18n('errors.dataset.notFound')}
@@ -190,10 +199,9 @@ export function AnalysisSidePanel({
               tab.kind === 'dataset'
                 ? {
                     id: tab.id,
-                    title:
-                      multiSource && dataset
-                        ? `${datasetLabel(selected.indexOf(dataset))} ${datasetName}`
-                        : datasetName,
+                    title: dataset
+                      ? `${previewLabel(previews.indexOf(dataset))} ${datasetName}`.trim()
+                      : datasetName,
                     icon: dataset && (
                       <DataSourceLogo type={dataset.sourceType} localFile={dataset.localFile} size={14} />
                     ),
@@ -266,7 +274,7 @@ export function AnalysisSidePanel({
             {tab.kind === 'result' ? (
               <AnalyzeTool call={tab.call} sidePanel />
             ) : dataset ? (
-              selected.map(
+              previews.map(
                 (item) =>
                   item && (
                     <DatasetPanel

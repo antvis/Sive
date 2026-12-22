@@ -46,15 +46,13 @@ function StreamContent({
   );
 }
 
-type MessageSources = ReadonlyMap<string, DatasetSummary>;
-
-function UserMessageContent({
-  message,
-  datasetsById,
-}: {
+type MessageProps = {
   message: DisplayMessage;
-  datasetsById: MessageSources;
-}) {
+  datasetsById: ReadonlyMap<string, DatasetSummary>;
+  onOpenDatasetPreview: (id: string) => void;
+};
+
+function UserMessageContent({ message, datasetsById, onOpenDatasetPreview }: MessageProps) {
   const text = getTextFromUIMessage(message);
   const i18n = useI18n();
   const contentId = useId();
@@ -92,16 +90,25 @@ function UserMessageContent({
             message.sourceChanges?.map(({ id, sign }) => {
               const item = datasetsById.get(id);
               const name = item?.name ?? i18n('datasets.notifications.deleted');
+              const label = !item
+                ? name
+                : item.fileUnavailable
+                  ? i18n('errors.files.unavailable')
+                  : i18n('chat.welcome.previewDataset', [name]);
               return (
-                <span
+                <button
                   key={id}
-                  title={sign === '−' ? `${sign} ${name}\n${scope}` : scope}
-                  className="me-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-foreground/10 px-2 py-0.5 align-middle text-sm leading-tight"
+                  type="button"
+                  disabled={!item || item.fileUnavailable}
+                  onClick={() => onOpenDatasetPreview(id)}
+                  aria-label={`${sign} ${label}`.trim()}
+                  title={`${label}\n${scope}`}
+                  className="me-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-foreground/10 px-2 py-0.5 align-middle text-sm leading-tight enabled:cursor-pointer enabled:hover:bg-foreground/15 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:opacity-60"
                 >
                   {sign}
                   {item && <DataSourceLogo type={item.sourceType} localFile={item.localFile} size={14} />}
                   <span className="truncate">{name}</span>
-                </span>
+                </button>
               );
             })}
           <MessageResponse className="inline [&>p:first-child]:inline">{text}</MessageResponse>
@@ -127,11 +134,10 @@ function UserMessageContent({
 export function PreviewMessage({
   message,
   datasetsById,
+  onOpenDatasetPreview,
   snippets,
   isStreaming = false,
-}: {
-  message: DisplayMessage;
-  datasetsById: MessageSources;
+}: MessageProps & {
   snippets: Snippet[];
   isStreaming?: boolean;
 }) {
@@ -154,7 +160,11 @@ export function PreviewMessage({
           )}
         >
           {isUser ? (
-            <UserMessageContent message={message} datasetsById={datasetsById} />
+            <UserMessageContent
+              message={message}
+              datasetsById={datasetsById}
+              onOpenDatasetPreview={onOpenDatasetPreview}
+            />
           ) : (
             <StreamContent
               parts={parts}

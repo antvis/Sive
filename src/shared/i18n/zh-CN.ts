@@ -841,6 +841,7 @@ export const zhCN = {
   'sidePanel.actions.openDataPreview': '打开数据预览',
   'sidePanel.actions.switchPreview': '切换预览数据源',
   'sidePanel.empty': '在对话框输入 @ 引用数据源，即可在这里预览数据。',
+  'sidePanel.historicalSource': '历史',
   'sidePanel.regionLabel': '右侧面板',
   'sidePanel.resizeLabel': '调整对话与右侧面板宽度',
   'sidePanel.tabs.label': '右侧面板标签',

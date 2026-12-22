@@ -10,13 +10,22 @@ import { getMessagesForDisplay } from './util';
 type Props = {
   messages: ChatMessage[];
   datasetsById: ReadonlyMap<string, DatasetSummary>;
+  onOpenDatasetPreview: (id: string) => void;
   snippets: Snippet[];
   historyLoading: boolean;
   isStreaming: boolean;
   error?: string;
 };
 
-export function Messages({ messages, datasetsById, snippets, historyLoading, isStreaming, error }: Props) {
+export function Messages({
+  messages,
+  datasetsById,
+  onOpenDatasetPreview,
+  snippets,
+  historyLoading,
+  isStreaming,
+  error,
+}: Props) {
   const i18n = useI18n();
   const latestMessage = messages.at(-1);
   const displayMessages = useMemo(() => getMessagesForDisplay(messages), [messages]);
@@ -44,6 +53,7 @@ export function Messages({ messages, datasetsById, snippets, historyLoading, isS
             <PreviewMessage
               key={message.id}
               datasetsById={datasetsById}
+              onOpenDatasetPreview={onOpenDatasetPreview}
               message={message}
               snippets={snippets}
               isStreaming={isStreaming && message.id === latestMessage?.id}

@@ -23,7 +23,7 @@ import { MultimodalInput } from './multimodal-input';
 
 type Props = {
   selection: DatasetSelection;
-  onOpenDatasetPreview: () => void;
+  onOpenDatasetPreview: (id: string) => void;
   toolbar: ReactNode;
   chatId: string;
   conversationId: string | null;
@@ -254,6 +254,7 @@ export function Chat({
             key={chatId}
             messages={messages}
             datasetsById={selection.byId}
+            onOpenDatasetPreview={onOpenDatasetPreview}
             snippets={snippets}
             historyLoading={historyLoading && messages.length === 0}
             isStreaming={busy}
@@ -273,7 +274,7 @@ export function Chat({
               <ChatWelcomeHeader
                 datasetName={multiSource ? i18n('chat.sourceCount', [datasetIds.length]) : dataset?.name}
                 datasetSourceType={dataset?.sourceType ?? ''}
-                onOpenDatasetPreview={onOpenDatasetPreview}
+                onOpenDatasetPreview={() => onOpenDatasetPreview(datasetId)}
                 showModelNotice={!activeModelId}
                 error={displayError}
               />

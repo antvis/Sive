@@ -11,7 +11,9 @@ export function useDatasetSelection(datasets: DatasetSummary[], initialIds: stri
   const files = selected.flatMap((item) => item?.fileGroupId ?? []);
   const [previewId, setPreviewId] = useState<string>();
   const available = selected.filter((item) => item && !item.fileUnavailable);
-  const preview = available.find((item) => item?.id === previewId) ?? available[0] ?? selected.find(Boolean);
+  // A historical message can preview a source outside the current analysis scope.
+  const requested = previewId ? byId.get(previewId) : undefined;
+  const preview = requested && !requested.fileUnavailable ? requested : available[0] ?? selected.find(Boolean);
 
   const change = (ids: string[]) => {
     // Re-selecting a removed source restores its original table position.
