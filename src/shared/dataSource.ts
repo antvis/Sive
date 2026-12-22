@@ -103,6 +103,16 @@ export const DATA_SOURCE_GROUPS = [
         actionLabelKey: 'datasets.actions.configureConnection',
       },
       {
+        type: 'starrocks',
+        enable: true,
+        labelKey: 'datasets.sources.starrocks.label',
+        descriptionKey: 'datasets.sources.starrocks.description',
+        color: '#338393',
+        logo: './logos/starrocks.svg',
+        action: { type: 'connection', dialog: 'StarRocksDialog' },
+        actionLabelKey: 'datasets.actions.configureConnection',
+      },
+      {
         type: 'postgresql',
         enable: true,
         labelKey: 'datasets.sources.postgresql.label',

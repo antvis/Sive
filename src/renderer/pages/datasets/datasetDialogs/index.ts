@@ -2,7 +2,7 @@ export { ConnectionDialog, ConnectionField } from './ConnectionDialog';
 
 export type { ConnectionDialogProps } from './ConnectionDialog';
 
-export { MySQLDialog, SeekDBDialog } from './MySQLDialog';
+export { MySQLDialog, SeekDBDialog, StarRocksDialog } from './MySQLDialog';
 
 export { PostgreSQLDialog } from './PostgreSQLDialog';
 

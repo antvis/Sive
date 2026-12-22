@@ -22,6 +22,7 @@ describe('sourceEngine', () => {
 
   it('keeps mysql-protocol and document sources on the DuckDB engine', () => {
     const duckdb = { type: 'duckdb' as const, memoryLimit: '1GB', threads: 1, queryTimeoutMs: 30000, maxTempDirectorySize: '1GB' };
+    expect(sourceEngine({ type: 'starrocks', options: { host: 'localhost', database: 'db' } })).toEqual(duckdb);
     expect(sourceEngine({ type: 'mysql', options: { host: 'localhost', database: 'db' } })).toEqual(duckdb);
     expect(sourceEngine({ type: 'mongodb', options: { host: 'localhost', database: 'db' } })).toEqual(duckdb);
   });
