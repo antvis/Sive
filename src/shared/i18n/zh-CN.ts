@@ -655,7 +655,6 @@ export const zhCN = {
   'schema.columns.primaryKeyPrefix': '主键：',
   'schema.columns.primaryKeySuffix': ' · 主键',
   'schema.columns.tableLabel': '{0} 的字段',
-  'schema.columns.title': '字段结构',
   'schema.empty.columns': '未返回字段信息。',
   'schema.empty.relationships': '未返回表间关联信息。',
   'schema.empty.tables': '未识别到数据表。',

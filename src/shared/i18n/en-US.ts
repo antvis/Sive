@@ -679,7 +679,6 @@ export const enUS = {
   'schema.columns.primaryKeyPrefix': 'Primary key:',
   'schema.columns.primaryKeySuffix': ' · Primary key',
   'schema.columns.tableLabel': 'Columns in {0}',
-  'schema.columns.title': 'Column structure',
   'schema.empty.columns': 'No column information returned.',
   'schema.empty.relationships': 'No table relationship information returned.',
   'schema.empty.tables': 'No tables detected.',
