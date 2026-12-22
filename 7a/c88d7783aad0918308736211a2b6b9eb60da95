@@ -1,0 +1,29 @@
+src/renderer/components/chat/tools/schema.tsx
+  s_ec249bcc42080a::t_7d37f3f4080883 3,22,40-41,68,141
+  s_ec249bcc42080a::t_ff5a628d232bcd 128
+  s_ec249bcc42080a::t_07a8cbc06e48e4 111
+src/renderer/components/chat/tools/profile.tsx
+  s_ec249bcc42080a::t_b45894b758feac 81,331,342-343
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "7ac88d7783aad0918308736211a2b6b9eb60da95",
+  "prompts": {},
+  "sessions": {
+    "s_ec249bcc42080a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2974e-d1ac-7a40-9b0b-ce91842df0fc",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_7d37f3f4080883": 20,
+    "t_8c5c8abd5cb66b": 19,
+    "t_b45894b758feac": 22,
+    "t_ff5a628d232bcd": 21
+  }
+}
