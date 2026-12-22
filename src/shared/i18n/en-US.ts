@@ -137,9 +137,6 @@ export const enUS = {
   'chat.actions.stopAnalysis': 'Stop generating',
   'chat.actions.addDataset': 'Reference a data source',
   'chat.sourceCount': '{0} sources',
-  'chat.clearSources': 'Clear sources',
-  'chat.currentSources': 'Current sources',
-  'chat.otherSources': 'Other sources',
   'chat.turnSources': 'Available for this turn: {0}',
   'chat.replaceSources': 'Replace current sources?',
   'chat.replaceSourcesDescription':

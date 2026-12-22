@@ -108,10 +108,8 @@ export function Chat({
   const historyKey = JSON.stringify([chatId, activity?.messageId, running]);
   const historyReady = loadedHistoryKey === historyKey && !historyLoading;
   const starting = !historyLoading && !busy && messages.length === 0;
-  const draftIds =
-    starting || invalidSources
-      ? datasetIds
-      : datasetIds.filter((id) => !selection.lastSelection.includes(id));
+  const draftIds = starting ? datasetIds : datasetIds.filter((id) => !selection.lastSelection.includes(id));
+  const visibleIds = missingSource ? datasetIds : draftIds;
   const hasSuggestions = !suggestionsLoading && suggestions.length > 0;
   const rawError = selected.some((item) => item?.fileUnavailable)
     ? i18n('errors.files.unavailable')
@@ -289,12 +287,14 @@ export function Chat({
               <MultimodalInput
                 welcome={starting}
                 sources={
-                  !busy && historyReady ? { datasets, datasetIds, onChange: changeDataset } : undefined
+                  !busy && historyReady
+                    ? { datasets, datasetIds, draftIds, onChange: changeDataset }
+                    : undefined
                 }
                 datasetSelector={
-                  !!draftIds.length && (
+                  !!visibleIds.length && (
                     <DatasetSelector
-                      datasetIds={draftIds}
+                      datasetIds={visibleIds}
                       byId={selection.byId}
                       busy={busy || historyLoading}
                       onRemove={(id) => changeDataset(datasetIds.filter((key) => key !== id))}

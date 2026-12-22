@@ -137,9 +137,6 @@ export const zhCN = {
   'chat.actions.stopAnalysis': '停止生成',
   'chat.actions.addDataset': '引用数据源',
   'chat.sourceCount': '{0} 个数据源',
-  'chat.clearSources': '清空引用',
-  'chat.currentSources': '当前引用',
-  'chat.otherSources': '其他数据源',
   'chat.turnSources': '本轮可用数据源：{0}',
   'chat.replaceSources': '替换当前数据源？',
   'chat.replaceSourcesDescription':

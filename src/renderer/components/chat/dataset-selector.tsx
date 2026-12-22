@@ -1,5 +1,5 @@
 import { CheckIcon, XIcon } from 'lucide-react';
-import { Fragment, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Popover as Primitive } from 'radix-ui';
 import { Popover, PopoverContent } from '../ui/popover';
 import { PromptInputTextarea } from '../ai-elements/prompt-input';
@@ -56,6 +56,7 @@ export function DatasetSelector({ datasetIds, byId, busy, onRemove }: Props) {
 
 export type MentionProps = {
   datasetIds: string[];
+  draftIds: string[];
   onChange: (ids: string[]) => void;
   datasets: DatasetSummary[];
 };
@@ -89,26 +90,21 @@ export function DatasetTextarea({
   const query = mention ? value.slice(mention.start, mention.end) : '';
   const open = !!sources && query.startsWith('@');
   const keyword = query.slice(1).toLocaleLowerCase();
-  const current: DatasetSummary[] = [];
-  const other: DatasetSummary[] = [];
-  if (open) {
-    for (const item of sources.datasets) {
-      if (!item.name.toLocaleLowerCase().includes(keyword)) continue;
-      if (sources.datasetIds.includes(item.id)) current.push(item);
-      else if (!item.fileUnavailable) other.push(item);
-    }
-    current.sort((a, b) => sources.datasetIds.indexOf(a.id) - sources.datasetIds.indexOf(b.id));
-  }
-  const files = [...current, ...other];
-  const currentCount = current.length;
-  // Enter should prefer adding a match over silently removing an inherited source.
-  const active = Math.min(mention?.index ?? (other.length ? currentCount : 0), files.length - 1);
+  const files = open
+    ? sources.datasets.filter(
+        (item) =>
+          (sources.draftIds.includes(item.id) ||
+            (!item.fileUnavailable && !sources.datasetIds.includes(item.id))) &&
+          item.name.toLocaleLowerCase().includes(keyword),
+      )
+    : [];
+  const active = Math.min(mention?.index ?? 0, files.length - 1);
 
-  const pick = (id?: string, localFile = false) => {
+  const pick = (id: string, localFile = false) => {
     if (!sources || !mention) return;
     const { datasetIds, datasets } = sources;
-    if (!id) sources.onChange([]);
-    else if (datasetIds.includes(id)) sources.onChange(datasetIds.filter((key) => key !== id));
+    if (sources.draftIds.includes(id)) sources.onChange(datasetIds.filter((key) => key !== id));
+    else if (datasetIds.includes(id)) return;
     else if (
       !datasetIds.length ||
       (localFile && datasetIds.every((key) => datasets.find((item) => item.id === key)?.localFile))
@@ -172,18 +168,15 @@ export function DatasetTextarea({
           aria-label={i18n('chat.actions.addDataset')}
           className="max-h-56 overflow-y-auto"
         >
-          {files.map((item, index) => (
-            <Fragment key={item.id}>
-              {currentCount > 0 && (index === 0 || index === currentCount) && (
-                <div className="px-2 py-1.5 text-xs text-muted-foreground" role="presentation">
-                  {i18n(index === 0 ? 'chat.currentSources' : 'chat.otherSources')}
-                </div>
-              )}
+          {files.map((item, index) => {
+            const checked = sources?.draftIds.includes(item.id);
+            return (
               <button
+                key={item.id}
                 type="button"
                 id={`${listId}-${index}`}
                 role="option"
-                aria-selected={index < currentCount}
+                aria-selected={checked}
                 data-active={active === index}
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start hover:bg-workspace-control data-[active=true]:bg-workspace-control"
                 tabIndex={-1}
@@ -194,15 +187,15 @@ export function DatasetTextarea({
                 <span className="truncate" title={item.name}>
                   {item.name}
                 </span>
-                {index < currentCount && <CheckIcon className="ms-auto size-4 shrink-0" />}
+                {checked && <CheckIcon className="ms-auto size-4 shrink-0" />}
               </button>
-            </Fragment>
-          ))}
+            );
+          })}
           {open && !files.length && (
             <div className="px-2 py-1.5 text-muted-foreground">{i18n('chat.input.noFiles')}</div>
           )}
         </div>
-        <div className="flex justify-between border-t border-line pt-1">
+        <div className="border-t border-line pt-1">
           <Button
             size="sm"
             type="button"
@@ -217,17 +210,6 @@ export function DatasetTextarea({
           >
             {i18n('datasets.actions.chooseFile')}
           </Button>
-          {!!sources?.datasetIds.length && (
-            <Button
-              size="sm"
-              type="button"
-              variant="ghost"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => pick()}
-            >
-              {i18n('chat.clearSources')}
-            </Button>
-          )}
         </div>
       </PopoverContent>
       {sources && replacement && (
