@@ -879,6 +879,7 @@ export const enUS = {
   'sidebar.historyLabel': 'Conversation history',
   'sidebar.regionLabel': 'Workspace sidebar',
   'sidebar.resizeLabel': 'Resize sidebar',
+  'sidebar.sections.pinned': 'Pinned',
   'sidebar.sections.recent': 'Recent',
   'snippet.actions.delete': 'Delete Snippet',
   'snippet.actions.edit': 'Edit Snippet',

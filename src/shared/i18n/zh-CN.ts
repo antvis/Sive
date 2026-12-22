@@ -845,6 +845,7 @@ export const zhCN = {
   'sidebar.historyLabel': '会话历史',
   'sidebar.regionLabel': '工作台侧边栏',
   'sidebar.resizeLabel': '调整侧边栏宽度',
+  'sidebar.sections.pinned': '置顶',
   'sidebar.sections.recent': '最近会话',
   'snippet.actions.delete': '删除 Snippet',
   'snippet.actions.edit': '编辑 Snippet',

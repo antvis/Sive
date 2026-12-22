@@ -193,10 +193,8 @@ export function WorkspaceSidebar({
   const i18n = useI18n();
   const pinnedIds = new Set(pins);
   const byId = new Map(recentConversations.map((item) => [item.id, item]));
-  const ordered = [
-    ...pins.flatMap((id) => byId.get(id) ?? []),
-    ...recentConversations.filter((item) => !pinnedIds.has(item.id)),
-  ];
+  const pinned = pins.flatMap((id) => byId.get(id) ?? []);
+  const recent = recentConversations.filter((item) => !pinnedIds.has(item.id));
   const [windowFullscreen, setWindowFullscreen] = useState(false);
   const isMacOS = window.workbench.isMacOS;
   useEffect(() => {
@@ -217,6 +215,18 @@ export function WorkspaceSidebar({
       unsubscribe();
     };
   }, []);
+
+  const renderConversation = (conversation: Conversation) => (
+    <ConversationItem
+      key={conversation.id}
+      conversation={conversation}
+      pinned={pinnedIds.has(conversation.id)}
+      onTogglePin={() => onTogglePin(conversation.id)}
+      active={page === 'analysis' && conversation.id === activeConversationId}
+      onSelect={() => onConversationSelect(conversation)}
+      onArchive={() => onConversationArchive(conversation)}
+    />
+  );
 
   return (
     <aside
@@ -295,6 +305,17 @@ export function WorkspaceSidebar({
         className="mx-2.5 mt-6 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto scrollbar-none [--sidebar-row-height:28px] [&_[data-slot=sidebar-button]]:h-(--sidebar-row-height)"
         aria-label={i18n('sidebar.historyLabel')}
       >
+        {pinned.length > 0 && (
+          <section className="flex shrink-0 flex-col" aria-labelledby="sidebar-pinned-heading">
+            <h2
+              id="sidebar-pinned-heading"
+              className="mb-1 flex min-h-[32px] items-center ps-2 font-medium text-sidebar-text/80"
+            >
+              {i18n('sidebar.sections.pinned')}
+            </h2>
+            <SidebarList className="[--sidebar-row-gap:2px]">{pinned.map(renderConversation)}</SidebarList>
+          </section>
+        )}
         <section className="flex shrink-0 flex-col" aria-labelledby="sidebar-recent-heading">
           <div className="group/recent mb-1 flex min-h-[32px] shrink-0 items-center justify-between gap-1 ps-2 font-medium text-sidebar-text/80">
             <h2 id="sidebar-recent-heading">{i18n('sidebar.sections.recent')}</h2>
@@ -310,18 +331,8 @@ export function WorkspaceSidebar({
             </Button>
           </div>
           <SidebarList className="[--sidebar-row-gap:2px]">
-            {ordered.map((conversation) => (
-              <ConversationItem
-                key={conversation.id}
-                conversation={conversation}
-                pinned={pinnedIds.has(conversation.id)}
-                onTogglePin={() => onTogglePin(conversation.id)}
-                active={page === 'analysis' && conversation.id === activeConversationId}
-                onSelect={() => onConversationSelect(conversation)}
-                onArchive={() => onConversationArchive(conversation)}
-              />
-            ))}
-            {!recentConversations.length && (
+            {recent.map(renderConversation)}
+            {!recent.length && (
               <p className="px-[8px] py-1 text-sm text-sidebar-text">{i18n('conversation.empty')}</p>
             )}
           </SidebarList>
