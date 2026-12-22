@@ -1,0 +1,26 @@
+src/renderer/components/chat/dataset-selector.tsx
+  s_ec249bcc42080a::t_8da51eef909314 2,59,93-95,98-101,103,106-107,171-173,175,179,190,192-193,198
+  s_ec249bcc42080a::t_eaa15d2c7806dc 96-97
+src/renderer/components/chat/chat.tsx
+  s_ec249bcc42080a::t_3322cc11a2f541 111-112,295,297
+  s_ec249bcc42080a::t_eaa15d2c7806dc 290-292
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "d5dda818409f9445a79a1448b8376ac600ef080b",
+  "prompts": {},
+  "sessions": {
+    "s_ec249bcc42080a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2974e-d1ac-7a40-9b0b-ce91842df0fc",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_eaa15d2c7806dc": 35
+  }
+}
