@@ -49,6 +49,7 @@ describe('SnippetRepo', () => {
     const client = testDb.database.connection.$client;
     client.exec(`
       ALTER TABLE snippets DROP COLUMN theme_id;
+      DROP TABLE messages;
       DROP TABLE conversations;
     `);
     client.pragma('user_version = 0');
