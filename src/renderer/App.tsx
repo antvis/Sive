@@ -98,7 +98,7 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
   const { pins, togglePin } = usePinnedConversations(state);
   const [page, setPage] = useState<AppPage>('analysis');
   const [analysis, setAnalysis] = useState(() => newChat());
-  const [datasetCollapsed, setDatasetCollapsed] = useState(false);
+  const [datasetCollapsed, setDatasetCollapsed] = useState(true);
   const activeConversationId = analysis.saved ? analysis.chatId : null;
 
   const openAnalysis = (source?: string | Conversation) => {

@@ -230,7 +230,7 @@ export function AnalysisSidePanel({
           >
             <FullscreenIcon className="size-[14px]" aria-hidden />
           </Button>
-          {!collapsed && !fullscreen && (
+          {!collapsed && (
             <Button
               variant="ghost"
               size="icon-sm"
@@ -246,6 +246,11 @@ export function AnalysisSidePanel({
             </Button>
           )}
         </div>
+        {!tabs.length && visible && (
+          <p className="grid flex-1 place-items-center p-6 text-center text-sm text-muted-foreground">
+            {i18n('sidePanel.empty')}
+          </p>
+        )}
         {tabs.map((tab) => (
           <TabsContent
             key={tab.id}

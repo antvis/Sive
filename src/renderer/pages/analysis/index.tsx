@@ -47,7 +47,7 @@ export function AnalysisPage({
   onFullscreenChange,
   chatId,
   conversationId,
-  datasetCollapsed: previewCollapsed,
+  datasetCollapsed,
   onDatasetCollapsedChange,
   snippets,
   onConversationChange,
@@ -71,8 +71,6 @@ export function AnalysisPage({
   const selection = useDatasetSelection(datasets, initialDatasetIds);
   const hasSources = selection.datasetIds.length > 0;
   const { activeTabId, tabs, selectTab, openDataset, openResult, closeTab } = useAnalysisTabs(hasSources);
-  const hasPanel = hasSources || tabs.length > 0;
-  const datasetCollapsed = previewCollapsed || !hasPanel;
   const rememberToggleFocus = usePanelToggleFocus(workspace, DATASET_PREVIEW_ID, datasetCollapsed);
 
   const restorePreview = useCallback(() => {
@@ -139,7 +137,8 @@ export function AnalysisPage({
   };
 
   const togglePreview = () => {
-    if (datasetCollapsed && !tabs.length) openDataset();
+    if (fullscreen) onFullscreenChange(false);
+    if (datasetCollapsed && hasSources && !tabs.length) openDataset();
     changePreviewCollapsed(!datasetCollapsed);
   };
 
@@ -167,7 +166,7 @@ export function AnalysisPage({
   const toolbar = !fullscreen && (
     <>
       {titleBar}
-      {hasPanel && datasetCollapsed && (
+      {datasetCollapsed && (
         <Button
           variant="ghost"
           size="icon-sm"
@@ -211,12 +210,10 @@ export function AnalysisPage({
             <ToolPreviewContext value={showResult}>
               <Chat
                 selection={selection}
-                onOpenDatasetPreview={(focus) => {
-                  if (focus) {
-                    selection.setPreviewId(selection.datasetIds[0]);
-                    if (datasetCollapsed) focusPreviewAfterOpening.current = true;
-                    else previewFullscreenButton.current?.focus({ preventScroll: true });
-                  }
+                onOpenDatasetPreview={() => {
+                  selection.setPreviewId(selection.datasetIds[0]);
+                  if (datasetCollapsed) focusPreviewAfterOpening.current = true;
+                  else previewFullscreenButton.current?.focus({ preventScroll: true });
                   showDataset();
                 }}
                 toolbar={toolbar}
@@ -261,23 +258,21 @@ export function AnalysisPage({
         style={{ overflow: 'hidden' }}
       >
         <ActiveModelContext value={activeModelId}>
-          {hasPanel && (
-            <AnalysisSidePanel
-              dataset={selection.preview}
-              selected={selection.selected}
-              onPreviewChange={selection.setPreviewId}
-              fullscreen={fullscreen}
-              fullscreenButtonRef={previewFullscreenButton}
-              collapsed={datasetCollapsed}
-              tabs={tabs}
-              activeTabId={activeTabId}
-              onTabChange={selectTab}
-              onTabClose={closePreviewTab}
-              onOpenDataset={showDataset}
-              onFullscreenChange={onFullscreenChange}
-              onToggleCollapsed={togglePreview}
-            />
-          )}
+          <AnalysisSidePanel
+            dataset={selection.preview}
+            selected={selection.selected}
+            onPreviewChange={selection.setPreviewId}
+            fullscreen={fullscreen}
+            fullscreenButtonRef={previewFullscreenButton}
+            collapsed={datasetCollapsed}
+            tabs={tabs}
+            activeTabId={activeTabId}
+            onTabChange={selectTab}
+            onTabClose={closePreviewTab}
+            onOpenDataset={showDataset}
+            onFullscreenChange={onFullscreenChange}
+            onToggleCollapsed={togglePreview}
+          />
         </ActiveModelContext>
       </Panel>
     </Group>

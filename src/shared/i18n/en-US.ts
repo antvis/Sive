@@ -869,6 +869,7 @@ export const enUS = {
   'sidePanel.actions.expand': 'Expand side panel',
   'sidePanel.actions.openDataPreview': 'Open data preview',
   'sidePanel.actions.switchPreview': 'Switch preview data source',
+  'sidePanel.empty': 'Type @ in the chat to select a data source and preview it here.',
   'sidePanel.regionLabel': 'Side panel',
   'sidePanel.resizeLabel': 'Resize conversation and side panel',
   'sidePanel.tabs.label': 'Side panel tabs',
