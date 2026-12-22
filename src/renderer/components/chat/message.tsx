@@ -88,7 +88,7 @@ function UserMessageContent({ message, datasetsById, onOpenDatasetPreview }: Mes
       <div id={contentId} className={expanded ? undefined : 'max-h-[6lh] overflow-hidden'}>
         <div ref={contentRef} onFocusCapture={() => setExpanded(true)}>
           {!!ids.length &&
-            message.sourceChanges?.map(({ id, sign }) => {
+            message.sourceChanges?.map((id) => {
               const item = datasetsById.get(id);
               const name = item?.name ?? i18n('datasets.notifications.deleted');
               const label = !item
@@ -102,11 +102,10 @@ function UserMessageContent({ message, datasetsById, onOpenDatasetPreview }: Mes
                   type="button"
                   disabled={!item || item.fileUnavailable}
                   onClick={() => onOpenDatasetPreview(id)}
-                  aria-label={`${sign} ${label}`.trim()}
+                  aria-label={label}
                   title={`${label}\n${scope}`}
                   className="me-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-foreground/10 px-2 py-0.5 align-middle text-sm leading-tight enabled:cursor-pointer enabled:hover:bg-foreground/15 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:opacity-60"
                 >
-                  {sign}
                   {item && <DataSourceLogo type={item.sourceType} localFile={item.localFile} size={14} />}
                   <span className="truncate">{name}</span>
                 </button>

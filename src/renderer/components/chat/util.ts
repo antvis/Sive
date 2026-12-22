@@ -15,7 +15,7 @@ export function getTextFromUIMessage(message: UIMessage, separator = ''): string
 }
 
 export type DisplayMessage = ChatMessage & {
-  sourceChanges?: { id: string; sign: string }[];
+  sourceChanges?: string[];
   sourceNames?: ReadonlyMap<string, string>;
 };
 
@@ -34,10 +34,8 @@ export function getMessagesForDisplay(
     if (message.role === 'user' && message.metadata?.datasetIds) {
       const { datasetIds } = message.metadata;
       const sourceChanges = [
-        ...previous.filter((id) => !datasetIds.includes(id)).map((id) => ({ id, sign: '−' })),
-        ...datasetIds
-          .filter((id) => !previous.includes(id))
-          .map((id) => ({ id, sign: previous.length ? '+' : '' })),
+        ...previous.filter((id) => !datasetIds.includes(id)),
+        ...datasetIds.filter((id) => !previous.includes(id)),
       ];
       previous = datasetIds;
       return sourceChanges.length ? { ...message, sourceChanges } : message;
