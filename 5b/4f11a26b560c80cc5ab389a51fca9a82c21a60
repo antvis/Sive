@@ -1,0 +1,22 @@
+tests/main/db/repository/snippet-repo.test.ts
+  s_ec249bcc42080a::t_ae03055809c212 52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "5b4f11a26b560c80cc5ab389a51fca9a82c21a60",
+  "prompts": {},
+  "sessions": {
+    "s_ec249bcc42080a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2974e-d1ac-7a40-9b0b-ce91842df0fc",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_ae03055809c212": 43
+  }
+}
