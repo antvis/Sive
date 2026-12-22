@@ -1,0 +1,81 @@
+src/main/ai/agent.ts
+  s_ec249bcc42080a::t_f2c023cba28fcf 116
+src/renderer/hooks/useDatasetSelection.ts
+  s_ec249bcc42080a::t_01760f2b9950a9 17,37
+  s_ec249bcc42080a::t_9c627a1c36ee76 18-21
+src/renderer/components/chat/util.ts
+  s_ec249bcc42080a::t_b16ac8be7ec881 16-17,19,22,28-30,34,36
+  s_ec249bcc42080a::t_9c627a1c36ee76 31-33
+tests/main/services/analysis.test.ts
+  s_ec249bcc42080a::t_f52cd4154da22c 1,7,10,23-30,35-37,72,74,76-81,89,113-123,143-145
+  s_ec249bcc42080a::t_39592225f3c0a2 75
+  s_ec249bcc42080a::t_21378bc563517c 73,124-130,138-142
+  s_ec249bcc42080a::t_cff3189fdfa268 131-137
+  s_ec249bcc42080a::t_e49a08f17f7864 31-34,90-112
+  s_ec249bcc42080a::t_55547ad28d8783 146
+src/main/services/analysis/context.ts
+  s_ec249bcc42080a::t_21378bc563517c 21,59
+  s_ec249bcc42080a::t_f2c023cba28fcf 13,42
+  s_ec249bcc42080a::t_e49a08f17f7864 27-31,33-34,58,60-64,72-79
+  s_ec249bcc42080a::t_39592225f3c0a2 65
+  s_ec249bcc42080a::t_56c91679206bc3 1-12,14-19,22-26,32,35-41,43-57,66-71,80-88
+  s_ec249bcc42080a::t_a0d0aa32a186e1 20
+src/main/services/analysis/index.ts
+  s_ec249bcc42080a::t_f2c023cba28fcf 3,89,92,97,291
+  s_ec249bcc42080a::t_e49a08f17f7864 93-96
+src/renderer/components/chat/dataset-selector.tsx
+  s_ec249bcc42080a::t_39afc516c9db56 10,82,117,233-240,248-251
+  s_ec249bcc42080a::t_0ffc3a0f3dbf1d 81,92-99,101-105,142
+  s_ec249bcc42080a::t_e49a08f17f7864 112-115,241-247
+  s_ec249bcc42080a::t_759a723725ae7f 100
+  s_ec249bcc42080a::t_9c627a1c36ee76 28-31,33-52,57-61,177-198
+  s_ec249bcc42080a::t_01760f2b9950a9 2,15,17,20,24-27,171,176,199
+src/shared/i18n/zh-CN.ts
+  s_ec249bcc42080a::t_b16ac8be7ec881 141-143
+  s_ec249bcc42080a::t_39afc516c9db56 144,147
+  s_ec249bcc42080a::t_e49a08f17f7864 145-146
+src/renderer/components/chat/message.tsx
+  s_ec249bcc42080a::t_9c627a1c36ee76 65-70,91-106
+  s_ec249bcc42080a::t_b16ac8be7ec881 11,55,64,133
+src/renderer/components/chat/chat.tsx
+  s_ec249bcc42080a::t_01760f2b9950a9 296-297,299
+  s_ec249bcc42080a::t_7fab62e8d9d346 294
+  s_ec249bcc42080a::t_9c627a1c36ee76 111-114
+src/shared/i18n/en-US.ts
+  s_ec249bcc42080a::t_b16ac8be7ec881 141-143
+  s_ec249bcc42080a::t_39afc516c9db56 144,147
+  s_ec249bcc42080a::t_e49a08f17f7864 145-146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "29d3e6fca10b22ce0d821b67250d5f458148fe64",
+  "prompts": {},
+  "sessions": {
+    "s_ec249bcc42080a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2974e-d1ac-7a40-9b0b-ce91842df0fc",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_01760f2b9950a9": 27,
+    "t_0ffc3a0f3dbf1d": 27,
+    "t_21378bc563517c": 25,
+    "t_39592225f3c0a2": 25,
+    "t_39afc516c9db56": 25,
+    "t_56c91679206bc3": 25,
+    "t_759a723725ae7f": 27,
+    "t_7fab62e8d9d346": 28,
+    "t_9c627a1c36ee76": 27,
+    "t_a0d0aa32a186e1": 25,
+    "t_b16ac8be7ec881": 27,
+    "t_cff3189fdfa268": 25,
+    "t_e49a08f17f7864": 25,
+    "t_f2c023cba28fcf": 25,
+    "t_f52cd4154da22c": 25
+  }
+}
