@@ -25,7 +25,7 @@ describe('database migrations', () => {
 
   it('upgrades v3 conversations and preserves the selected files when reopening v4', () => {
     const client = testDb.database.connection.$client;
-    client.exec('DROP TABLE conversations');
+    client.exec('DROP TABLE messages; DROP TABLE conversations');
     initializeWorkspace(client);
     client.exec(`
       INSERT INTO conversations (id, dataset_id, title, created_at, updated_at)
@@ -53,12 +53,11 @@ describe('database migrations', () => {
 
     migrateDatabase(client);
     expect(
-      client
-        .prepare('SELECT analysis_options FROM messages ORDER BY sequence')
-        .pluck()
-        .all()
-        .map((value) => JSON.parse(String(value))),
-    ).toEqual([{ model: 'test', datasetIds: ['a'] }, {}]);
+      client.prepare('SELECT source_context, analysis_options FROM messages ORDER BY sequence').all(),
+    ).toEqual([
+      { source_context: '{"datasetIds":["a"]}', analysis_options: '{"model":"test"}' },
+      { source_context: null, analysis_options: '{}' },
+    ]);
   });
 
   it.each([
@@ -69,7 +68,7 @@ describe('database migrations', () => {
     'links a v2 snippet to the matching chart after editing and reopening: $spec',
     async ({ spec, other, trace }) => {
       const client = testDb.database.connection.$client;
-      client.exec('DROP TABLE snippets; DROP TABLE conversations');
+      client.exec('DROP TABLE snippets; DROP TABLE messages; DROP TABLE conversations');
       initializeWorkspace(client);
       addSnippetThemeId(client);
       client.pragma('user_version = 2');

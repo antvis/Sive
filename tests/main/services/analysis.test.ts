@@ -63,13 +63,15 @@ it('keeps the full thread but reuses tools only in the uninterrupted ordered sel
                     output: {},
                   },
                 ],
-          analysisOptions: role === 'user' ? { datasetIds } : {},
+          sourceContext: role === 'user' ? { datasetIds } : null,
           ...timestamps,
         });
       }
     }
 
     const history = analysis.getMessages('chat');
+    expect(history[4].metadata?.datasetIds).toEqual(['b', 'a']);
+    expect(history[5].metadata?.datasetIds).toBeUndefined();
 
     const toolIds = (messages: ChatMessage[]) => messages.filter((m) => m.parts.length > 1).map((m) => m.id);
 
@@ -170,10 +172,10 @@ it('starts without data and saves an explicit empty selection', async () => {
     );
     await done.promise;
     expect(createAnalysisAgent).toHaveBeenLastCalledWith(expect.objectContaining({ datasets: [] }));
-    expect(repos.messages.listByConversationId('chat')[0].analysisOptions).toEqual({
-      model: 'test',
-      datasetIds: [],
-    });
+    const message = repos.messages.listByConversationId('chat')[0];
+    expect(message.sourceContext).toEqual({ datasetIds: [] });
+    expect(message.analysisOptions).toEqual({ model: 'test' });
+    expect(service.getMessages('chat')[0].metadata?.datasetIds).toEqual([]);
   } finally {
     db.close();
   }
@@ -254,6 +256,9 @@ it.each(
       },
     );
     await analysisFinished.promise;
+    const saved = repositories.messages.listByConversationId('chat')[0];
+    expect(saved.sourceContext).toEqual({ datasetIds: [dataset.id] });
+    expect(saved.analysisOptions).toEqual({ model: 'test', strategy });
     expect(chunks).toEqual([toolResult, reply, null]);
     expect(repositories.conversations.get('chat')?.title).toBe(query);
     expect(createAnalysisAgent).toHaveBeenCalledWith(expect.objectContaining({ language }));

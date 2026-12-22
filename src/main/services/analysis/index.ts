@@ -89,11 +89,11 @@ export class AnalysisService {
   getMessages(conversationId: string): ChatMessage[] {
     required(this.repositories.conversations.get(conversationId), i18n('errors.conversation.notFound'));
     const messages = this.repositories.messages.listByConversationId(conversationId);
-    return messages.map(({ id, role, parts, createdAt, analysisOptions }) => ({
+    return messages.map(({ id, role, parts, createdAt, sourceContext }) => ({
       id,
       role,
       parts,
-      metadata: { createdAt, datasetIds: role === 'user' ? analysisOptions.datasetIds : undefined },
+      metadata: { createdAt, datasetIds: sourceContext?.datasetIds },
     }));
   }
 
@@ -159,7 +159,8 @@ export class AnalysisService {
         sequence,
         role: 'user',
         parts: input.message.parts,
-        analysisOptions: { ...analysisOptions, datasetIds },
+        sourceContext: { datasetIds },
+        analysisOptions,
         createdAt: now,
         updatedAt: now,
       });
