@@ -251,7 +251,7 @@ export function Chat({
             messages={messages}
             datasetsById={selection.byId}
             snippets={snippets}
-            historyLoading={historyLoading}
+            historyLoading={historyLoading && messages.length === 0}
             isStreaming={busy}
             error={displayError}
           />

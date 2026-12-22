@@ -1,7 +1,8 @@
 import { useI18n } from '../../i18n';
 import type { ChatMessage, DatasetSummary, Snippet } from '@shared/api';
 import { LoaderCircleIcon } from 'lucide-react';
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import type { StickToBottomContext } from 'use-stick-to-bottom';
 import { Conversation, ConversationContent, ConversationScrollButton } from '../ai-elements/conversation';
 import { isVisibleAssistantPart, PreviewMessage } from './message';
 import { getMessagesForDisplay } from './util';
@@ -19,9 +20,16 @@ export function Messages({ messages, datasetsById, snippets, historyLoading, isS
   const i18n = useI18n();
   const latestMessage = messages.at(-1);
   const displayMessages = useMemo(() => getMessagesForDisplay(messages), [messages]);
+  const conversation = useRef<StickToBottomContext>(null);
+
+  // Position restored history before paint; leave subsequent streaming updates to StickToBottom.
+  useLayoutEffect(() => {
+    const state = conversation.current?.state;
+    if (!historyLoading && state) state.scrollTop = state.targetScrollTop;
+  }, [historyLoading]);
 
   return (
-    <Conversation className="min-h-0 touch-pan-y">
+    <Conversation contextRef={conversation} initial="instant" className="min-h-0 touch-pan-y">
       <ConversationContent
         className="mx-auto min-h-full w-full min-w-0 max-w-(--chat-content-width) gap-6 px-4 pt-6 pb-8"
         scrollClassName="scrollbar-none"
