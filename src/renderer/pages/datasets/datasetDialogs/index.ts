@@ -6,6 +6,8 @@ export { MySQLDialog, SeekDBDialog } from './MySQLDialog';
 
 export { PostgreSQLDialog } from './PostgreSQLDialog';
 
+export { SQLServerDialog } from './SQLServerDialog';
+
 export { MongoDBDialog } from './MongoDBDialog';
 
 export { ClickHouseDialog } from './ClickHouseDialog';

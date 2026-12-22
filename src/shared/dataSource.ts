@@ -142,6 +142,16 @@ export const DATA_SOURCE_GROUPS = [
         action: { type: 'connection', dialog: 'ClickHouseDialog' },
         actionLabelKey: 'datasets.actions.configureConnection',
       },
+      {
+        type: 'sqlserver',
+        enable: true,
+        labelKey: 'datasets.sources.sqlserver.label',
+        descriptionKey: 'datasets.sources.sqlserver.description',
+        color: '#cc3300',
+        logo: './logos/sql-server.svg',
+        action: { type: 'connection', dialog: 'SQLServerDialog' },
+        actionLabelKey: 'datasets.actions.configureConnection',
+      },
     ],
   },
   {

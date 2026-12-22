@@ -7,5 +7,7 @@ export function sourceEngine(
   source: DataSourceConfig,
   duckdb: DuckDBEngineConfig = DEFAULT_PREFERENCES.engine,
 ): EngineConfig {
-  return ['clickhouse', 'supabase'].includes(source.type) ? { type: source.type } : duckdb;
+  return ['clickhouse', 'supabase', 'sqlserver'].includes(source.type)
+    ? { type: source.type }
+    : duckdb;
 }
