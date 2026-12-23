@@ -1,8 +1,12 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { AnalysisStrategyConfig, AVA, ExecutionResult } from '@antv/ava';
+import type { AnalysisResponse, AnalysisStrategyConfig, AVA, ExecutionResult } from '@antv/ava';
+import MarkdownIt from 'markdown-it';
+import { z } from 'zod';
 import type { AnalysisTrace, AnalysisTraceOperation, AnalysisTraceStep } from '@shared/analysis-trace';
 import type { DatasetDetail } from '@shared/api';
+import { decodeToolText } from '@shared/tool-output';
 import { errorText } from './error';
+import log from './log';
 
 // Sive stores one description per source. Only AVA needs the current list of tables.
 export async function applyDatasetSemantic(ava: AVA, dataset: Pick<DatasetDetail, 'name' | 'semantic'>) {
@@ -42,6 +46,7 @@ type AvaAnalysisEvent = {
     dsl?: string;
     queryId?: string;
     queryExplanation?: string;
+    verification?: string;
     conclusion?: string;
     limitations?: string;
     nextStep?: string;
@@ -57,6 +62,36 @@ type Capture = {
 };
 
 const activeCapture = new AsyncLocalStorage<Capture>();
+
+// AVA passes the body after [CONFIRM] through as step text and as the analysis result.
+const confirmationSchema = z.object({
+  verification: z.string().trim().min(1),
+  conclusion: z.string().trim().min(1).optional(),
+});
+
+export function loopConfirmationInstruction() {
+  const trace = activeCapture.getStore()?.trace;
+  const step = trace?.steps.at(-1);
+  if (trace?.strategy.type !== 'loop' || step?.status !== 'running' || step.finalAttempt) return '';
+  return '\nFor the [CONFIRM] action only, replace the prose headings with a JSON object. Output [CONFIRM] followed by {"verification":"what was checked","conclusion":"concise answer"}. Use Markdown strings in the selected language. Do not wrap the object in a code block.';
+}
+
+const markdown = new MarkdownIt('zero').enable('fence');
+
+function withoutExecutedQueries(text: string, operations: AnalysisTraceOperation[]) {
+  const statements = new Set(
+    operations.filter(({ kind }) => kind === 'query').map(({ dsl }) => dsl?.replaceAll('\r\n', '\n').trim()),
+  );
+  if (!statements.size) return text;
+
+  const lines = text.replaceAll('\r\n', '\n').split('\n');
+  for (const token of markdown.parse(text, {}).reverse()) {
+    if (token.type !== 'fence' || !token.map || !statements.has(token.content.trim())) continue;
+    const [start, end] = token.map;
+    lines.splice(start, end - start);
+  }
+  return lines.join('\n').trim();
+}
 
 function finishTrace(capture: Capture, status: 'completed' | 'failed', error?: unknown) {
   const { trace, startedAt, nodes } = capture;
@@ -117,6 +152,8 @@ export function createAnalysisTraceCollector(
     nodes: new Map(),
   };
 
+  let lastConfirmationText: string | undefined;
+
   const record = ({ type, context, data }: AvaAnalysisEvent) => {
     if (activeCapture.getStore() !== capture || !context?.eventId || !context.stepId) return;
     const { trace, nodes } = capture;
@@ -170,6 +207,22 @@ export function createAnalysisTraceCollector(
     if (node.kind === 'step') {
       node.action = info.action;
       node.text = info.text;
+      if (strategy.type !== 'loop') return;
+      if (info.action === 'CONFIRM') {
+        lastConfirmationText = info.text;
+        const confirmation = confirmationSchema.safeParse(
+          info.verification !== undefined ? info : decodeToolText(info.text ?? ''),
+        );
+        if (confirmation.success) {
+          node.verification = confirmation.data.verification;
+          node.conclusion = confirmation.data.conclusion;
+          node.text = undefined;
+        } else {
+          log.warn('[analysis] Unstructured loop confirmation; preserving the original text.');
+        }
+      } else if (info.text) {
+        node.text = withoutExecutedQueries(info.text, node.operations);
+      }
     } else if (node.kind === 'translate') {
       node.dsl = info.dsl;
     } else if (node.kind === 'query' && info.data && info.schema) {
@@ -189,11 +242,19 @@ export function createAnalysisTraceCollector(
   };
 
   return {
-    async run<Result>(operation: () => Promise<Result>): Promise<Result> {
+    async run(operation: () => Promise<AnalysisResponse>): Promise<AnalysisResponse> {
       try {
         for (const name of eventNames) ava.on(name, record);
         const result = await activeCapture.run(capture, operation);
         finishTrace(capture, 'completed');
+        const last = capture.trace.steps.at(-1);
+        if (last?.status === 'completed' && last.verification) {
+          return { ...result, text: [last.verification, last.conclusion].filter(Boolean).join('\n\n') };
+        }
+        // At the step limit AVA can echo a premature CONFIRM from before the final SQL ran.
+        if (last?.action === 'SQL' && lastConfirmationText && result.text === lastConfirmationText) {
+          return { ...result, text: JSON.stringify(result.data, null, 2) };
+        }
         return result;
       } catch (error) {
         finishTrace(capture, 'failed', error);

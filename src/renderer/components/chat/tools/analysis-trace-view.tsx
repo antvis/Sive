@@ -257,20 +257,7 @@ function TraceStepDetail({ step, trace }: { step: AnalysisTraceStep; trace: Anal
   const parents = trace.steps.filter(({ id }) => step.parentStepIds.includes(id));
   const queries = step.operations.filter(({ kind }) => kind === 'query');
   const queryNumbers = new Map(queries.map(({ id }, index) => [id, index + 1]));
-  const statements = new Set(queries.map(({ dsl }) => dsl?.trim()));
-  // Query events already carry the exact fenced statements in loop step text.
-  const text =
-    trace.strategy.type === 'loop'
-      ? step.text
-          ?.replace(/^[ \t]*```[^\r\n`]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*\r?$/gm, (block, statement: string) =>
-            statements.has(statement.trim()) ? '' : block,
-          )
-          .trim()
-      : undefined;
-  const confirmation =
-    step.action === 'CONFIRM'
-      ? text?.match(/^Verification:\s*\r?\n([\s\S]*?)(?:\r?\n\s*Conclusion:\s*\r?\n([\s\S]+))?$/)
-      : undefined;
+  const text = trace.strategy.type === 'loop' ? step.text : undefined;
 
   return (
     <div className="min-w-0 space-y-4 [overflow-wrap:anywhere]">
@@ -282,16 +269,16 @@ function TraceStepDetail({ step, trace }: { step: AnalysisTraceStep; trace: Anal
       {step.error && (
         <p className="whitespace-pre-wrap text-destructive">{translateError(i18n.locale, step.error)}</p>
       )}
-      {confirmation ? (
+      {step.verification ? (
         <div className="space-y-3">
           <div className="space-y-1">
             <h4 className="font-semibold">{i18n('analysis.trace.verificationNotes')}</h4>
-            <MessageResponse className="space-y-1 text-sm">{confirmation[1]}</MessageResponse>
+            <MessageResponse className="space-y-1 text-sm">{step.verification}</MessageResponse>
           </div>
-          {confirmation[2] && (
+          {step.conclusion && (
             <div className="space-y-1 border-t border-border pt-3">
               <h4 className="font-semibold">{i18n('analysis.result.conclusion')}</h4>
-              <MessageResponse className="space-y-1 text-sm">{confirmation[2]}</MessageResponse>
+              <MessageResponse className="space-y-1 text-sm">{step.conclusion}</MessageResponse>
             </div>
           )}
         </div>
@@ -317,7 +304,7 @@ function TraceStepDetail({ step, trace }: { step: AnalysisTraceStep; trace: Anal
           ))}
         </ol>
       )}
-      {!text && !step.error && !step.operations.length && (
+      {!step.verification && !text && !step.error && !step.operations.length && (
         <p className="text-muted-foreground">{i18n('analysis.trace.stepEmpty')}</p>
       )}
       <TraceUsage usage={step.usage} />
