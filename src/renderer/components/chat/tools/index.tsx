@@ -31,7 +31,16 @@ const dataTools = new Map<
     {
       titleKey: 'analysis.tools.source',
       icon: DatabaseIcon,
-      render: (output) => <SourceTool source={output as SourceResult} />,
+      render: (output) =>
+        Array.isArray(output) ? (
+          <div className="space-y-2">
+            {output.map((source: SourceResult) => (
+              <SourceTool key={source.name} source={source} />
+            ))}
+          </div>
+        ) : (
+          <SourceTool source={output as SourceResult} />
+        ),
     },
   ],
   [

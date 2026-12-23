@@ -1,6 +1,7 @@
 import type { MessageKey, Translator } from '@shared/i18n';
 import { useI18n } from '../../../i18n';
 import { translateError } from '@shared/i18n';
+import { traceDatasetName } from '@shared/analysis-trace';
 import type { AnalysisTrace, AnalysisTraceOperation, AnalysisTraceStep } from '@shared/analysis-trace';
 import { DatabaseIcon, Maximize2Icon, Minimize2Icon } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -430,7 +431,7 @@ function TraceEventDetail({ event, trace }: { event: TraceEvent; trace: Analysis
     );
   }
 
-  const dataset = trace.start.datasetName || trace.start.datasetId;
+  const dataset = traceDatasetName(trace.start);
   const duration = formatDuration(i18n, trace.durationMs);
   return (
     <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
@@ -508,7 +509,7 @@ function TraceWorkspace({
 export function AnalysisTraceView({ trace }: { trace: AnalysisTrace }) {
   const i18n = useI18n();
   const { steps, start, status, strategy } = trace;
-  const datasetLabel = start.datasetName || start.datasetId;
+  const datasetLabel = traceDatasetName(start);
   const duration = formatDuration(i18n, trace.durationMs);
   const events = useMemo(() => getTraceEvents(i18n, trace), [i18n, trace, i18n.locale]);
   const [selectedId, setSelectedId] = useState<string>();

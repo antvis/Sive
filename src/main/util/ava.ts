@@ -91,13 +91,13 @@ function resultPreview(rows: unknown[]) {
 export function createAnalysisTraceCollector(
   ava: AVA,
   {
-    datasetId,
+    datasetIds,
     datasetName,
     query,
     strategy,
     toolCallId,
   }: {
-    datasetId: string;
+    datasetIds: string[];
     datasetName: string;
     query: string;
     strategy: AnalysisStrategyConfig;
@@ -109,7 +109,7 @@ export function createAnalysisTraceCollector(
       toolCallId,
       query,
       strategy,
-      start: { datasetId, datasetName },
+      start: { datasetIds, datasetName },
       status: 'running',
       steps: [],
     },

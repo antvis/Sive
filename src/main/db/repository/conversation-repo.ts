@@ -23,7 +23,7 @@ export class ConversationRepo {
       .select()
       .from(conversations)
       .where(and(isNull(conversations.deletedAt), isNull(conversations.archivedAt)))
-      .orderBy(desc(conversations.createdAt), desc(conversations.id))
+      .orderBy(desc(conversations.updatedAt), desc(conversations.id))
       .all();
   }
 
@@ -36,21 +36,6 @@ export class ConversationRepo {
       .all();
   }
 
-  listByDatasetId(datasetId: string) {
-    return this.db
-      .select()
-      .from(conversations)
-      .where(
-        and(
-          eq(conversations.datasetId, datasetId),
-          isNull(conversations.deletedAt),
-          isNull(conversations.archivedAt),
-        ),
-      )
-      .orderBy(desc(conversations.createdAt), desc(conversations.id))
-      .all();
-  }
-
   insert(values: ConversationInsert) {
     return this.db.insert(conversations).values(values).returning().get();
   }
@@ -58,7 +43,7 @@ export class ConversationRepo {
   update(id: string, values: ConversationUpdate) {
     return this.db
       .update(conversations)
-      .set({ ...values, updatedAt: values.updatedAt ?? new Date().toISOString() })
+      .set(values)
       .where(and(eq(conversations.id, id), isNull(conversations.deletedAt)))
       .returning()
       .get();

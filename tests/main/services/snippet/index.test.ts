@@ -120,7 +120,6 @@ describe('SnippetService', () => {
     service.save({ ...input, toolCallId: 'visualize-2' });
     repositories.conversations.insert({
       id: 'conversation-1',
-      datasetId: 'sales',
       title: 'Sales',
       createdAt: first.createdAt,
       updatedAt: first.updatedAt,

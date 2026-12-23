@@ -1,6 +1,6 @@
 import { integer, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
 import type { ChatMessage } from '@shared/api';
-import type { AnalysisOptions } from '@shared/schema';
+import type { AnalysisOptions, SourceContext } from '@shared/schema';
 
 export const messages = sqliteTable(
   'messages',
@@ -19,6 +19,9 @@ export const messages = sqliteTable(
 
     // AI SDK UI message parts, including text and tool calls.
     parts: text('parts', { mode: 'json' }).$type<ChatMessage['parts']>().notNull(),
+
+    // Ordered candidate sources for a user turn; empty for plain chat, null for assistant replies.
+    sourceContext: text('source_context', { mode: 'json' }).$type<SourceContext>(),
 
     // Snapshot of the analysis strategy and model, without credentials.
     analysisOptions: text('analysis_options', { mode: 'json' })

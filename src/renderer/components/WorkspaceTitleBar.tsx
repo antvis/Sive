@@ -1,24 +1,19 @@
 import { useI18n } from '../i18n';
 import clsx from 'clsx';
 import { PanelLeftIcon, SquarePenIcon } from 'lucide-react';
-import type { DatasetSummary } from '../types';
 import { ConversationStatus } from './ConversationStatus';
 import { WORKSPACE_SIDEBAR_ID } from './WorkspaceSidebar';
 import { Button } from './ui/button';
 
 type Props = {
-  datasets: DatasetSummary[];
-  activeDatasetId: string | null;
   showSidebarActions: boolean;
   conversationTitle?: string;
   activeConversationId: string | null;
   onOpenSidebar: () => void;
-  onConversationCreate: (datasetId: string) => void;
+  onConversationCreate: () => void;
 };
 
 export function WorkspaceTitleBar({
-  datasets,
-  activeDatasetId,
   showSidebarActions,
   conversationTitle,
   activeConversationId,
@@ -26,7 +21,6 @@ export function WorkspaceTitleBar({
   onConversationCreate,
 }: Props) {
   const i18n = useI18n();
-  const initialDatasetId = activeDatasetId ?? datasets[0]?.id;
 
   return (
     <header
@@ -60,11 +54,8 @@ export function WorkspaceTitleBar({
             variant="ghost"
             size="icon-sm"
             aria-label={i18n('conversation.actions.create')}
-            title={initialDatasetId ? i18n('conversation.actions.create') : i18n('datasets.addFirst')}
-            disabled={!initialDatasetId}
-            onClick={() => {
-              if (initialDatasetId) onConversationCreate(initialDatasetId);
-            }}
+            title={i18n('conversation.actions.create')}
+            onClick={onConversationCreate}
           >
             <SquarePenIcon className="size-[16px]" aria-hidden />
           </Button>

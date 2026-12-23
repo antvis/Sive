@@ -1,6 +1,6 @@
 import { DEFAULT_PREFERENCES } from '@shared/api';
 import { generateId } from 'ai';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Toaster } from 'sonner';
 import { AppShell } from './components/AppShell';
@@ -16,23 +16,13 @@ import { SettingsWindow } from './pages/settings';
 import { SnippetsPage } from './pages/snippets';
 import { WelcomePage } from './pages/WelcomePage';
 import { ChartThemeContext } from './theme';
-import type { Conversation, DatasetSummary, WorkspaceState } from './types';
+import type { Conversation, WorkspaceState } from './types';
 
-const EMPTY_DATASETS: DatasetSummary[] = [];
-const RECENT_CONVERSATION_LIMIT = 5;
-
-type AnalysisSelection = {
-  datasetId: string;
-  chatId: string;
-  draftId: string;
-  saved: boolean;
-};
-
-const analysisSelection = (datasetId: string, conversationId?: string): AnalysisSelection => {
-  const chatId = conversationId ?? generateId();
-  const saved = conversationId !== undefined;
-  return { datasetId, chatId, draftId: chatId, saved };
-};
+const newChat = (datasetId?: string) => ({
+  chatId: generateId(),
+  saved: false,
+  initialDatasetIds: datasetId ? [datasetId] : [],
+});
 
 export default function App() {
   const i18n = useI18n();
@@ -105,93 +95,42 @@ export default function App() {
 }
 
 function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback: ReactNode }) {
-  const { pins, togglePin, removePin } = usePinnedConversations(state);
-  const [page, setPage] = useState<AppPage>('welcome');
-  const [analysis, setAnalysis] = useState<AnalysisSelection | null>(null);
-  const [datasetCollapsed, setDatasetCollapsed] = useState(false);
-  const analysisDatasetId = analysis?.datasetId ?? null;
-  const activeConversationId = analysis?.saved ? analysis.chatId : null;
-  const datasets = state?.datasets ?? EMPTY_DATASETS;
-  const analysisDataset = datasets.find((dataset) => dataset.id === analysisDatasetId);
-  const conversations = state?.conversations;
-  const datasetCount = datasets.length;
-  const previousDatasetCount = useRef<number | undefined>(undefined);
-  const { conversationsByDataset, recentConversations } = useMemo(() => {
-    const conversationsByDataset = new Map<string, Conversation[]>(
-      datasets.map((dataset) => [dataset.id, []]),
-    );
-    const recentConversations: Conversation[] = [];
-    const pinnedConversationIds = new Set(
-      pins.filter((pin) => pin.type === 'conversation').map((pin) => pin.id),
-    );
-    const ordered = conversations?.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt)) ?? [];
-    for (const conversation of ordered) {
-      const group = conversationsByDataset.get(conversation.datasetId);
-      if (!group) continue;
-      group.push(conversation);
-      if (
-        !pinnedConversationIds.has(conversation.id) &&
-        recentConversations.length < RECENT_CONVERSATION_LIMIT
-      ) {
-        recentConversations.push(conversation);
-      }
-    }
-    return { conversationsByDataset, recentConversations };
-  }, [datasets, conversations, pins]);
+  const { pins, togglePin } = usePinnedConversations(state);
+  const [page, setPage] = useState<AppPage>('analysis');
+  const [analysis, setAnalysis] = useState(() => newChat());
+  const [datasetCollapsed, setDatasetCollapsed] = useState(true);
+  const activeConversationId = analysis.saved ? analysis.chatId : null;
 
-  const openAnalysis = (datasetId: string, conversationId?: string) => {
-    setAnalysis(analysisSelection(datasetId, conversationId));
+  const openAnalysis = (source?: string | Conversation) => {
+    setAnalysis(
+      typeof source === 'object'
+        ? { chatId: source.id, saved: true, initialDatasetIds: [] }
+        : newChat(source),
+    );
     setPage('analysis');
   };
-
-  const changeDraftDataset = (datasetId: string) => {
-    // A chat ID can already be tied to a data source if saving the first message fails.
-    const chatId = generateId();
-    setAnalysis((current) =>
-      current && !current.saved && current.datasetId !== datasetId
-        ? { ...current, datasetId, chatId }
-        : current,
-    );
-  };
-
   const confirmConversation = useCallback((chatId: string) => {
     setAnalysis((current) =>
-      current?.chatId === chatId && !current.saved ? { ...current, saved: true } : current,
+      current.chatId === chatId && !current.saved ? { ...current, saved: true } : current,
     );
   }, []);
-
-  useEffect(() => {
-    const previous = previousDatasetCount.current;
-    if (datasetCount > 0 && (previous === undefined || datasetCount > previous)) setPage('datasets');
-    previousDatasetCount.current = datasetCount;
-  }, [datasetCount]);
-
-  useEffect(() => {
-    if (!state || !analysisDatasetId || analysisDataset) return;
-    setAnalysis(null);
-    if (page === 'analysis') setPage('datasets');
-  }, [state, analysisDatasetId, analysisDataset, page]);
 
   return (
     <AppShell
       page={page}
-      datasets={datasets}
-      activeDatasetId={analysisDataset?.id ?? null}
-      conversationsByDataset={conversationsByDataset}
-      recentConversations={recentConversations}
+      recentConversations={state?.conversations ?? []}
       pins={pins}
       onTogglePin={togglePin}
       activeConversationId={activeConversationId}
       renderAnalysis={
-        state && page === 'analysis' && analysis && analysisDataset
+        state && page === 'analysis'
           ? (frame) => (
               <AnalysisPage
                 {...frame}
-                dataset={analysisDataset}
-                datasets={datasets}
-                onDatasetChange={changeDraftDataset}
+                key={analysis.chatId}
+                initialDatasetIds={analysis.initialDatasetIds}
+                datasets={state.datasets}
                 chatId={analysis.chatId}
-                draftId={analysis.draftId}
                 conversationId={activeConversationId}
                 datasetCollapsed={datasetCollapsed}
                 onDatasetCollapsedChange={setDatasetCollapsed}
@@ -204,15 +143,10 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
             )
           : undefined
       }
-      onConversationSelect={(conversation) => openAnalysis(conversation.datasetId, conversation.id)}
-      onConversationCreate={openAnalysis}
+      onConversationSelect={openAnalysis}
+      onConversationCreate={() => openAnalysis()}
       onConversationArchive={(conversation) => {
-        removePin({ type: 'conversation', id: conversation.id });
-        const next = conversationsByDataset
-          .get(conversation.datasetId)
-          ?.find((item) => item.id !== conversation.id);
-        const selection = analysisSelection(conversation.datasetId, next?.id);
-        setAnalysis((current) => (current?.chatId === conversation.id ? selection : current));
+        if (activeConversationId === conversation.id) openAnalysis();
       }}
       onNavigate={setPage}
     >

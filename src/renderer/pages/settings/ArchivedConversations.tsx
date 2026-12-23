@@ -5,29 +5,21 @@ import { toast } from 'sonner';
 import { Button } from '../../components/ui/button';
 import { Modal } from '../../components/ui/dialog';
 import { clearConversationUnread } from '../../hooks/useConversationStatus';
-import type { Conversation, DatasetSummary } from '../../types';
+import type { Conversation } from '../../types';
 import { errorMessage } from '../../utils';
 import { Input } from '../../components/ui/input';
 
-type Props = { conversations: Conversation[]; datasets: DatasetSummary[] };
+type Props = { conversations: Conversation[] };
 
-export function ArchivedConversations({ conversations, datasets }: Props) {
+export function ArchivedConversations({ conversations }: Props) {
   const i18n = useI18n();
   const [query, setQuery] = useState('');
   const [deleting, setDeleting] = useState<Conversation | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const sourceName = (id: string) =>
-    datasets.find((dataset) => dataset.id === id)?.name ?? i18n('datasets.notifications.deleted');
   const needle = query.trim().toLocaleLowerCase();
-  const filtered = conversations.filter((conversation) =>
-    `${conversation.title} ${sourceName(conversation.datasetId)}`.toLocaleLowerCase().includes(needle),
-  );
-  const groups = new Map<string, Conversation[]>();
-  for (const conversation of filtered) {
-    groups.set(conversation.datasetId, [...(groups.get(conversation.datasetId) ?? []), conversation]);
-  }
+  const filtered = conversations.filter((item) => item.title.toLocaleLowerCase().includes(needle));
 
   const perform = async (action: () => Promise<void>, success: string) => {
     setBusy(true);
@@ -63,63 +55,51 @@ export function ArchivedConversations({ conversations, datasets }: Props) {
         placeholder={i18n('settings.archived.search.placeholder')}
       />
       {error && <p className="mt-0 text-sm text-danger">{error}</p>}
-      <div className="grid grid-cols-1 gap-5">
-        {[...groups].map(([datasetId, items]) => (
-          <section key={datasetId}>
-            <h2 className="mt-0 mb-2 text-base font-medium">
-              {sourceName(datasetId)}
-              <span className="ml-2 text-sm font-normal text-muted-foreground">
-                {i18n('settings.archived.count', [items.length])}
-              </span>
-            </h2>
-            <div className="rounded-2xl bg-page px-4">
-              {items.map((conversation) => (
-                <div key={conversation.id} className="flex items-center gap-3 py-3">
-                  <div className="min-w-0 flex-1">
-                    <strong
-                      className="block truncate text-base font-medium [-webkit-app-region:no-drag]"
-                      title={conversation.title}
-                    >
-                      {conversation.title}
-                    </strong>
-                    <time className="mt-1 block text-xs text-muted-foreground">
-                      {i18n('settings.archived.archivedAt', [
-                        new Date(conversation.archivedAt!).toLocaleString(i18n.locale),
-                      ])}
-                    </time>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={i18n('settings.archived.actions.purgeLabel', [conversation.title])}
-                    title={i18n('settings.archived.actions.purgeLabel', [conversation.title])}
-                    disabled={busy}
-                    onClick={() => setDeleting(conversation)}
-                  >
-                    <Trash2Icon className="size-[16px]" aria-hidden />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={i18n('settings.archived.actions.restoreLabel', [conversation.title])}
-                    title={i18n('settings.archived.actions.restoreLabel', [conversation.title])}
-                    disabled={busy}
-                    onClick={() =>
-                      void perform(
-                        () => window.workbench.conversationRestore(conversation.id),
-                        i18n('settings.archived.notifications.restored'),
-                      )
-                    }
-                  >
-                    <RotateCcwIcon className="size-[16px]" aria-hidden />
-                  </Button>
-                </div>
-              ))}
+      <div className="rounded-2xl bg-page px-4">
+        {filtered.map((conversation) => (
+          <div key={conversation.id} className="flex items-center gap-3 py-3">
+            <div className="min-w-0 flex-1">
+              <strong
+                className="block truncate text-base font-medium [-webkit-app-region:no-drag]"
+                title={conversation.title}
+              >
+                {conversation.title}
+              </strong>
+              <time className="mt-1 block text-xs text-muted-foreground">
+                {i18n('settings.archived.archivedAt', [
+                  new Date(conversation.archivedAt!).toLocaleString(i18n.locale),
+                ])}
+              </time>
             </div>
-          </section>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={i18n('settings.archived.actions.purgeLabel', [conversation.title])}
+              title={i18n('settings.archived.actions.purgeLabel', [conversation.title])}
+              disabled={busy}
+              onClick={() => setDeleting(conversation)}
+            >
+              <Trash2Icon className="size-[16px]" aria-hidden />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={i18n('settings.archived.actions.restoreLabel', [conversation.title])}
+              title={i18n('settings.archived.actions.restoreLabel', [conversation.title])}
+              disabled={busy}
+              onClick={() =>
+                void perform(
+                  () => window.workbench.conversationRestore(conversation.id),
+                  i18n('settings.archived.notifications.restored'),
+                )
+              }
+            >
+              <RotateCcwIcon className="size-[16px]" aria-hidden />
+            </Button>
+          </div>
         ))}
       </div>
-      {!groups.size && (
+      {!filtered.length && (
         <p className="py-12 text-center text-sm text-muted-foreground">
           {i18n('settings.archived.empty.search')}
         </p>

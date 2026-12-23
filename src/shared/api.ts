@@ -121,7 +121,6 @@ export type ModelInput = {
 
 export type Conversation = {
   id: string;
-  datasetId: string;
   title: string;
   createdAt: string;
   updatedAt: string;
@@ -129,7 +128,7 @@ export type Conversation = {
   deletedAt: string | null;
 };
 
-export type ChatMessage = UIMessage<{ createdAt: string }>;
+export type ChatMessage = UIMessage<{ createdAt: string; datasetIds?: string[] }>;
 
 export type DatasetSummary = {
   id: string;
@@ -143,6 +142,7 @@ export type DatasetSummary = {
   tableCount?: number;
   toolCount?: number;
   localFile: boolean;
+  fileGroupId?: string;
   fileUnavailable?: boolean;
 };
 
@@ -155,7 +155,7 @@ export type DatasetDetail = DatasetSummary & {
 
 export const analysisStartSchema = z.object({
   chatId: z.string().min(1),
-  datasetId: z.string().min(1),
+  datasetIds: z.array(z.string().min(1)),
   message: z.unknown().transform(async (value) => {
     const [message] = await validateUIMessages<ChatMessage>({ messages: [value] });
     if (message.role !== 'user' || !message.parts.every(isTextUIPart)) {
@@ -208,7 +208,7 @@ export type WorkbenchApi = {
     sourceConfig: DataSourceConfig,
     id?: string,
     authSessionId?: string,
-  ): Promise<{ id: string; updatedAt: string; tools: McpToolInfo[] } | undefined>;
+  ): Promise<{ id: string; updatedAt: string; tools: McpToolInfo[] }>;
   oAuthStart(type: DataSourceConfig['type']): Promise<SupabaseOAuthResult>;
   githubConnect(connectionId: string): Promise<GitHubDeviceAuthorization>;
   githubConnectWait(connectionId: string): Promise<{ login: string }>;

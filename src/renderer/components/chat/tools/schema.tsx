@@ -1,8 +1,9 @@
 import { useI18n } from '../../../i18n';
 import type { Schema } from '@antv/ava';
-import { Columns3Icon, GitMergeIcon, KeyRoundIcon } from 'lucide-react';
+import { GitMergeIcon, KeyRoundIcon } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { Badge } from '../../ui/badge';
+import { TableName } from './table-name';
 import { Button } from '../../ui/button';
 import { Table } from '../../ui/table';
 import { Collapsible, CollapsibleContent, CollapsibleRowTrigger } from '../../ui/collapsible';
@@ -19,16 +20,7 @@ function SchemaFields({ model }: { model: Schema['models'][number] }) {
     return <p className="m-0 text-xs text-muted-foreground">{i18n('schema.empty.columns')}</p>;
 
   return (
-    <div ref={fieldsRef} className="min-w-0 rounded-lg bg-muted/50 p-3">
-      <div className="mb-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-        <h4 className="m-0 flex items-center gap-1.5 text-sm font-semibold text-foreground">
-          <Columns3Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-          <span>{i18n('schema.columns.title')}</span>
-        </h4>
-        <span className="ml-auto text-xs font-normal text-muted-foreground">
-          {i18n('profile.summary.columnCount', [model.columns.length])}
-        </span>
-      </div>
+    <div ref={fieldsRef} className="min-w-0 overflow-hidden rounded-lg border border-border">
       <Table className="table-fixed" aria-label={i18n('schema.columns.tableLabel', [model.name])}>
         <thead>
           <tr>
@@ -46,12 +38,8 @@ function SchemaFields({ model }: { model: Schema['models'][number] }) {
         <tbody id={fieldsId}>
           {columns.map((column) => (
             <tr key={column.name}>
-              <td className="break-words">
-                {column.name}
-              </td>
-              <td className="break-words text-muted-foreground">
-                {column.type}
-              </td>
+              <td className="break-words">{column.name}</td>
+              <td className="break-words text-muted-foreground">{column.type}</td>
               <td>
                 <span className="flex flex-wrap gap-x-1.5 gap-y-[3px]">
                   {primaryKey.includes(column.name) && (
@@ -78,7 +66,7 @@ function SchemaFields({ model }: { model: Schema['models'][number] }) {
           type="button"
           variant="ghost"
           size="xs"
-          className="mt-[9px] mb-3"
+          className="m-1.5"
           aria-expanded={expanded}
           aria-controls={fieldsId}
           onClick={() => {
@@ -122,7 +110,7 @@ export function SchemaTool({ schema }: { schema: Schema }) {
       {models.length === 1 ? (
         <div data-schema-table={models[0].name} className="grid min-w-0 scroll-mt-4 gap-2">
           <p className="m-0 text-sm font-semibold">
-            {models[0].name}
+            <TableName name={models[0].name} />
           </p>
           <SchemaFields model={models[0]} />
         </div>
@@ -140,8 +128,10 @@ export function SchemaTool({ schema }: { schema: Schema }) {
                 onOpenChange={(open) => setExpandedModel(open ? model.name : undefined)}
                 className="scroll-mt-4"
               >
-                <CollapsibleRowTrigger>
-                  <span className="min-w-0 break-words text-sm font-semibold">{model.name}</span>
+                <CollapsibleRowTrigger className="hover:bg-transparent">
+                  <span className="min-w-0 break-words text-sm font-semibold">
+                    <TableName name={model.name} />
+                  </span>
                   <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                     {i18n('profile.summary.columnCount', [model.columns.length])}
                   </span>
@@ -153,7 +143,7 @@ export function SchemaTool({ schema }: { schema: Schema }) {
                     </span>
                   )}
                 </CollapsibleRowTrigger>
-                <CollapsibleContent>
+                <CollapsibleContent className="ms-[0.4375rem] mb-3 border-s border-border ps-3.5">
                   <SchemaFields model={model} />
                 </CollapsibleContent>
               </Collapsible>

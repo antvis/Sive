@@ -11,6 +11,10 @@ export type McpToolInfo = { name: string; description: string; enabled: boolean 
 
 export type DataSourceConfig = AvaSource | { type: 'mcp'; options: { json: string } };
 
+export type SourceContext = {
+  datasetIds: string[];
+};
+
 export type AnalysisOptions = {
   strategy?: AnalysisStrategyConfig;
   model?: string;

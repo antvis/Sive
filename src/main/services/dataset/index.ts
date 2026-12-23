@@ -80,7 +80,16 @@ export class DatasetService {
   }
 
   listSummaries() {
-    return this.list().map(toSummary);
+    // Identify repeated imports within this snapshot without exposing file paths.
+    const groups = new Map<string, string>();
+    return this.list().map((row) => {
+      const summary = toSummary(row);
+      const file = localFilePath(row.sourceConfig);
+      if (!file) return summary;
+      const fileGroupId = groups.get(file) ?? row.id;
+      groups.set(file, fileGroupId);
+      return { ...summary, fileGroupId };
+    });
   }
 
   get(id: string) {
@@ -465,7 +474,7 @@ export class DatasetService {
       });
     });
     this.completeOAuth(authSessionId);
-    if (mcpTools) return { id: result.id, updatedAt: result.updatedAt, tools: mcpTools };
+    return { id: result.id, updatedAt: result.updatedAt, tools: mcpTools ?? [] };
   }
 
   rename(id: string, name: string) {

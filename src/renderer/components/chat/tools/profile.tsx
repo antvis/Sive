@@ -5,6 +5,7 @@ import { ChartColumnIcon, CheckIcon, CircleDashedIcon } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { formatMetric } from '../../../utils';
 import { Badge } from '../../ui/badge';
+import { TableName } from './table-name';
 import { Button } from '../../ui/button';
 import { Table } from '../../ui/table';
 import { Collapsible, CollapsibleContent, CollapsibleRowTrigger } from '../../ui/collapsible';
@@ -78,7 +79,7 @@ function ProfileFields({ model, stats }: { model: Model; stats: ReturnType<typeo
     return <p className="m-0 text-xs text-muted-foreground">{i18n('profile.empty.columns')}</p>;
 
   return (
-    <div ref={fieldsRef} className="grid min-w-0 gap-4 pb-3">
+    <div ref={fieldsRef} className="grid min-w-0 gap-4">
       <div
         className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"
         aria-label={i18n('profile.types.title')}
@@ -306,7 +307,9 @@ export function ProfileTool({ profile: { models } }: { profile: Profile }) {
           const stats = summaries[index];
           const heading = (
             <>
-              <span className="min-w-0 break-words text-sm font-semibold">{model.name}</span>
+              <span className="min-w-0 break-words text-sm font-semibold">
+                <TableName name={model.name} />
+              </span>
               <span className="ml-auto text-xs text-muted-foreground">
                 {stats.rowCount === undefined
                   ? i18n('profile.summary.rowCountUnavailable')
@@ -328,7 +331,7 @@ export function ProfileTool({ profile: { models } }: { profile: Profile }) {
 
           return models.length === 1 ? (
             <div key={model.name} data-profile-table={model.name} className="grid min-w-0 scroll-mt-4 gap-2">
-              <div className="flex flex-wrap items-center gap-2 pb-1">{heading}</div>
+              <div className="flex flex-wrap items-center gap-2">{heading}</div>
               <ProfileFields model={model} stats={stats} />
             </div>
           ) : (
@@ -339,8 +342,8 @@ export function ProfileTool({ profile: { models } }: { profile: Profile }) {
               onOpenChange={(open) => setExpandedModel(open ? model.name : undefined)}
               className="scroll-mt-4"
             >
-              <CollapsibleRowTrigger>{heading}</CollapsibleRowTrigger>
-              <CollapsibleContent>
+              <CollapsibleRowTrigger className="hover:bg-transparent">{heading}</CollapsibleRowTrigger>
+              <CollapsibleContent className="ms-[0.4375rem] mb-3 border-s border-border ps-3.5">
                 <ProfileFields model={model} stats={stats} />
               </CollapsibleContent>
             </Collapsible>

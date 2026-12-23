@@ -5,27 +5,25 @@ import { ArrowUpRightIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
-import { DataSourceLogo } from '../DataSourceLogo';
 import type { PromptInputMessage } from '../ai-elements/prompt-input';
 import { Suggestion } from '../ai-elements/suggestion';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { TooltipProvider } from '../ui/tooltip';
 import { cn } from '../../lib/utils';
-import type { DatasetSummary, ModelProfile, Preferences, SuggestResult } from '../../types';
+import type { ModelProfile, Preferences, SuggestResult } from '../../types';
+import type { DatasetSelection } from '../../hooks/useDatasetSelection';
 import { errorMessage } from '../../utils';
 import { useI18n } from '../../i18n';
 import { translateError } from '@shared/i18n';
 import { IpcChatTransport } from './ipc-chat-transport';
 import { useConversationActivity, useConversationRead } from '../../hooks/useConversationStatus';
 import { ChatWelcomeHeader } from './welcome';
+import { DatasetSelector } from './dataset-selector';
 import { Messages } from './messages';
 import { MultimodalInput } from './multimodal-input';
 
 type Props = {
-  dataset: Pick<DatasetSummary, 'id' | 'name' | 'sourceType'>;
-  datasets: DatasetSummary[];
-  onDatasetChange: (datasetId: string) => void;
-  onOpenDatasetPreview: () => void;
+  selection: DatasetSelection;
+  onOpenDatasetPreview: (id: string) => void;
   toolbar: ReactNode;
   chatId: string;
   conversationId: string | null;
@@ -39,9 +37,7 @@ type Props = {
 };
 
 export function Chat({
-  dataset,
-  datasets,
-  onDatasetChange,
+  selection,
   onOpenDatasetPreview,
   toolbar,
   chatId,
@@ -55,12 +51,28 @@ export function Chat({
   preferences,
 }: Props) {
   const i18n = useI18n();
-  const { id: datasetId, name: datasetName } = dataset;
+  const { datasetIds, datasets, selected, restore, commit } = selection;
+  const [datasetId] = datasetIds;
+  const [dataset] = selected;
+  const multiSource = datasetIds.length > 1;
+  const missingSource = selected.some((item) => !item || item.fileUnavailable);
+  const invalidSources = missingSource || selection.duplicate;
   const [question, setQuestion] = useState('');
+  const pending = useRef<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const transport = useMemo(
-    () => new IpcChatTransport(onConversationChange, (cause) => toast.error(errorMessage(cause))),
-    [onConversationChange],
+    () =>
+      new IpcChatTransport(
+        (id, ids) => {
+          const submitted = pending.current;
+          pending.current = null;
+          setQuestion((current) => (current === submitted ? '' : current));
+          commit(ids);
+          onConversationChange(id);
+        },
+        (cause) => toast.error(errorMessage(cause)),
+      ),
+    [commit, onConversationChange],
   );
   const {
     messages,
@@ -69,12 +81,22 @@ export function Chat({
     resumeStream,
     status,
     error: chatError,
-  } = useChat<ChatMessage>({ id: chatId, transport });
+    clearError,
+  } = useChat<ChatMessage>({
+    id: chatId,
+    transport,
+    onError() {
+      // Roll back only the optimistic question, never an accepted turn that failed while streaming.
+      if (pending.current === null) return;
+      pending.current = null;
+      setMessages((current) => current.slice(0, -1));
+    },
+  });
   const [historyLoading, setHistoryLoading] = useState(Boolean(conversationId));
   const reconnectAttempted = useRef<string | null>(null);
   const [loadedHistoryKey, setLoadedHistoryKey] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<SuggestResult[]>([]);
-  const [suggestionsLoading, setSuggestionsLoading] = useState(true);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const [error, setError] = useState('');
   const activeProvider = models.find((model) => model.id === activeModelId);
   const activeModel = activeProvider?.model ?? '';
@@ -86,8 +108,16 @@ export function Chat({
   const historyKey = JSON.stringify([chatId, activity?.messageId, running]);
   const historyReady = loadedHistoryKey === historyKey && !historyLoading;
   const starting = !historyLoading && !busy && messages.length === 0;
+  const draftIds = starting ? datasetIds : datasetIds.filter((id) => !selection.lastSelection.includes(id));
+  const visibleIds = missingSource ? datasetIds : draftIds;
   const hasSuggestions = !suggestionsLoading && suggestions.length > 0;
-  const rawError = error || chatError?.message;
+  const rawError = selected.some((item) => item?.fileUnavailable)
+    ? i18n('errors.files.unavailable')
+    : missingSource
+      ? i18n('errors.dataset.notFound')
+      : selection.duplicate
+        ? i18n('errors.analysis.localSourcesRequired')
+        : error || chatError?.message;
   const displayError = rawError ? translateError(i18n.locale, rawError) : undefined;
 
   useConversationRead(chatId, visible && historyReady && !busy);
@@ -100,11 +130,16 @@ export function Chat({
     } else if (!streamBusy) {
       setHistoryLoading(true);
 
-      const restore = async () => {
+      const restoreHistory = (history: ChatMessage[]) => {
+        setMessages(history);
+        restore(history.findLast((m) => m.role === 'user')?.metadata?.datasetIds ?? []);
+      };
+
+      const loadHistory = async () => {
         try {
           const history = await window.workbench.analysisGetMessages(conversationId);
           if (live) {
-            setMessages(history);
+            restoreHistory(history);
             setLoadedHistoryKey(historyKey);
           }
         } finally {
@@ -116,20 +151,20 @@ export function Chat({
         await resumeStream();
         if (!live) return;
         const history = await window.workbench.analysisGetMessages(conversationId);
-        if (live) setMessages(history);
+        if (live) restoreHistory(history);
       };
-      restore().catch((cause) => {
+      loadHistory().catch((cause) => {
         if (live) setError(errorMessage(cause));
       });
     }
     return () => {
       live = false;
     };
-  }, [conversationId, streamBusy, historyKey, running, setMessages, resumeStream]);
+  }, [conversationId, streamBusy, historyKey, running, setMessages, resumeStream, restore]);
 
   useEffect(() => {
     let live = true;
-    if (!activeModelId) {
+    if (!starting || !datasetId || !activeModelId || multiSource || missingSource) {
       setSuggestionsLoading(false);
       setSuggestions([]);
       return;
@@ -151,24 +186,23 @@ export function Chat({
     return () => {
       live = false;
     };
-  }, [datasetId, activeModelId, activeModel, preferences.language]);
+  }, [starting, datasetId, multiSource, missingSource, activeModelId, activeModel, preferences.language]);
 
-  const changeDataset = (id: string) => {
-    setSuggestions([]);
-    setSuggestionsLoading(Boolean(activeModelId));
+  const changeDataset = (ids: string[]) => {
     setError('');
-    onDatasetChange(id);
+    clearError();
+    selection.change(ids);
   };
 
   const start = async ({ text }: PromptInputMessage) => {
-    if (!text.trim() || !activeModelId || busy || !historyReady) return;
+    if (!text.trim() || !activeModelId || busy || !historyReady || invalidSources) return;
     setError('');
-    setQuestion('');
+    pending.current = question;
     await sendMessage(
-      { text: text.trim(), metadata: { createdAt: new Date().toISOString() } },
+      { text: text.trim(), metadata: { createdAt: new Date().toISOString(), datasetIds } },
       {
         body: {
-          datasetId,
+          datasetIds,
           strategy: preferences.strategy,
         },
       },
@@ -188,34 +222,6 @@ export function Chat({
       })
       .catch((cause) => toast.error(errorMessage(cause)));
   };
-
-  const datasetSelector = !conversationId && (
-    <Select value={datasetId} onValueChange={changeDataset} disabled={busy}>
-      <SelectTrigger
-        aria-label={i18n('chat.actions.switchDataset')}
-        title={datasetName}
-        className={cn(
-          'h-7 rounded-full border-transparent px-2.5',
-          starting
-            ? 'bg-workspace-control/70 text-muted-foreground hover:bg-workspace-control hover:text-ink'
-            : 'bg-surface shadow-card hover:bg-[light-dark(#f5f9ff,#263448)]',
-        )}
-      >
-        <SelectValue>
-          <DataSourceLogo type={dataset.sourceType} size={14} />
-          {datasetName}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent side="top">
-        {datasets.map(({ id, name, sourceType }) => (
-          <SelectItem key={id} value={id}>
-            <DataSourceLogo type={sourceType} size={14} />
-            {name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
 
   return (
     <TooltipProvider>
@@ -245,8 +251,10 @@ export function Chat({
           <Messages
             key={chatId}
             messages={messages}
+            datasetsById={selection.byId}
+            onOpenDatasetPreview={onOpenDatasetPreview}
             snippets={snippets}
-            historyLoading={historyLoading}
+            historyLoading={historyLoading && messages.length === 0}
             isStreaming={busy}
             error={displayError}
           />
@@ -262,9 +270,9 @@ export function Chat({
           >
             {starting && (
               <ChatWelcomeHeader
-                datasetName={datasetName}
-                datasetSourceType={dataset.sourceType}
-                onOpenDatasetPreview={onOpenDatasetPreview}
+                datasetName={multiSource ? i18n('chat.sourceCount', [datasetIds.length]) : dataset?.name}
+                datasetSourceType={dataset?.sourceType ?? ''}
+                onOpenDatasetPreview={() => onOpenDatasetPreview(datasetId)}
                 showModelNotice={!activeModelId}
                 error={displayError}
               />
@@ -276,22 +284,35 @@ export function Chat({
                   'mt-[clamp(8px,calc(5vh-1.6rem),56px)] motion-safe:animate-fade-up motion-safe:[animation-delay:50ms] motion-safe:[animation-fill-mode:backwards]',
               )}
             >
-              {!starting && datasetSelector && <div className="mb-2">{datasetSelector}</div>}
               <MultimodalInput
                 welcome={starting}
-                datasetSelector={starting ? datasetSelector : null}
+                sources={
+                  !busy && historyReady
+                    ? { datasets, datasetIds, draftIds, onChange: changeDataset }
+                    : undefined
+                }
+                datasetSelector={
+                  !!visibleIds.length && (
+                    <DatasetSelector
+                      datasetIds={visibleIds}
+                      byId={selection.byId}
+                      busy={busy || historyLoading}
+                      onRemove={(id) => changeDataset(datasetIds.filter((key) => key !== id))}
+                    />
+                  )
+                }
                 inputRef={inputRef}
                 value={question}
                 onChange={setQuestion}
                 onSubmit={start}
                 onStop={() => transport.stop(chatId)}
                 status={running && !streamBusy ? 'submitted' : status}
-                disabled={!activeModelId || !historyReady}
+                disabled={!activeModelId || !historyReady || invalidSources}
                 models={models}
                 activeModelId={activeModelId}
                 onAddModel={onAddModel}
                 onModelChange={changeModel}
-                mode={preferences.strategy.type}
+                mode={datasetIds.length ? preferences.strategy.type : undefined}
                 onModeChange={changeMode}
               />
             </div>

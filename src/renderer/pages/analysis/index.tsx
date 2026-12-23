@@ -2,6 +2,7 @@ import { useI18n } from '../../i18n';
 import { PanelRightIcon } from 'lucide-react';
 import type { Snippet } from '@shared/api';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useDatasetSelection } from '../../hooks/useDatasetSelection';
 import { flushSync } from 'react-dom';
 import { Group, Panel, usePanelRef } from 'react-resizable-panels';
 import type { AnalysisFrameProps } from '../../components/AppShell';
@@ -25,11 +26,9 @@ const CONVERSATION_WIDTH_KEY = 'sive.conversation-width';
 const PREVIEW_WIDTH_KEY = 'sive.preview-width';
 
 type Props = AnalysisFrameProps & {
-  dataset: DatasetSummary;
+  initialDatasetIds: string[];
   datasets: DatasetSummary[];
-  onDatasetChange: (datasetId: string) => void;
   chatId: string;
-  draftId: string;
   conversationId: string | null;
   datasetCollapsed: boolean;
   onDatasetCollapsedChange: (collapsed: boolean) => void;
@@ -41,14 +40,12 @@ type Props = AnalysisFrameProps & {
 };
 
 export function AnalysisPage({
-  dataset,
+  initialDatasetIds,
   datasets,
-  onDatasetChange,
   titleBar,
   fullscreen,
   onFullscreenChange,
   chatId,
-  draftId,
   conversationId,
   datasetCollapsed,
   onDatasetCollapsedChange,
@@ -71,8 +68,10 @@ export function AnalysisPage({
   const previewFullscreenButton = useRef<HTMLButtonElement>(null);
   const focusPreviewAfterOpening = useRef(false);
   const capturingPreviewLayout = useRef(false);
+  const selection = useDatasetSelection(datasets, initialDatasetIds);
+  const hasSources = selection.datasetIds.length > 0 || !!selection.preview;
+  const { activeTabId, tabs, selectTab, openDataset, openResult, closeTab } = useAnalysisTabs(hasSources);
   const rememberToggleFocus = usePanelToggleFocus(workspace, DATASET_PREVIEW_ID, datasetCollapsed);
-  const { activeTabId, tabs, selectTab, openDataset, openResult, closeTab } = useAnalysisTabs(chatId);
 
   const restorePreview = useCallback(() => {
     const panel = previewPanel.current;
@@ -138,7 +137,8 @@ export function AnalysisPage({
   };
 
   const togglePreview = () => {
-    if (datasetCollapsed && !tabs.length) openDataset();
+    if (fullscreen) onFullscreenChange(false);
+    if (datasetCollapsed && hasSources && !tabs.length) openDataset();
     changePreviewCollapsed(!datasetCollapsed);
   };
 
@@ -209,14 +209,9 @@ export function AnalysisPage({
           <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
             <ToolPreviewContext value={showResult}>
               <Chat
-                key={draftId}
-                dataset={dataset}
-                datasets={datasets}
-                onDatasetChange={(id) => {
-                  onDatasetChange(id);
-                  showDataset();
-                }}
-                onOpenDatasetPreview={() => {
+                selection={selection}
+                onOpenDatasetPreview={(id) => {
+                  selection.setPreviewId(id);
                   if (datasetCollapsed) focusPreviewAfterOpening.current = true;
                   else previewFullscreenButton.current?.focus({ preventScroll: true });
                   showDataset();
@@ -264,7 +259,9 @@ export function AnalysisPage({
       >
         <ActiveModelContext value={activeModelId}>
           <AnalysisSidePanel
-            dataset={dataset}
+            dataset={selection.preview}
+            selected={selection.selected}
+            onPreviewChange={selection.setPreviewId}
             fullscreen={fullscreen}
             fullscreenButtonRef={previewFullscreenButton}
             collapsed={datasetCollapsed}

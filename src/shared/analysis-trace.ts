@@ -45,12 +45,16 @@ export type AnalysisTrace = {
   toolCallId: string;
   query: string;
   strategy: AnalysisStrategyConfig;
-  start: { datasetId: string; datasetName?: string };
+  start: { datasetIds: string[]; datasetName: string } | { datasetId: string; datasetName?: string };
   status: AnalysisTraceStatus;
   durationMs?: number;
   error?: string;
   steps: AnalysisTraceStep[];
 };
+
+export function traceDatasetName(start: AnalysisTrace['start']) {
+  return start.datasetName || ('datasetId' in start ? start.datasetId : start.datasetIds.join(', '));
+}
 
 type AnalysisToolResult = {
   result: AnalysisResponse | null;

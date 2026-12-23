@@ -1,6 +1,7 @@
 import { useI18n } from '../../i18n';
 import type { ChatStatus } from 'ai';
 import { ArrowUpIcon, CpuIcon, PlusIcon, RouteIcon, ZapIcon } from 'lucide-react';
+import { DatasetTextarea, type MentionProps } from './dataset-selector';
 import type { ReactNode, RefObject } from 'react';
 import { toast } from 'sonner';
 import { cn } from '../../lib/utils';
@@ -10,12 +11,13 @@ import { ComposerFooter } from '../ui/composer';
 import { SegmentedControl } from '../ui/segmented-control';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
-import { PromptInput, PromptInputSubmit, PromptInputTextarea } from '../ai-elements/prompt-input';
+import { PromptInput, PromptInputSubmit } from '../ai-elements/prompt-input';
 import type { PromptInputMessage } from '../ai-elements/prompt-input';
 
 type Props = {
   welcome: boolean;
   datasetSelector: ReactNode;
+  sources?: MentionProps;
   inputRef: RefObject<HTMLTextAreaElement | null>;
   value: string;
   onChange: (value: string) => void;
@@ -27,7 +29,7 @@ type Props = {
   activeModelId: string;
   onAddModel: () => void;
   onModelChange: (value: string) => void;
-  mode: 'direct' | 'loop';
+  mode?: 'direct' | 'loop';
   onModeChange: (value: string) => void;
 };
 
@@ -36,6 +38,7 @@ const modelValue = (providerId: string, model: string) => JSON.stringify([provid
 export function MultimodalInput({
   welcome,
   datasetSelector,
+  sources,
   inputRef,
   value,
   onChange,
@@ -107,16 +110,17 @@ export function MultimodalInput({
       onError={() => toast.error(i18n('errors.chat.textOnly'))}
     >
       {datasetSelector && <div className="w-full min-w-0">{datasetSelector}</div>}
-      <PromptInputTextarea
+      <DatasetTextarea
         className={cn('min-h-14 px-2 py-2 leading-normal', welcome && 'placeholder:text-muted-foreground')}
-        ref={inputRef}
+        inputRef={inputRef}
+        sources={sources}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={i18n('chat.input.placeholder')}
+        onTextChange={onChange}
+        placeholder={i18n(sources ? 'chat.input.mentionPlaceholder' : 'chat.input.placeholder')}
         aria-label={i18n('chat.input.label')}
       />
       <ComposerFooter className={welcome ? '@container/composer flex-wrap items-center' : undefined}>
-        {welcome && (
+        {welcome && mode && (
           <SegmentedControl
             label={i18n('analysis.strategyLabel')}
             options={analysisModes.map(({ value, label, icon: Icon }) => ({
@@ -146,7 +150,7 @@ export function MultimodalInput({
             welcome ? 'items-center justify-end @max-[20rem]/composer:basis-full' : 'items-end',
           )}
         >
-          {!welcome && (
+          {!welcome && mode && (
             <Select value={mode} onValueChange={onModeChange} disabled={busy}>
               <Tooltip>
                 <TooltipTrigger asChild>
