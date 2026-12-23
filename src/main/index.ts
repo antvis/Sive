@@ -39,6 +39,8 @@ async function initialize() {
   database = await DBConnection.connect(app.getPath('userData'));
 
   const services = createServices(database);
+  app.on('window-all-closed', () => services.dataset.clearPreviews());
+  app.once('before-quit', () => services.dataset.clearPreviews());
   const preferences = services.settings.getPreferences();
   // Initialize the locale before creating the window to ensure that the UI is displayed in the correct language.
   setLocale(preferences.language);

@@ -2,7 +2,7 @@ import { i18n } from '../../util/i18n';
 import { randomUUID } from 'node:crypto';
 import { stat } from 'node:fs/promises';
 import { AVA, sourceInputSchema } from '@antv/ava';
-import type { DataSourceConfig as AvaSource, JavaScriptEngine } from '@antv/ava';
+import type { JavaScriptEngine } from '@antv/ava';
 import { mcpConnectionInfo, openMcpSession } from '../../util/mcp';
 import { createLanguageModel } from '../../ai/model';
 import type { Repositories } from '../../db/repository';
@@ -26,6 +26,7 @@ import { githubSourceSchema } from '@shared/github';
 import type { ModelConfig } from '../model';
 import { supabaseError } from '../../util/supabase/errors';
 import { refreshSupabaseOAuth, startSupabaseOAuth } from '../../util/supabase/oauth';
+import { PreviewCache } from './preview';
 
 const OAUTH_SESSION_TTL_MS = 10 * 60 * 1000;
 const TOKEN_REFRESH_SKEW_MS = 60 * 1000;
@@ -66,6 +67,8 @@ function toSummary(row: DatasetRow, file?: SummaryFile) {
 }
 
 export class DatasetService {
+  private previews = new PreviewCache();
+
   private oauthAuthorizing = false;
 
   private oauthSessions = new Map<string, OAuthSession>();
@@ -319,15 +322,18 @@ export class DatasetService {
         i18n('errors.dataset.notFound'),
       ),
     );
+    this.previews.evict(id);
   }
 
   async refresh(id: string) {
     await this.prepareOAuth(id);
     const original = required(this.get(id), i18n('errors.dataset.notFound'));
     const { values } = await this.readSource(original.sourceConfig, id);
-    return this.database.write(() =>
+    const result = this.database.write(() =>
       required(this.repositories.datasets.update(id, values), i18n('errors.dataset.notFound')),
     );
+    this.previews.evict(id);
+    return result;
   }
 
   async test(sourceConfig: DataSourceConfig, authSessionId?: string) {
@@ -382,30 +388,20 @@ export class DatasetService {
           ? [model.primaryKey]
           : (model.primaryKey ?? []);
     const order = keys.length ? ` ORDER BY ${keys.map(identifier).join(', ')}` : '';
-    const ava = new AVA({
-      llm: { model: 'preview-only' },
-      engine: sourceEngine(dataset.sourceConfig),
-    });
-    try {
-      const file = localFilePath(dataset.sourceConfig);
-      if (file) await checkLocalFile(file);
-      await ava.source(dataset.sourceConfig as AvaSource);
-      const reference = model.tableReference;
-      const tableName =
-        dataset.sourceType === 'github' && reference
-          ? [reference.schema, reference.table]
-              .filter((part): part is string => Boolean(part))
-              .map(identifier)
-              .join('.')
-          : identifier(model.name);
-      const result = await ava.query(
-        `SELECT * FROM ${tableName}${order} LIMIT ${limit + 1} OFFSET ${offset}`,
-        { maxRows: limit + 1 },
-      );
-      return result.data;
-    } finally {
-      await ava.dispose();
-    }
+    const reference = model.tableReference;
+    const tableName =
+      dataset.sourceType === 'github' && reference
+        ? [reference.schema, reference.table]
+            .filter((part): part is string => Boolean(part))
+            .map(identifier)
+            .join('.')
+        : identifier(model.name);
+    const sql = `SELECT * FROM ${tableName}${order} LIMIT ${limit + 1} OFFSET ${offset}`;
+    return this.previews.query(dataset, sql, limit + 1);
+  }
+
+  clearPreviews() {
+    this.previews.clear();
   }
 
   async suggest(id: string, config: ModelConfig, language: Preferences['language']) {
@@ -484,6 +480,7 @@ export class DatasetService {
         createdAt: now,
       });
     });
+    if (id) this.previews.evict(id);
     this.completeOAuth(authSessionId);
     return { id: result.id, updatedAt: result.updatedAt, tools: mcpTools ?? [] };
   }
@@ -500,6 +497,7 @@ export class DatasetService {
       this.repositories.sqlCollections.removeByDatasetId(id);
       this.repositories.datasets.remove(id);
     });
+    this.previews.evict(id);
   }
 
   private getMcpDataset(id: string) {

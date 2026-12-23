@@ -302,10 +302,12 @@ export function AnalyzeTool({
       ? input.query
       : undefined;
   const query = analysis?.query || trace?.query || inputQuery;
-  const content = analysis?.markdown || analysis?.text || '';
-  // shortcut: only split the known loop headings; keep other formats intact until AVA provides structured fields.
-  const confirmation = content.match(/^Verification:\s*\r?\n([\s\S]*?)\r?\n\s*Conclusion:\s*\r?\n([\s\S]+)$/);
-  const conclusion = confirmation?.[2] ?? content;
+  const lastStep = analysis && trace?.strategy.type === 'loop' ? trace.steps.at(-1) : undefined;
+  const confirmation =
+    lastStep?.action === 'CONFIRM' && lastStep.status === 'completed' ? lastStep : undefined;
+  const conclusion = confirmation?.verification
+    ? (confirmation.conclusion ?? '')
+    : analysis?.markdown || analysis?.text || '';
   const limitations =
     analysis && 'limitations' in analysis && typeof analysis.limitations === 'string'
       ? analysis.limitations.trim()
@@ -439,10 +441,10 @@ export function AnalyzeTool({
           ))}
         </Tabs>
       )}
-      {confirmation && (
+      {confirmation?.verification && (
         <CollapsibleSection title={i18n('analysis.trace.verificationNotes')} defaultOpen>
           <MessageResponse className="space-y-2 text-sm leading-6 text-foreground [overflow-wrap:anywhere]">
-            {confirmation[1]}
+            {confirmation.verification}
           </MessageResponse>
         </CollapsibleSection>
       )}
