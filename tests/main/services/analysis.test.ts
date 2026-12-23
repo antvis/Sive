@@ -1,8 +1,11 @@
 import { convertToModelMessages, type UIMessageChunk } from 'ai';
+import { ipcMain, type IpcMainInvokeEvent } from 'electron';
 import { expect, it, vi } from 'vitest';
-import { createAnalysisAgent } from '../../../src/main/ai';
+import { createAnalysisAgent, type AnalysisAgent } from '../../../src/main/ai';
 import { generateConversationTitle } from '../../../src/main/ai/completions';
 import { createRepositories } from '../../../src/main/db/repository';
+import { registerIpc } from '../../../src/main/ipc';
+import type { Services } from '../../../src/main/services';
 import { AnalysisService } from '../../../src/main/services/analysis';
 import { buildModelContext } from '../../../src/main/services/analysis/context';
 import { ConversationService } from '../../../src/main/services/conversation';
@@ -12,7 +15,10 @@ import { createTestDb } from '../../helpers/db';
 
 vi.mock('../../../src/main/ai', () => ({ createAnalysisAgent: vi.fn() }));
 vi.mock('../../../src/main/ai/completions', () => ({ generateConversationTitle: vi.fn() }));
+vi.mock('../../../src/main/menu', () => ({ updateApplicationMenu: vi.fn() }));
 vi.mock('electron', () => ({
+  BrowserWindow: { getAllWindows: () => [] },
+  ipcMain: { handle: vi.fn(), on: vi.fn() },
   safeStorage: {
     isEncryptionAvailable: () => true,
     encryptString: (value: string) => Buffer.from(value),
@@ -176,6 +182,125 @@ it('starts without data and saves an explicit empty selection', async () => {
     expect(message.sourceContext).toEqual({ datasetIds: [] });
     expect(message.analysisOptions).toEqual({ model: 'test' });
     expect(service.getMessages('chat')[0].metadata?.datasetIds).toEqual([]);
+  } finally {
+    db.close();
+  }
+});
+
+async function conversationFixture(
+  onStream?: (input: Parameters<AnalysisAgent['stream']>[0]) => Promise<void>,
+) {
+  const db = await createTestDb();
+  const repos = createRepositories(db.database);
+  const analysis = new AnalysisService(db.database, repos);
+  const conversation = new ConversationService(db.database, repos);
+  const update: Pick<Services['update'], 'onUpdateAvailable'> = { onUpdateAvailable: vi.fn() };
+  const dispose = vi.fn(async () => {});
+  const create = vi.mocked(createAnalysisAgent).mockClear();
+  create.mockImplementation(async () => ({
+    dispose,
+    async stream(input) {
+      await onStream?.(input);
+      return new ReadableStream({ start: (controller) => controller.close() });
+    },
+  }));
+  vi.mocked(ipcMain.handle).mockClear();
+  registerIpc({ analysis, conversation, update } as Services, {
+    open: vi.fn(),
+    close: vi.fn(),
+  });
+  const handlers = Object.fromEntries(vi.mocked(ipcMain.handle).mock.calls);
+
+  const invoke = (channel: string, value: string | string[]) =>
+    handlers[channel]({} as IpcMainInvokeEvent, value);
+
+  const ask = (chatId: string, id = chatId) => {
+    const done = Promise.withResolvers<void>();
+    analysis.start(
+      { chatId, datasetIds: [], strategy: { type: 'direct' }, message: { ...question(), id } },
+      { baseURL: 'https://example.com', model: 'test' },
+      DEFAULT_PREFERENCES,
+      (chunk) => {
+        if (chunk === null) done.resolve();
+      },
+    );
+    return done.promise;
+  };
+  return { db, repos, conversation, invoke, ask, create, dispose };
+}
+
+it('evicts only archived agents and recreates them on the next turn after restore', async () => {
+  const { db, invoke, ask, create, dispose } = await conversationFixture();
+  try {
+    await ask('a');
+    await ask('b');
+    await invoke('conversationArchive', 'a');
+    expect(dispose).toHaveBeenCalledTimes(1);
+    expect(() => ask('a', 'late')).toThrow();
+    await invoke('conversationRestore', 'a');
+    await ask('b', 'second-b');
+    expect(create).toHaveBeenCalledTimes(2);
+    await ask('a', 'second-a');
+    expect(create).toHaveBeenCalledTimes(3);
+  } finally {
+    db.close();
+  }
+});
+
+it('evicts a batch of cached agents only after purge commits', async () => {
+  const { db, conversation, invoke, ask, dispose } = await conversationFixture();
+  try {
+    await ask('a');
+    await ask('b');
+    // Bypass archive IPC to exercise purge with agents still cached.
+    conversation.archive('a');
+    await expect(invoke('conversationPurge', ['a', 'b'])).rejects.toThrow();
+    expect(dispose).not.toHaveBeenCalled();
+    conversation.archive('b');
+    await invoke('conversationPurge', ['a', 'b']);
+    expect(dispose).toHaveBeenCalledTimes(2);
+  } finally {
+    db.close();
+  }
+});
+
+it.each([false, true])('releases an active agent only after streaming ends (purge: %s)', async (purge) => {
+  const started = Promise.withResolvers<AbortSignal>();
+  const finish = Promise.withResolvers<void>();
+  const { db, repos, invoke, ask, dispose } = await conversationFixture(async ({ abortSignal, onEnd }) => {
+    started.resolve(abortSignal);
+    await finish.promise;
+    await onEnd({
+      messages: [],
+      isContinuation: false,
+      isAborted: abortSignal.aborted,
+      outcome: { status: 'completed' },
+      responseMessage: {
+        id: 'reply',
+        role: 'assistant',
+        parts: [
+          {
+            type: 'tool-analyze',
+            toolCallId: 'analysis',
+            state: 'output-available',
+            input: {},
+            output: { result: null, trace: {} },
+          },
+        ],
+      },
+    });
+  });
+  try {
+    const done = ask('chat');
+    const signal = await started.promise;
+    await invoke('conversationArchive', 'chat');
+    if (purge) await invoke('conversationPurge', ['chat']);
+    expect(dispose).not.toHaveBeenCalled();
+    finish.resolve();
+    await done;
+    expect(signal.aborted).toBe(purge);
+    expect(dispose).toHaveBeenCalledTimes(1);
+    expect(repos.messages.listByConversationId('chat')).toHaveLength(purge ? 0 : 2);
   } finally {
     db.close();
   }
