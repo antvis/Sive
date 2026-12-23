@@ -38,6 +38,8 @@ export type AnalysisTraceStep = AnalysisTraceNode & {
   finalAttempt?: boolean;
   action?: 'EXPLORE' | 'REFINE' | 'SQL' | 'CONFIRM';
   text?: string;
+  verification?: string;
+  conclusion?: string;
   operations: AnalysisTraceOperation[];
 };
 
