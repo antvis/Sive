@@ -11,7 +11,7 @@ const api = {
     ipcRenderer.on('window:fullscreen-changed', listener);
     return () => ipcRenderer.removeListener('window:fullscreen-changed', listener);
   },
-  workspaceGetState: () => ipcRenderer.invoke('workspaceGetState'),
+  workspaceGetState: (since?: number) => ipcRenderer.invoke('workspaceGetState', since),
   workspaceOnChange: (callback: () => void) => {
     const listener = () => callback();
     ipcRenderer.on('workspace:changed', listener);

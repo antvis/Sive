@@ -16,6 +16,7 @@ import type {
   ModelInput,
   Preferences,
   SnippetExportInput,
+  WorkspaceChanges,
 } from '@shared/api';
 import { FILE_SOURCES } from '@shared/dataSource';
 import { analysisStartSchema } from '@shared/api';
@@ -33,20 +34,23 @@ export function registerIpc(
   settingsWindow: { open: () => Promise<void>; close: (sender: WebContents) => void },
 ) {
   let revision = 0;
+  const lastChanged = { conversations: 0, datasets: 0, snippets: 0, models: 0, preferences: 0 };
+  type Section = keyof typeof lastChanged;
 
   services.update.onUpdateAvailable(() => {
     const window = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
     if (window && !window.isDestroyed()) window.webContents.send('about:update-available');
   });
 
-  const changed = () => {
+  const changed = (...sections: Section[]) => {
     revision += 1;
+    for (const section of sections) lastChanged[section] = revision;
     for (const { webContents } of BrowserWindow.getAllWindows()) {
       if (!webContents.isDestroyed()) webContents.send(WORKSPACE_CHANGED_CHANNEL);
     }
   };
 
-  services.analysis.onActivityChange = changed;
+  services.analysis.onActivityChange = () => changed('conversations');
 
   ipcMain.handle('settingsOpen', () => settingsWindow.open());
   ipcMain.on('settingsClose', ({ sender }) => settingsWindow.close(sender));
@@ -55,19 +59,23 @@ export function registerIpc(
     ({ sender }) => BrowserWindow.fromWebContents(sender)?.isFullScreen() ?? false,
   );
 
-  ipcMain.handle('workspaceGetState', () => {
-    const preferences = services.settings.getPreferences();
-    return {
-      conversations: services.conversation.list(),
-      conversationActivities: services.analysis.getActivities(),
-      archivedConversations: services.conversation.listArchived(),
-      datasets: services.dataset.listSummaries(),
-      snippets: services.snippet.list(),
-      models: services.model.list(),
-      activeModelId: services.settings.getActiveModel().providerId,
-      preferences,
-      revision,
-    };
+  ipcMain.handle('workspaceGetState', async (_event, value?: unknown) => {
+    const since = z.int().min(0).max(revision).optional().parse(value) ?? -1;
+    // Capture all sections at the same revision before yielding to file I/O.
+    const state: WorkspaceChanges = { revision };
+    if (lastChanged.conversations > since) {
+      state.conversations = services.conversation.list();
+      state.conversationActivities = services.analysis.getActivities();
+      state.archivedConversations = services.conversation.listArchived();
+    }
+    if (lastChanged.snippets > since) state.snippets = services.snippet.list();
+    if (lastChanged.models > since) {
+      state.models = services.model.list();
+      state.activeModelId = services.settings.getActiveModel().providerId;
+    }
+    if (lastChanged.preferences > since) state.preferences = services.settings.getPreferences();
+    if (lastChanged.datasets > since) state.datasets = await services.dataset.listSummaries();
+    return state;
   });
 
   ipcMain.handle('datasetSelectLocal', async (event, lastDirectory?: string) => {
@@ -99,14 +107,14 @@ export function registerIpc(
     } finally {
       services.analysis.endDatasetUpdate(id);
     }
-    changed();
+    changed('datasets');
   });
 
   ipcMain.handle('datasetGet', (_event, id: string) => services.dataset.getDetail(id));
 
   ipcMain.handle('datasetListMcpTools', async (_event, id: unknown) => {
     const { tools, countChanged } = await services.dataset.listMcpTools(z.string().min(1).parse(id));
-    if (countChanged) changed();
+    if (countChanged) changed('datasets');
     return tools;
   });
 
@@ -116,7 +124,7 @@ export function registerIpc(
       z.string().min(1).parse(name),
       z.boolean().parse(enabled),
     );
-    if (toggled) changed();
+    if (toggled) changed('datasets');
   });
 
   ipcMain.handle('datasetTest', (_event, sourceConfig: DataSourceConfig, authSessionId?: string) =>
@@ -162,7 +170,7 @@ export function registerIpc(
       if (id) await services.analysis.beginDatasetUpdate(id);
       try {
         const saved = await services.dataset.save(name, sourceConfig, id, authSessionId);
-        changed();
+        changed('datasets');
         return saved;
       } finally {
         if (id) services.analysis.endDatasetUpdate(id);
@@ -209,37 +217,37 @@ export function registerIpc(
 
   ipcMain.handle('datasetRename', (_event, id: string, name: string) => {
     services.dataset.rename(id, name);
-    changed();
+    changed('datasets');
   });
 
   ipcMain.handle('datasetDelete', (_event, id: string) => {
     services.dataset.remove(id);
-    changed();
+    changed('datasets');
   });
 
   ipcMain.handle('datasetSaveSemantic', (_event, id: string, semantic: DatasetSemantic) => {
     services.dataset.saveSemantic(id, semantic);
-    changed();
+    changed('datasets');
   });
 
   ipcMain.handle('conversationRename', (_event, id: string, title: string) => {
     services.conversation.rename(id, title);
-    changed();
+    changed('conversations');
   });
 
   ipcMain.handle('conversationArchive', (_event, id: string) => {
     services.conversation.archive(id);
-    changed();
+    changed('conversations');
   });
 
   ipcMain.handle('conversationRestore', (_event, id: string) => {
     services.conversation.restore(id);
-    changed();
+    changed('conversations');
   });
 
   ipcMain.handle('conversationPurge', (_event, ids: string[]) => {
     services.conversation.purge(ids);
-    changed();
+    changed('conversations', 'snippets');
   });
 
   ipcMain.handle('analysisStart', async ({ sender }, input: AnalysisStartInput, subscriptionId: string) => {
@@ -254,7 +262,7 @@ export function registerIpc(
       },
     );
     void titleUpdate?.then((renamed) => {
-      if (renamed) changed();
+      if (renamed) changed('conversations');
     });
   });
 
@@ -282,19 +290,19 @@ export function registerIpc(
     z.string().min(1).parse(input.messageId);
     z.string().min(1).parse(input.toolCallId);
     const result = services.snippet.save(input);
-    changed();
+    changed('snippets');
     return result;
   });
 
   ipcMain.handle('snippetRemove', (_event, snippetId: string) => {
     services.snippet.remove(z.string().min(1).parse(snippetId));
-    changed();
+    changed('snippets');
   });
 
   ipcMain.handle('snippetUpdate', (_event, snippetId: string, input: SnippetUpdateInput) => {
     z.string().min(1).nullable().optional().parse(input.themeId);
     services.snippet.update(z.string().min(1).parse(snippetId), input);
-    changed();
+    changed('snippets');
   });
 
   ipcMain.handle('snippetExport', (event, input: SnippetExportInput) =>
@@ -306,7 +314,7 @@ export function registerIpc(
     services.update.setAutomatic(preferences.autoCheckUpdates);
     setLocale(preferences.language);
     updateApplicationMenu();
-    changed();
+    changed('preferences');
   });
 
   ipcMain.handle('systemGetStorageInfo', () => getStorageInfo());
@@ -328,16 +336,16 @@ export function registerIpc(
       if (!sender.isDestroyed()) sender.send('model:test-progress', progress);
     });
     services.model.save(input);
-    changed();
+    changed('models');
   });
 
   ipcMain.handle('modelActivate', (_event, id: string, model?: string) => {
     services.model.activate(id, model);
-    changed();
+    changed('models');
   });
 
   ipcMain.handle('modelDelete', (_event, id: string) => {
     services.model.remove(id);
-    changed();
+    changed('models');
   });
 }
