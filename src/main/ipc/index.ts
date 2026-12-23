@@ -227,8 +227,9 @@ export function registerIpc(
     changed();
   });
 
-  ipcMain.handle('conversationArchive', (_event, id: string) => {
+  ipcMain.handle('conversationArchive', async (_event, id: string) => {
     services.conversation.archive(id);
+    await services.analysis.disposeConversationAgents([id]);
     changed();
   });
 
@@ -237,8 +238,10 @@ export function registerIpc(
     changed();
   });
 
-  ipcMain.handle('conversationPurge', (_event, ids: string[]) => {
+  ipcMain.handle('conversationPurge', async (_event, ids: string[]) => {
     services.conversation.purge(ids);
+    for (const id of ids) services.analysis.cancel(id);
+    await services.analysis.disposeConversationAgents(ids);
     changed();
   });
 

@@ -86,6 +86,28 @@ export class AnalysisService {
     if (failed) throw failed.reason;
   }
 
+  async disposeConversationAgents(conversationIds: string[]) {
+    const pending: Promise<void>[] = [];
+    for (const id of conversationIds) {
+      const entry = this.agents.get(id);
+      if (!entry) continue;
+      this.agents.delete(id);
+      // A running stream still owns its engine until run() finishes.
+      if (!this.tasks.has(id)) pending.push(this.disposeAgent(entry.agent));
+    }
+    await Promise.all(pending);
+  }
+
+  private async disposeAgent(agentPromise: Promise<AnalysisAgent>) {
+    const agent = await agentPromise.catch(() => undefined);
+    if (!agent) return;
+    try {
+      await agent.dispose();
+    } catch (error) {
+      log.warn('[analysis] Failed to dispose agent:', errorDetails(error));
+    }
+  }
+
   getMessages(conversationId: string): ChatMessage[] {
     required(this.repositories.conversations.get(conversationId), i18n('errors.conversation.notFound'));
     const messages = this.repositories.messages.listByConversationId(conversationId);
@@ -139,6 +161,7 @@ export class AnalysisService {
     if (datasets.length) analysisOptions.strategy = input.strategy;
     const { conversation, shouldName } = this.database.write(() => {
       const existing = this.repositories.conversations.get(input.chatId);
+      if (existing?.archivedAt) throw new Error(i18n('errors.conversation.notFound'));
       const conversation =
         existing ??
         this.repositories.conversations.insert({
@@ -253,7 +276,7 @@ export class AnalysisService {
       return existing.agent;
     if (existing) {
       this.agents.delete(conversationId);
-      void existing.agent.then((agent) => agent.dispose()).catch(() => {});
+      void this.disposeAgent(existing.agent);
     }
 
     const agent = createAnalysisAgent({ datasets, model, engine, language }).catch((error) => {
@@ -296,6 +319,7 @@ export class AnalysisService {
         abortSignal: controller.signal,
         onEnd: ({ responseMessage, outcome, isAborted }) => {
           const cancelled = isAborted || controller.signal.aborted;
+          if (cancelled && !this.repositories.conversations.get(conversationId)) return;
           const completed = !cancelled && outcome.status === 'completed';
           const parts = completed
             ? responseMessage.parts
@@ -337,11 +361,11 @@ export class AnalysisService {
       controller.signal.throwIfAborted();
     } catch (error) {
       this.agents.delete(conversationId);
-      await agentPromise.then((agent) => agent.dispose()).catch(() => {});
       terminal = controller.signal.aborted
         ? { type: 'abort' }
         : { type: 'error', errorText: errorText(error) };
     } finally {
+      if (!this.agents.has(conversationId)) await this.disposeAgent(agentPromise);
       const task = this.tasks.get(conversationId)!;
       this.tasks.delete(conversationId);
       this.setActivity({
