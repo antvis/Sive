@@ -256,12 +256,13 @@ export function createAnalysisTraceCollector(
           return { ...result, text: JSON.stringify(result.data, null, 2) };
         }
         return result;
-      } catch (error) {
-        finishTrace(capture, 'failed', error);
-        throw error;
       } finally {
         for (const name of eventNames) ava.off(name, record);
       }
+    },
+
+    fail(error: unknown) {
+      finishTrace(capture, 'failed', error);
     },
 
     toJSON(): AnalysisTrace {

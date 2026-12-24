@@ -4,8 +4,8 @@ import type { LanguageModel, Tool } from 'ai';
 import { z } from 'zod';
 import type { AnalysisStrategyConfig, AVA, DataSourceConfig as AvaSource } from '@antv/ava';
 import type { DataSourceConfig, DatasetSemantic, Profile, Schema } from '@shared/schema';
-import { isAnalysisToolResult, requireAnalysisResult } from '@shared/analysis-trace';
-import type { AnalysisToolOutput } from '@shared/analysis-trace';
+import { isAnalysisToolResult, preparationSteps, requireAnalysisResult } from '@shared/analysis-trace';
+import type { AnalysisProgress, AnalysisToolOutput, PreparationStep } from '@shared/analysis-trace';
 import { analysisStartSchema } from '@shared/api';
 import { datasetLabel } from '@shared/dataSource';
 import type { Preferences, SnippetContent } from '@shared/api';
@@ -34,8 +34,8 @@ type ExecutableTool<T extends Tool = Tool> = T & Required<Pick<T, 'execute'>>;
 
 type AnalyzeInput = { query: string; dataId?: string };
 
-type AnalysisTools = Record<'source' | 'schema' | 'profile' | 'semantic', ExecutableTool> & {
-  analyze: ExecutableTool<Tool<AnalyzeInput, AnalysisToolOutput, ToolOptions>>;
+type AnalysisTools = {
+  analyze: ExecutableTool<Tool<AnalyzeInput, AnalysisToolOutput | AnalysisProgress, ToolOptions>>;
   visualize: ExecutableTool<Tool<{ analysisId: string; chartContext?: string }, SnippetContent | null>>;
 };
 
@@ -83,55 +83,67 @@ export function createTools(
       }
     : dataset.semantic;
 
-  async function loadSource(dataId?: string) {
-    if (mcp) return ava.source({ type: 'json', options: { data: mcp.rows(dataId) } });
-    const sources = datasets.map(({ sourceConfig }, index) => {
-      const config = sourceConfig as AvaSource;
-      return multiSource ? { ...config, name: datasetLabel(index) } : config;
-    });
-    await ava.source(multiSource ? sources : sources[0]);
-    if (multiSource) {
-      // File view definitions contain absolute paths. Keep only the public table metadata.
-      const { models, relationships } = await ava.schema();
-      await ava.schema({}, () => ({ models, relationships }));
+  // Ordinary tools live as long as the agent. MCP tables belong to a single tool result.
+  let prepared = false;
+
+  async function* ensurePrepared(steps: PreparationStep[], dataId?: string, signal?: AbortSignal) {
+    if (prepared) return;
+    const operations = {
+      async source() {
+        if (mcp) return ava.source({ type: 'json', options: { data: mcp.rows(dataId) } });
+        const sources = datasets.map(({ sourceConfig }, index) => {
+          const config = sourceConfig as AvaSource;
+          return multiSource ? { ...config, name: datasetLabel(index) } : config;
+        });
+        await ava.source(multiSource ? sources : sources[0]);
+        const summaries = datasets.map((item, index) => sourceSummary(item, names[index]));
+        return multiSource ? summaries : summaries[0];
+      },
+      async schema() {
+        // File view definitions contain absolute paths. Only expose public table metadata.
+        const { models, relationships } = await ava.schema({}, undefined, signal);
+        if (multiSource) await ava.schema({}, () => ({ models, relationships }));
+        return { models, relationships };
+      },
+      profile: () =>
+        ava.profile({ metrics: ['row_count', 'null_count', 'min', 'max', 'mean'] }, undefined, signal),
+      async semantic() {
+        await applyDatasetSemantic(ava, { name, semantic });
+        return semantic;
+      },
+    };
+
+    for (const name of preparationSteps) {
+      signal?.throwIfAborted();
+      if (mcp) {
+        await operations[name]();
+        continue;
+      }
+      yield { preparation: [...steps, { name }] };
+      try {
+        steps.push({ name, output: await operations[name]() });
+      } catch (error) {
+        steps.push({ name, error: errorText(error) });
+        throw error;
+      }
+    }
+    if (!mcp) {
+      prepared = true;
+      yield { preparation: steps };
     }
   }
 
   return {
-    source: tool({
-      description: 'Load the configured dataset before the first analysis.',
-      inputSchema: z.object({}),
-      async execute() {
-        await loadSource();
-        const summaries = datasets.map((item, index) => sourceSummary(item, names[index]));
-        return multiSource ? summaries : summaries[0];
-      },
-    }),
-    schema: tool({
-      description: 'Infer the dataset schema after source is loaded.',
-      inputSchema: z.object({}),
-      execute: () => ava.schema(),
-    }),
-    profile: tool({
-      description: 'Profile the dataset after schema is ready.',
-      inputSchema: z.object({}),
-      execute: () => ava.profile({ metrics: ['row_count', 'null_count', 'min', 'max', 'mean'] }),
-    }),
-    semantic: tool({
-      description: 'Apply the configured business semantic layer after profiling.',
-      inputSchema: z.object({}),
-      async execute() {
-        await applyDatasetSemantic(ava, { name, semantic });
-        return semantic;
-      },
-    }),
     analyze: tool({
       description:
-        'Analyze the configured dataset, loading and preparing it if no engine is loaded, and return the actual query, SQL, text conclusion and rows.',
+        'Analyze the configured data with automatic preparation and return the actual query, SQL, text conclusion and rows.',
       inputSchema: analyzeInput,
       contextSchema: z.object({ strategy: analysisStartSchema.shape.strategy }),
-      async execute({ query, dataId }, { toolCallId, context: { strategy } }) {
-        let failure: string | undefined;
+      async *execute(
+        { query, dataId },
+        { toolCallId, context: { strategy }, abortSignal },
+      ): AsyncGenerator<AnalysisProgress | AnalysisToolOutput> {
+        const preparation: PreparationStep[] = [];
         const options = {
           datasetIds: datasets.map(({ id }) => id),
           datasetName: name,
@@ -140,27 +152,18 @@ export function createTools(
           toolCallId,
         };
         const collector = createAnalysisTraceCollector(ava, options);
-        const result = await collector
-          .run(async () => {
-            // Persisted tool calls do not restore an in-memory engine after a restart.
-            if (mcp || !ava.engine) {
-              await loadSource(dataId);
-              await ava.schema();
-              await ava.profile({ metrics: ['row_count', 'null_count', 'min', 'max', 'mean'] });
-              await applyDatasetSemantic(ava, { name, semantic });
-            }
-            return ava.analyze(query, { strategy });
-          })
-          .catch((error) => {
-            failure = errorText(error);
-            return null;
-          });
-        return failure
-          ? { result, error: failure, trace: collector.toJSON() }
-          : { result, trace: collector.toJSON() };
+        try {
+          yield* ensurePrepared(preparation, dataId, abortSignal);
+          const result = await collector.run(() => ava.analyze(query, { strategy }, abortSignal));
+          yield { result, trace: collector.toJSON(), preparation };
+        } catch (error) {
+          collector.fail(error);
+          yield { result: null, error: errorText(error), trace: collector.toJSON(), preparation };
+        }
       },
       toModelOutput({ output, toolCallId }) {
-        if (!isAnalysisToolResult(output) || output.result === null) {
+        if (!isAnalysisToolResult(output)) return { type: 'error-text', value: '分析未完成。' };
+        if (output.result === null) {
           return {
             type: 'error-text',
             value: output.error ? `分析未完成：${output.error}` : '分析未完成。',

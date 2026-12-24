@@ -1,8 +1,11 @@
+import { AVA } from '@antv/ava';
 import { convertToModelMessages, type UIMessageChunk } from 'ai';
+import { MockLanguageModelV4 } from 'ai/test';
 import { ipcMain, type IpcMainInvokeEvent } from 'electron';
 import { expect, it, vi } from 'vitest';
 import { createAnalysisAgent, type AnalysisAgent } from '../../../src/main/ai';
 import { generateConversationTitle } from '../../../src/main/ai/completions';
+import { createTools } from '../../../src/main/ai/tools';
 import { createRepositories } from '../../../src/main/db/repository';
 import { registerIpc } from '../../../src/main/ipc';
 import type { Services } from '../../../src/main/services';
@@ -150,6 +153,60 @@ it('hands off analysis intent across source edits without replaying rows or tool
   expect(JSON.stringify(followUp(retry, '2017', '2018'))).not.toContain('幸福指数');
   expect(JSON.stringify(followUp(history, '2018'))).not.toContain('幸福指数');
   expect(JSON.stringify(followUp([...history, question()], '2015'))).not.toContain('幸福指数');
+});
+
+it('retries incomplete preparation and reuses only a fully prepared dataset', async () => {
+  const model = new MockLanguageModelV4();
+  const ava = new AVA({ llm: { model } });
+  const tools = createTools(
+    ava,
+    [
+      {
+        id: 'sales',
+        name: 'Sales',
+        sourceType: 'json',
+        sourceConfig: { type: 'json', options: { data: [{ amount: 10 }] } },
+        schema: { models: [] },
+        profile: { models: [] },
+        semantic: { description: 'Amounts are in cents' },
+      },
+    ],
+    model,
+    'en-US',
+  );
+
+  const run = async () => {
+    const stream = tools.analyze.execute(
+      { query: 'Sales?' },
+      { toolCallId: 'analysis', messages: [], context: { strategy: { type: 'direct' } } },
+    );
+    if (!(Symbol.asyncIterator in stream)) throw new Error('Expected streaming analysis');
+    return Array.fromAsync(stream);
+  };
+
+  try {
+    expect(Object.keys(tools).sort()).toEqual(['analyze', 'visualize']);
+    const profile = vi.spyOn(ava, 'profile').mockRejectedValueOnce(new Error('Profile failed'));
+    const analyze = vi
+      .spyOn(ava, 'analyze')
+      .mockResolvedValue({ query: 'Sales?', text: '', data: [], schema: [] });
+    expect((await run()).at(-1)).toMatchObject({ result: null, trace: { status: 'failed' } });
+    expect(analyze).not.toHaveBeenCalled();
+
+    const retry = await run();
+    expect(retry.at(-1)?.preparation?.map((step) => step.name)).toEqual([
+      'source',
+      'schema',
+      'profile',
+      'semantic',
+    ]);
+    expect((await ava.semantic()).models?.[0].description).toBe('Amounts are in cents');
+    expect(await run()).toHaveLength(1);
+    expect(profile).toHaveBeenCalledTimes(2);
+    expect(analyze).toHaveBeenCalledTimes(2);
+  } finally {
+    await ava.dispose();
+  }
 });
 
 it('starts without data and saves an explicit empty selection', async () => {
@@ -357,7 +414,7 @@ it.each(
     const reply = { type: 'text-delta', id: 'reply', delta: '销量为 10。' } as const;
     const dispose = vi.fn(async () => {});
     vi.mocked(createAnalysisAgent).mockResolvedValue({
-      stream: async () => ReadableStream.from([toolResult, reply]),
+      stream: async () => ReadableStream.from([{ ...toolResult, preliminary: true }, toolResult, reply]),
       dispose,
     });
     const service = new AnalysisService(testDb.database, repositories);
