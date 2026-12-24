@@ -14,6 +14,7 @@ import {
   Collapsible,
   CollapsibleInlineTrigger,
 } from "../ui/collapsible";
+import { Spinner } from "../ui/spinner";
 import { cn } from "../../lib/utils";
 import {
   ClockIcon,
@@ -72,7 +73,11 @@ export const ToolHeader = ({ title, icon, state }: ToolHeaderProps) => {
 
   return (
     <CollapsibleInlineTrigger endContent={getStatusBadge(state, i18n)}>
-      {icon ?? <WrenchIcon className="size-4 text-muted-foreground" aria-hidden />}
+      {running ? (
+        <Spinner className="motion-reduce:animate-none" aria-hidden />
+      ) : (
+        icon ?? <WrenchIcon className="size-4 text-muted-foreground" aria-hidden />
+      )}
       <span className={cn(
         running && "motion-safe:animate-chat-tool-shimmer motion-safe:bg-[linear-gradient(90deg,var(--muted-foreground)_35%,var(--foreground)_50%,var(--muted-foreground)_65%)] motion-safe:bg-size-[200%_100%] motion-safe:bg-clip-text motion-safe:[-webkit-text-fill-color:transparent]"
       )}>{running ? i18n("tool.status.runningTitle", [title]) : title}</span>
