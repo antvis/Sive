@@ -27,7 +27,7 @@ const newChat = (datasetId?: string) => ({
 export default function App() {
   const i18n = useI18n();
   const settingsWindow = window.location.hash === '#settings';
-  const { state, error, refresh } = useWorkspace();
+  const { state, failure } = useWorkspace();
   const [systemDark, setSystemDark] = useState(
     () => window.matchMedia('(prefers-color-scheme: dark)').matches,
   );
@@ -57,10 +57,10 @@ export default function App() {
 
   const fallback =
     !state &&
-    (error ? (
+    (failure ? (
       <div className="grid h-full place-content-center justify-items-center gap-4">
-        <p className="m-0 text-danger">{error}</p>
-        <Button onClick={() => void refresh()}>{i18n('common.actions.reload')}</Button>
+        <p className="m-0 text-danger">{failure.message}</p>
+        <Button onClick={failure.retry}>{i18n('common.actions.reload')}</Button>
       </div>
     ) : (
       <div className="grid h-full place-items-center text-muted-foreground">{i18n('workspace.loading')}</div>

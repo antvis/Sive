@@ -1,6 +1,6 @@
 import { i18n } from '../../util/i18n';
 import { randomUUID } from 'node:crypto';
-import { statSync } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { AVA, sourceInputSchema } from '@antv/ava';
 import type { JavaScriptEngine } from '@antv/ava';
 import { mcpConnectionInfo, openMcpSession } from '../../util/mcp';
@@ -30,22 +30,23 @@ import { PreviewCache } from './preview';
 
 const OAUTH_SESSION_TTL_MS = 10 * 60 * 1000;
 const TOKEN_REFRESH_SKEW_MS = 60 * 1000;
+const FILE_STAT_CONCURRENCY = 8;
 
 type OAuthSession =
   | { type: 'supabase'; credentials: SupabaseOAuthCredentials; expiresAt: number }
   | { type: 'github'; token: string; login: string; expiresAt: number };
 
-function toSummary(row: DatasetRow) {
-  let fileSize: number | undefined;
-  const filePath = localFilePath(row.sourceConfig);
-  let fileUnavailable = false;
-  if (filePath) {
-    try {
-      fileSize = statSync(filePath).size;
-    } catch {
-      fileUnavailable = true;
-    }
+async function readFileSize(file: string) {
+  try {
+    return (await stat(file)).size;
+  } catch {
+    return undefined;
   }
+}
+
+type SummaryFile = { groupId?: string; size?: number };
+
+function toSummary(row: DatasetRow, file?: SummaryFile) {
   const rowCount = row.profile.models.find((model) => model.name === row.schema.models[0]?.name)?.metrics
     .row_count;
   return {
@@ -55,9 +56,10 @@ function toSummary(row: DatasetRow) {
     updatedAt: row.updatedAt,
     mcp: row.sourceConfig.type === 'mcp' ? mcpConnectionInfo(row.sourceConfig.options.json) : undefined,
     toolCount: row.extras?.mcpToolCount,
-    fileSize,
-    localFile: Boolean(filePath),
-    fileUnavailable,
+    fileSize: file?.size,
+    fileGroupId: file?.groupId,
+    localFile: Boolean(file),
+    fileUnavailable: Boolean(file && file.size === undefined),
     tableCount: row.schema.models.length,
     rowCount: typeof rowCount === 'number' ? rowCount : undefined,
     columnCount: row.schema.models[0]?.columns.length ?? 0,
@@ -82,24 +84,32 @@ export class DatasetService {
     return this.repositories.datasets.list();
   }
 
-  listSummaries() {
-    // Identify repeated imports within this snapshot without exposing file paths.
-    const groups = new Map<string, string>();
-    return this.list().map((row) => {
-      const summary = toSummary(row);
-      const file = localFilePath(row.sourceConfig);
-      if (!file) return summary;
-      const fileGroupId = groups.get(file) ?? row.id;
-      groups.set(file, fileGroupId);
-      return { ...summary, fileGroupId };
+  async listSummaries() {
+    // Share a single file check across repeated imports, without exposing paths.
+    const files = new Map<string, SummaryFile>();
+    const entries = this.list().map((row) => {
+      const path = localFilePath(row.sourceConfig);
+      if (!path) return { row };
+      const file = files.get(path) ?? { groupId: row.id };
+      files.set(path, file);
+      return { row, file };
     });
+
+    const pending = files.entries();
+
+    const worker = async () => {
+      for (const [file, info] of pending) info.size = await readFileSize(file);
+    };
+
+    await Promise.all(Array.from({ length: Math.min(files.size, FILE_STAT_CONCURRENCY) }, worker));
+    return entries.map(({ row, file }) => toSummary(row, file));
   }
 
   get(id: string) {
     return this.repositories.datasets.get(id);
   }
 
-  getDetail(id: string) {
+  async getDetail(id: string) {
     const row = this.get(id);
     if (!row) return null;
     let sourceConfig = row.sourceConfig;
@@ -187,8 +197,9 @@ export class DatasetService {
         break;
       }
     }
+    const file = localFilePath(row.sourceConfig);
     return {
-      ...toSummary(row),
+      ...toSummary(row, file ? { size: await readFileSize(file) } : undefined),
       sourceConfig,
       schema: row.schema,
       profile: row.profile,

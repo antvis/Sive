@@ -191,12 +191,15 @@ export type WorkspaceState = {
   revision: number;
 };
 
+export type WorkspaceChanges = Partial<WorkspaceState> & { revision: number };
+
 export type WorkbenchApi = {
   isMacOS: boolean;
   windowIsFullscreen(): Promise<boolean>;
   windowOnFullscreenChange(callback: (fullscreen: boolean) => void): () => void;
   workspaceGetState(): Promise<WorkspaceState>;
-  workspaceOnChange(callback: () => void): () => void;
+  workspaceGetState(since: number): Promise<WorkspaceChanges>;
+  workspaceOnChange(callback: (revision: number) => void): () => void;
   datasetSelectLocal(
     lastDirectory?: string,
   ): Promise<{ name: string; sourceConfig: DataSourceConfig; directory: string } | null>;
