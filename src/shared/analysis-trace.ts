@@ -58,8 +58,19 @@ export function traceDatasetName(start: AnalysisTrace['start']) {
   return start.datasetName || ('datasetId' in start ? start.datasetId : start.datasetIds.join(', '));
 }
 
+export const preparationSteps = ['source', 'schema', 'profile', 'semantic'] as const;
+
+export type PreparationStep = {
+  name: (typeof preparationSteps)[number];
+  output?: unknown;
+  error?: string;
+};
+
+export type AnalysisProgress = { preparation: PreparationStep[] };
+
 type AnalysisToolResult = {
   result: AnalysisResponse | null;
+  preparation?: PreparationStep[];
   /**
    * Present when the analysis failed, so the model can read the failure
    * reason from the tool output and self-correct on the next turn.

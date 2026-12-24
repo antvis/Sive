@@ -351,6 +351,9 @@ export class AnalysisService {
         },
       });
       for await (const chunk of stream) {
+        // The SDK repeats the last yielded result as final. Only stream intermediate preparation updates.
+        if (chunk.type === 'tool-output-available' && chunk.preliminary && isAnalysisToolResult(chunk.output))
+          continue;
         // Keep the renderer subscribed until the final traces have been written to SQLite.
         if (chunk.type === 'error' || chunk.type === 'abort') {
           terminal = chunk;
