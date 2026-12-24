@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { WorkspaceState } from '../types';
 import { errorMessage } from '../utils';
 import { syncConversationActivities } from './useConversationStatus';
@@ -6,51 +6,51 @@ import { setLocale } from '../i18n';
 
 export function useWorkspace() {
   const [state, setState] = useState<WorkspaceState | null>(null);
-  const [error, setError] = useState('');
-  const [attempt, refresh] = useReducer((value: number) => value + 1, 0);
+  const [failure, setFailure] = useState<{ message: string; retry: () => void }>();
 
   useEffect(() => {
     let current: WorkspaceState | null = null;
-    let disposed = false;
+    let target = 0;
     let loading = false;
-    let pending = false;
+    let disposed = false;
 
     const load = async () => {
-      // A single follow-up read covers every change since the last applied revision.
-      if (loading) {
-        pending = true;
-        return;
-      }
+      if (loading) return;
       loading = true;
-      try {
-        const next: WorkspaceState = current
-          ? { ...current, ...(await window.workbench.workspaceGetState(current.revision)) }
-          : await window.workbench.workspaceGetState();
-        if (disposed) return;
-        if (current?.preferences !== next.preferences) setLocale(next.preferences.language);
-        if (current?.conversationActivities !== next.conversationActivities)
-          syncConversationActivities(next.conversationActivities);
-        current = next;
-        setState(next);
-        setError('');
-      } catch (cause) {
-        if (!disposed) setError(errorMessage(cause));
-      } finally {
-        loading = false;
-        if (pending && !disposed) {
-          pending = false;
-          void load();
+      // An in-flight snapshot can already cover several notifications.
+      while (!current || current.revision < target) {
+        const requested = target;
+        try {
+          const next: WorkspaceState = current
+            ? { ...current, ...(await window.workbench.workspaceGetState(current.revision)) }
+            : await window.workbench.workspaceGetState();
+          if (disposed) return;
+          if (current?.preferences !== next.preferences) setLocale(next.preferences.language);
+          if (current?.conversationActivities !== next.conversationActivities)
+            syncConversationActivities(next.conversationActivities);
+          current = next;
+          setState(next);
+          setFailure(undefined);
+        } catch (cause) {
+          if (disposed) return;
+          if (target > requested) continue;
+          setFailure({ message: errorMessage(cause), retry: load });
+          break;
         }
       }
+      loading = false;
     };
 
-    const unsubscribe = window.workbench.workspaceOnChange(load);
+    const unsubscribe = window.workbench.workspaceOnChange((revision) => {
+      target = Math.max(target, revision);
+      void load();
+    });
     void load();
     return () => {
       disposed = true;
       unsubscribe();
     };
-  }, [attempt]);
+  }, []);
 
-  return { state, error, refresh };
+  return { state, failure };
 }

@@ -199,7 +199,7 @@ export type WorkbenchApi = {
   windowOnFullscreenChange(callback: (fullscreen: boolean) => void): () => void;
   workspaceGetState(): Promise<WorkspaceState>;
   workspaceGetState(since: number): Promise<WorkspaceChanges>;
-  workspaceOnChange(callback: () => void): () => void;
+  workspaceOnChange(callback: (revision: number) => void): () => void;
   datasetSelectLocal(
     lastDirectory?: string,
   ): Promise<{ name: string; sourceConfig: DataSourceConfig; directory: string } | null>;

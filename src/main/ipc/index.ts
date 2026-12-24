@@ -46,7 +46,7 @@ export function registerIpc(
     revision += 1;
     for (const section of sections) lastChanged[section] = revision;
     for (const { webContents } of BrowserWindow.getAllWindows()) {
-      if (!webContents.isDestroyed()) webContents.send(WORKSPACE_CHANGED_CHANNEL);
+      if (!webContents.isDestroyed()) webContents.send(WORKSPACE_CHANGED_CHANNEL, revision);
     }
   };
 
