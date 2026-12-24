@@ -1,0 +1,33 @@
+src/main/ai/agent.ts
+  s_33063359417157::t_777c765e5de0ec 60-64,132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "f3ab601e68570dc6f87a42ed0d2a6615f4b75c09",
+  "prompts": {},
+  "sessions": {
+    "s_33063359417157": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a6cc-f08a-7210-87d4-29f0383f862e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_227e177c067aae": 6,
+    "t_371923047a2a03": 4,
+    "t_777c765e5de0ec": 6,
+    "t_7938a795e29a5a": 4,
+    "t_813f0c00dc72ea": 4,
+    "t_996fe250c0a754": 3,
+    "t_a407637927231f": 3,
+    "t_b88571f7160ca0": 4,
+    "t_cd6822f85701e3": 4,
+    "t_d010bd9e488ec8": 4,
+    "t_ec36fb50a4e281": 4,
+    "t_fd3798610a7ae7": 4
+  }
+}
