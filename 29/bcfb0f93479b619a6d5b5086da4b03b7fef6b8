@@ -1,0 +1,23 @@
+src/renderer/components/ai-elements/tool.tsx
+  s_2eebdd6ae56dfd::t_a276895767e7b8 17,76-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "29bcfb0f93479b619a6d5b5086da4b03b7fef6b8",
+  "prompts": {},
+  "sessions": {
+    "s_2eebdd6ae56dfd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a75e-35c5-77a3-aabe-b061c13474b7",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_a276895767e7b8": 2,
+    "t_cf4ed413190d61": 1
+  }
+}
