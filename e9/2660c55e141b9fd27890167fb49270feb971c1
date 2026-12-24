@@ -1,0 +1,22 @@
+package.json
+  s_d6fd7d35d62f46::t_29f2277436b3a2 32
+src/renderer/components/Visualization.tsx
+  s_d6fd7d35d62f46::t_1d73165f34eb94 4-5,18,21-22,26,38-44,53,60-65
+  s_d6fd7d35d62f46::t_6ee4e61d050e23 66-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "e92660c55e141b9fd27890167fb49270feb971c1",
+  "prompts": {},
+  "sessions": {
+    "s_d6fd7d35d62f46": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a607-32c4-75b2-9c07-b7806c703e02",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  }
+}
