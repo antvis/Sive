@@ -1,0 +1,58 @@
+src/renderer/components/chat/util.ts
+  s_d6fd7d35d62f46::t_c2593d45873114 2,4,26-27,29
+  s_d6fd7d35d62f46::t_31e0464f1d1f42 23-25,28,30-38,61,70,77
+src/main/ai/agent.ts
+  s_d6fd7d35d62f46::t_31e0464f1d1f42 89,112-114
+  s_d6fd7d35d62f46::t_974cae347d94d3 5,33-34,40,93
+  s_d6fd7d35d62f46::t_8355a9b83c70e3 2,37-39,41,58,128
+tests/main/services/analysis.test.ts
+  s_d6fd7d35d62f46::t_a0cc7915be10c9 1,3,8,158-160,178-185,187-189,193-196,203-211,417
+  s_d6fd7d35d62f46::t_bdffa2b48affb0 161-176,190-192,197-202
+  s_d6fd7d35d62f46::t_5db0ce6b3278c6 177,186
+src/main/services/analysis/index.ts
+  s_d6fd7d35d62f46::t_974cae347d94d3 354-356
+src/main/util/ava.ts
+  s_d6fd7d35d62f46::t_9d557e86e90771 264-265
+  s_d6fd7d35d62f46::t_e683ee5782fce1 266-267
+src/shared/analysis-trace.ts
+  s_d6fd7d35d62f46::t_974cae347d94d3 61-62,64
+  s_d6fd7d35d62f46::t_9d557e86e90771 63,65-70,73
+src/main/ai/tools.ts
+  s_d6fd7d35d62f46::t_974cae347d94d3 7,116,118-122,124,126
+  s_d6fd7d35d62f46::t_31e0464f1d1f42 123,125,127-128
+  s_d6fd7d35d62f46::t_aa36ded4b2755e 8,37-38,86-87,89-98,102-107,110,114-115,117,129-136,139,146,155-162,165-166
+  s_d6fd7d35d62f46::t_bdffa2b48affb0 108-109,142-145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "2f02689e361ab96801f7e4e1eefc45c649e477f2",
+  "prompts": {},
+  "sessions": {
+    "s_d6fd7d35d62f46": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a607-32c4-75b2-9c07-b7806c703e02",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1d73165f34eb94": 3,
+    "t_29f2277436b3a2": 3,
+    "t_31e0464f1d1f42": 2,
+    "t_390f3ccaedd9c8": 1,
+    "t_5db0ce6b3278c6": 2,
+    "t_7d74f4ba1a7cce": 1,
+    "t_8355a9b83c70e3": 2,
+    "t_974cae347d94d3": 2,
+    "t_9d557e86e90771": 2,
+    "t_a0cc7915be10c9": 2,
+    "t_aa36ded4b2755e": 2,
+    "t_ac38b7c9738062": 1,
+    "t_b50cfe5813e23b": 1,
+    "t_bdffa2b48affb0": 2,
+    "t_c2593d45873114": 2
+  }
+}
