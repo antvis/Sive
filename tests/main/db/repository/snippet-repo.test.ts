@@ -49,6 +49,7 @@ describe('SnippetRepo', () => {
     const client = testDb.database.connection.$client;
     client.exec(`
       ALTER TABLE snippets DROP COLUMN theme_id;
+      DROP TABLE conversation_summaries;
       DROP TABLE messages;
       DROP TABLE conversations;
     `);
@@ -56,7 +57,7 @@ describe('SnippetRepo', () => {
 
     const upgraded = await DBConnection.connect(dirname(client.name));
     try {
-      expect(upgraded.connection.$client.pragma('user_version', { simple: true })).toBe(4);
+      expect(upgraded.connection.$client.pragma('user_version', { simple: true })).toBe(5);
       expect(new SnippetRepo(upgraded).get(input.id)).toMatchObject({
         ...input,
         themeId: null,

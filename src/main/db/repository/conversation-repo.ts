@@ -1,6 +1,6 @@
 import { and, desc, eq, isNotNull, isNull } from 'drizzle-orm';
-import { conversations } from '../schema';
-import type { ConversationInsert, ConversationUpdate } from '../schema';
+import { conversations, conversationSummaries } from '../schema';
+import type { ConversationInsert, ConversationSummary, ConversationUpdate } from '../schema';
 import type { DBConnection } from './db-connection';
 
 export class ConversationRepo {
@@ -16,6 +16,22 @@ export class ConversationRepo {
       .from(conversations)
       .where(and(eq(conversations.id, id), isNull(conversations.deletedAt)))
       .get();
+  }
+
+  getSummary(conversationId: string) {
+    return this.db
+      .select()
+      .from(conversationSummaries)
+      .where(eq(conversationSummaries.conversationId, conversationId))
+      .get();
+  }
+
+  saveSummary({ conversationId, ...data }: ConversationSummary) {
+    this.db
+      .insert(conversationSummaries)
+      .values({ conversationId, ...data })
+      .onConflictDoUpdate({ target: conversationSummaries.conversationId, set: data })
+      .run();
   }
 
   list() {
