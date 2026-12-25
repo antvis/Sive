@@ -3,12 +3,14 @@ import { initializeWorkspace } from './0001-initialize-workspace';
 import { addSnippetThemeId } from './0002-add-snippet-theme-id';
 import { allowMultipleChartSnippets } from './0003-allow-multiple-chart-snippets';
 import { detachConversationDatasets } from './0004-detach-conversation-datasets';
+import { addConversationSummaries } from './0005-add-conversation-summaries';
 
 const migrations = [
   initializeWorkspace,
   addSnippetThemeId,
   allowMultipleChartSnippets,
   detachConversationDatasets,
+  addConversationSummaries,
 ];
 
 export function migrateDatabase(client: SQLite.Database) {
