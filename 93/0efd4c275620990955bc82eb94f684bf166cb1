@@ -1,0 +1,122 @@
+tests/main/services/analysis.test.ts
+  s_daca66b61ccc3a::t_42a50cadb6efdc 132,583,586-588,590-591,593
+  s_daca66b61ccc3a::t_8c6f34e15f0a55 315,321,323,325-326,328-332
+  s_daca66b61ccc3a::t_984324f71fc157 124,136,204-205,208-210,212,235-236
+  s_daca66b61ccc3a::t_527ebd87ed6ef9 197,199-202,206-207,213-218,221-223,230-234,238-239,258-259
+  s_daca66b61ccc3a::t_79e5c996699637 133
+  s_daca66b61ccc3a::t_0764bc27b706b8 224-226,228-229
+  s_daca66b61ccc3a::t_0d64da5830a521 115-117
+  s_22781fa5b37f20::t_55e44628e92256 280-286,291,293
+  s_daca66b61ccc3a::t_bbb081fb9ffdcb 211
+  s_daca66b61ccc3a::t_4336dc7225c954 354-355,363,365-367,369-370
+  s_daca66b61ccc3a::t_0114c05639bea3 356,386
+  s_daca66b61ccc3a::t_eb52b2d27f2117 364
+  s_daca66b61ccc3a::t_6a9a7e27ae9c12 46,310,371-373
+  s_daca66b61ccc3a::t_96da52793535fb 376-379,546-548
+  s_daca66b61ccc3a::t_f7b7a1b2584688 165-180,198,219-220,227,237,260-261,287-290,304,311-312,314,316-318,320,322,324,327,336,539
+  s_daca66b61ccc3a::t_43b38f50b6f083 395-398,400-404
+  s_22781fa5b37f20::t_37b10f01027796 405-406
+  s_daca66b61ccc3a::t_7c44b8040a729e 602
+  s_daca66b61ccc3a::t_8abb4361a54a90 1,12,184,195-196,333-335,337-342,344-353,375,380-383,538,540-545,549-550,552-582,584,592,594-601
+  s_daca66b61ccc3a::t_a786df7ac0e325 181-183,186,203,240-257,319,343,368,399,551,585,589
+  s_22781fa5b37f20::t_cf962a5468e27b 9,263-279,292,294-297,307-309
+  s_daca66b61ccc3a::t_4162d25346fc43 185,187-194,262,298-303,305-306,313,357-362,374,384-385,387-394
+src/main/db/migrations/0005-add-conversation-summaries.ts
+  s_daca66b61ccc3a::t_6e642b387780cc 1-13
+src/main/db/schema/conversations.ts
+  s_daca66b61ccc3a::t_6e642b387780cc 1-2,29-30,34-35,39-47
+  s_daca66b61ccc3a::t_96da52793535fb 31-33,36-38
+tests/main/db/repository/snippet-repo.test.ts
+  s_daca66b61ccc3a::t_8abb4361a54a90 52
+  s_daca66b61ccc3a::t_6e642b387780cc 60
+src/main/ai/agent.ts
+  s_daca66b61ccc3a::t_38a207d91f1056 81-82,89,129
+  s_daca66b61ccc3a::t_c964abc4db1d39 11,26
+  s_daca66b61ccc3a::t_090210c26415c6 78
+  s_daca66b61ccc3a::t_16981d2610407a 83
+  s_daca66b61ccc3a::t_743b387f60ae91 91
+  s_22781fa5b37f20::t_31946072a91e5e 10,88,90,92
+  s_daca66b61ccc3a::t_304afa1aa197d9 80
+src/main/ai/history.ts
+  s_daca66b61ccc3a::t_1e6c83f2320004 3,28-31,36-38,41,55-57,66,71-72,76-77,82,84-86,90,106,133,138,159,161,168
+  s_daca66b61ccc3a::t_16981d2610407a 32-35,123-124
+  s_daca66b61ccc3a::t_02c9f523fc4d28 134-135,139,156
+  s_22781fa5b37f20::t_b1a06e245e359d 153-155
+  s_daca66b61ccc3a::t_d1f8514259bb57 48,50,95,101,105
+  s_daca66b61ccc3a::t_8657c256ea951e 59,96-100,102-104
+  s_daca66b61ccc3a::t_0a452ebe40a797 60-62
+  s_daca66b61ccc3a::t_dd8a40e0b116b3 8-14,20,78,80-81,83,87-89,91-94,107,110,116,122,128,130-132,136-137,152,157,160,162-163,165-166
+  s_22781fa5b37f20::t_31946072a91e5e 4-7,19,39-40,43-46,51-54,58,63-65,67,140,147-148,169-170
+  s_daca66b61ccc3a::t_f2ff88aec34e83 24-25,47
+  s_daca66b61ccc3a::t_96da52793535fb 69-70,73-75
+  s_daca66b61ccc3a::t_43b38f50b6f083 141-145
+  s_daca66b61ccc3a::t_a786df7ac0e325 15-18,22,117
+  s_daca66b61ccc3a::t_743b387f60ae91 158,167
+  s_daca66b61ccc3a::t_c499b5be681126 1-2,21,23,26-27,42,49,68,79,108-109,111-115,118-121,125-127,129,146,149-151,164
+src/main/ai/model.ts
+  s_daca66b61ccc3a::t_090210c26415c6 28
+  s_daca66b61ccc3a::t_0da88680ce6743 13
+  s_22781fa5b37f20::t_31946072a91e5e 7,10-12,14,19-20,22,27,29
+src/main/services/analysis/index.ts
+  s_daca66b61ccc3a::t_c964abc4db1d39 24,315-323,325,355
+tests/main/db/migrations.test.ts
+  s_daca66b61ccc3a::t_96da52793535fb 72-74
+  s_daca66b61ccc3a::t_6e642b387780cc 22,26,28,40-41
+src/main/db/repository/conversation-repo.ts
+  s_daca66b61ccc3a::t_6e642b387780cc 2-3,21,27-29,35
+  s_daca66b61ccc3a::t_96da52793535fb 22-26,30-34
+  s_daca66b61ccc3a::t_ba8bc65d9f0910 36
+src/main/db/migrations/index.ts
+  s_daca66b61ccc3a::t_6e642b387780cc 6,13
+src/main/db/schema/index.ts
+  s_daca66b61ccc3a::t_96da52793535fb 21-26
+  s_daca66b61ccc3a::t_6e642b387780cc 19
+src/main/services/analysis/context.ts
+  s_daca66b61ccc3a::t_96da52793535fb 55-58
+  s_daca66b61ccc3a::t_0a452ebe40a797 45-46
+  s_daca66b61ccc3a::t_c964abc4db1d39 5-6,8-9,11-16,54,59,71-77
+  s_daca66b61ccc3a::t_38a207d91f1056 53,61-62,69-70,79,110
+  s_daca66b61ccc3a::t_d1f8514259bb57 41,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "930efd4c275620990955bc82eb94f684bf166cb1",
+  "prompts": {},
+  "sessions": {
+    "s_22781fa5b37f20": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ab11-5b55-7443-9ec4-6a0778562101",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    },
+    "s_daca66b61ccc3a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2abc0-d182-7cb3-9fc5-3d2ab8ecda32",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0764bc27b706b8": 17,
+    "t_0a452ebe40a797": 21,
+    "t_16981d2610407a": 23,
+    "t_1e6c83f2320004": 23,
+    "t_304afa1aa197d9": 23,
+    "t_38a207d91f1056": 23,
+    "t_42a50cadb6efdc": 17,
+    "t_44af4641800da1": 17,
+    "t_527ebd87ed6ef9": 17,
+    "t_6a9a7e27ae9c12": 23,
+    "t_8ca72cb69818d3": 19,
+    "t_984324f71fc157": 21,
+    "t_a786df7ac0e325": 24,
+    "t_bbb081fb9ffdcb": 21,
+    "t_d1f8514259bb57": 17,
+    "t_f7b7a1b2584688": 23
+  }
+}
