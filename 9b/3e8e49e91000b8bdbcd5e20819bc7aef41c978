@@ -1,0 +1,45 @@
+tests/main/services/analysis.test.ts
+  s_22781fa5b37f20::t_2ec606e55e2648 215,249
+  s_22781fa5b37f20::t_6a1963494f3db9 39,46-49,162-164,166,168-170,177-179,185-191,219,234,248,255-259
+  s_22781fa5b37f20::t_f96015d3c69b58 1,214,228,231,247
+  s_22781fa5b37f20::t_77c6518c439d60 165,167,171-176,180-184,192-193
+  s_22781fa5b37f20::t_b471c1e44a25d9 250-254
+src/main/services/analysis/index.ts
+  s_22781fa5b37f20::t_04f37d4d3c0db9 315
+src/main/ai/agent.ts
+  s_22781fa5b37f20::t_04f37d4d3c0db9 2,25,127-130
+src/shared/analysis-trace.ts
+  s_22781fa5b37f20::t_04f37d4d3c0db9 2
+src/main/ai/tools.ts
+  s_22781fa5b37f20::t_04f37d4d3c0db9 5,7-8,38-41,150,153,167,190,203-204
+  s_22781fa5b37f20::t_b471c1e44a25d9 43-48,199-202
+src/main/services/analysis/context.ts
+  s_22781fa5b37f20::t_04f37d4d3c0db9 2,9,11,21-24,38-42,64,95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "9b3e8e49e91000b8bdbcd5e20819bc7aef41c978",
+  "prompts": {},
+  "sessions": {
+    "s_22781fa5b37f20": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ab11-5b55-7443-9ec4-6a0778562101",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_04f37d4d3c0db9": 5,
+    "t_2ec606e55e2648": 5,
+    "t_6a1963494f3db9": 5,
+    "t_77c6518c439d60": 1,
+    "t_b471c1e44a25d9": 5,
+    "t_bf2bf3b0c32993": 1,
+    "t_e38eb958602842": 1,
+    "t_ecb689c96a1647": 1,
+    "t_f96015d3c69b58": 5
+  }
+}
