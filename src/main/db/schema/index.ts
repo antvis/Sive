@@ -16,9 +16,14 @@ export type {
   SupabaseOAuthCredentials,
 } from './datasets';
 
-export { conversations } from './conversations';
+export { conversations, conversationSummaries } from './conversations';
 
-export type { ConversationInsert, ConversationRow, ConversationUpdate } from './conversations';
+export type {
+  ConversationInsert,
+  ConversationRow,
+  ConversationUpdate,
+  ConversationSummary,
+} from './conversations';
 
 export { messages } from './messages';
 

@@ -1,3 +1,4 @@
+import { dirname } from 'node:path';
 import { AVA } from '@antv/ava';
 import { convertToModelMessages, type UIMessageChunk } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
@@ -5,8 +6,10 @@ import { ipcMain, type IpcMainInvokeEvent } from 'electron';
 import { expect, it, vi } from 'vitest';
 import { createAnalysisAgent, type AnalysisAgent } from '../../../src/main/ai';
 import { generateConversationTitle } from '../../../src/main/ai/completions';
+import { createHistoryBudget } from '../../../src/main/ai/history';
 import { createTools } from '../../../src/main/ai/tools';
 import { createRepositories } from '../../../src/main/db/repository';
+import { DBConnection } from '../../../src/main/db/repository/db-connection';
 import { registerIpc } from '../../../src/main/ipc';
 import type { Services } from '../../../src/main/services';
 import { AnalysisService } from '../../../src/main/services/analysis';
@@ -40,7 +43,7 @@ function followUp(history: ChatMessage[], ...ids: string[]) {
   return buildModelContext(
     [...history, question(...ids)],
     ids.map((id) => ({ id, name: `${id}.csv` })),
-  );
+  ).messages;
 }
 
 it('keeps the full thread but reuses tools only in the uninterrupted ordered selection', async () => {
@@ -109,14 +112,16 @@ it('hands off analysis intent across source edits without replaying rows or tool
           state: 'output-available',
           toolCallId: 'old-result',
           input: {},
-          output: { result: { query: '按国家取幸福指数前十', data: ['private-row'] } },
+          output: {
+            result: { query: `按国家取幸福指数前十${'说明'.repeat(500)}仅限亚洲`, data: ['private-row'] },
+          },
         },
         {
           type: 'tool-visualize',
           state: 'output-available',
           toolCallId: 'old-chart',
           input: {},
-          output: { title: '年度趋势', spec: { type: 'line' } },
+          output: { title: '年度趋势', spec: { type: 'line', data: ['private-chart-row'] } },
         },
       ],
     },
@@ -124,9 +129,11 @@ it('hands off analysis intent across source edits without replaying rows or tool
   const messages = await convertToModelMessages(followUp(history, '2015', '2016', '2017'));
   const context = JSON.stringify(messages);
   expect(context).toContain('按国家取幸福指数前十');
+  expect(context).toContain('说明'.repeat(500));
+  expect(context).toContain('仅限亚洲');
   expect(context).toContain('年度趋势 / line');
   expect(context).toContain('C: 2017.csv');
-  expect(context).not.toMatch(/private-row|old-result|old-chart/);
+  expect(context).not.toMatch(/private-row|private-chart-row|old-result|old-chart/);
   expect(messages.at(-1)?.content).toEqual([{ type: 'text', text: '继续' }]);
   const reduced = JSON.stringify(followUp(history, '2016', '2017'));
   expect(reduced).toContain('已移除');
@@ -153,6 +160,248 @@ it('hands off analysis intent across source edits without replaying rows or tool
   expect(JSON.stringify(followUp(retry, '2017', '2018'))).not.toContain('幸福指数');
   expect(JSON.stringify(followUp(history, '2018'))).not.toContain('幸福指数');
   expect(JSON.stringify(followUp([...history, question()], '2015'))).not.toContain('幸福指数');
+});
+
+it('resumes at the first uncovered question only within the same uninterrupted dataset scope', () => {
+  const thread = [question('sales'), { ...question('sales'), id: 'next' }];
+  const sources = [{ id: 'sales', name: 'sales.csv', updatedAt: 'v1' }];
+  const save = vi.fn();
+  const memory = { summary: 'Sales', partial: false };
+  buildModelContext(thread, sources, undefined, save).memory.onSummary?.(memory, 1);
+  const saved = save.mock.calls[0][0];
+  const resumed = buildModelContext(thread, sources, saved);
+  expect(resumed.messages.map((message) => message.id)).toEqual(['next-context', 'next']);
+  expect(resumed.memory.previous).toEqual(memory);
+  const edited = [{ ...sources[0], updatedAt: 'v2' }];
+  expect(buildModelContext(thread, edited, saved).memory.previous).toBeUndefined();
+  const switched = [...thread, question('other'), { ...question('sales'), id: 'back' }];
+  expect(buildModelContext(switched, sources, saved).memory.previous).toBeUndefined();
+});
+
+const oversizedAnswer = 'x'.repeat(64 * 1024);
+
+function summaryModel(text = 'Compare past sales using the corrected scope.') {
+  return new MockLanguageModelV4({
+    doGenerate: {
+      content: [{ type: 'text', text }],
+      finishReason: { unified: 'stop', raw: 'stop' },
+      usage: {
+        inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 },
+        outputTokens: { total: 5, text: 5, reasoning: 0 },
+      },
+      warnings: [],
+    },
+  });
+}
+
+it('counts the full active result against the history budget without clipping its rows', async () => {
+  const model = summaryModel();
+  const budget = createHistoryBudget(true, model);
+  type Prompt = Parameters<typeof budget>[0]['prompt'];
+
+  const user = (text: string): Prompt[number] => ({ role: 'user', content: [{ type: 'text', text }] });
+  const answer = 'a'.repeat(30 * 1024) + 'corrected scope' + 'b'.repeat(30 * 1024);
+  const chart = { toolCallId: 'chart', toolName: 'visualize' };
+  const spec = { type: 'line', axisYTitle: 'Revenue', data: ['private-chart-row'] };
+  const prompt: Prompt = [
+    user('earlier question'),
+    { role: 'assistant', content: [{ type: 'tool-call', ...chart, input: { analysisId: 'prior' } }] },
+    {
+      role: 'tool',
+      content: [{ type: 'tool-result', ...chart, output: { type: 'json', value: { title: 'Sales', spec } } }],
+    },
+    { role: 'assistant', content: [{ type: 'text', text: answer }] },
+    user('mapping'),
+    user('sales'),
+  ];
+  expect(await budget({ prompt })).toBe(prompt);
+  expect(model.doGenerateCalls).toHaveLength(0);
+  const data = Array.from({ length: 20 }, (_, i) => ({ i, value: 'x'.repeat(800) }));
+  const result = { data, query: 'sales', text: 'Sales figures', schema: [] };
+  const call = { toolCallId: 'sales', toolName: 'analyze' };
+  const active: Prompt = [
+    { role: 'assistant', content: [{ type: 'tool-call', ...call, input: { query: 'sales' } }] },
+    {
+      role: 'tool',
+      content: [
+        { type: 'tool-result', ...call, output: { type: 'json', value: { analysisId: 'sales', result } } },
+      ],
+    },
+  ];
+  const output = await budget({ prompt: [...prompt, ...active] });
+  expect(model.doGenerateCalls).toHaveLength(1);
+  const request = JSON.stringify(model.doGenerateCalls[0].prompt);
+  expect(request).toContain(answer);
+  expect(request).toContain('Revenue');
+  expect(request).not.toContain('private-chart-row');
+  expect(request).not.toContain(data[0].value);
+  expect(output.slice(-2)).toEqual(active);
+  expect(JSON.stringify(output)).not.toContain(answer);
+});
+
+it('checks the 8 KiB summary limit including UTF-8 message framing before advancing', async () => {
+  const onSummary = vi.fn();
+  const prompt: Parameters<ReturnType<typeof createHistoryBudget>>[0]['prompt'] = [
+    { role: 'user', content: [{ type: 'text', text: 'sales' }] },
+    { role: 'assistant', content: [{ type: 'text', text: oversizedAnswer }] },
+    { role: 'user', content: [{ type: 'text', text: 'compare' }] },
+  ];
+  const summary = '中'.repeat(1200);
+  const budget = createHistoryBudget(false, summaryModel(summary), { onSummary });
+  await budget({ prompt });
+  expect(onSummary).toHaveBeenCalledWith({ summary, partial: false }, 1);
+
+  // 8190 bytes before the message wrapper.
+  const overLimit = createHistoryBudget(false, summaryModel('中'.repeat(2730)), { onSummary });
+  expect(await overLimit({ prompt })).toBe(prompt);
+  expect(onSummary).toHaveBeenCalledTimes(1);
+});
+
+it('summarizes past tool results once without replaying covered messages', async () => {
+  const model = summaryModel();
+  const budget = createHistoryBudget(true, model);
+  type Prompt = Parameters<typeof budget>[0]['prompt'];
+
+  const user = (text: string): Prompt[number] => ({ role: 'user', content: [{ type: 'text', text }] });
+  const system = { role: 'system', content: 'instructions' } as const;
+  const active = [user('source mapping'), user('current question')];
+  const prompt: Prompt = [system];
+  for (let i = 0; i < 40; i++) {
+    const toolCallId = `call-${i}`;
+    const query = `Sales ${i}`;
+    prompt.push(
+      user(query),
+      {
+        role: 'assistant',
+        content: [{ type: 'tool-call', toolCallId, toolName: 'analyze', input: { query } }],
+      },
+      {
+        role: 'tool',
+        content: [
+          {
+            type: 'tool-result',
+            toolName: 'analyze',
+            toolCallId,
+            output: {
+              type: 'json',
+              value: {
+                analysisId: toolCallId,
+                result: { query, text: 'sales conclusion', data: ['x'.repeat(2000)], schema: [] },
+              },
+            },
+          },
+        ],
+      },
+    );
+  }
+  prompt.push(...active);
+  const first = await budget({ prompt });
+  expect(model.doGenerateCalls).toHaveLength(1);
+  const input = JSON.stringify(model.doGenerateCalls[0].prompt);
+  expect(input).toContain('current question');
+  expect(input).toContain('Sales 0');
+  expect(input).toContain('Sales 39');
+  expect(input).toContain('sales conclusion');
+  expect(input).not.toMatch(/call-0|xxxxxxxx|source mapping/);
+  expect(JSON.stringify(first)).toContain('Compare past sales using the corrected scope.');
+  expect(first[0]).toBe(system);
+  expect(first.slice(-2)).toEqual(active);
+  expect(JSON.stringify(first)).toContain('历史摘要');
+  expect(first).toHaveLength(4);
+  const step = { role: 'assistant' as const, content: [{ type: 'text' as const, text: 'more' }] };
+  expect(await budget({ prompt: [...prompt, step] })).toEqual([...first, step]);
+  expect(model.doGenerateCalls).toHaveLength(1);
+});
+
+it('marks incomplete context when only part of a single large turn can be summarized', async () => {
+  const model = summaryModel();
+  const budget = createHistoryBudget(false, model);
+  const longAnswer = Array.from({ length: 40 }, () => ({ type: 'text' as const, text: 'x'.repeat(2000) }));
+  const chat = await budget({
+    prompt: [
+      { role: 'user', content: [{ type: 'text', text: 'original scope' }] },
+      { role: 'assistant', content: [...longAnswer, { type: 'text', text: 'scope corrected' }] },
+      { role: 'user', content: [{ type: 'text', text: 'compare again' }] },
+    ],
+  });
+  const request = JSON.stringify(model.doGenerateCalls[0].prompt);
+  expect(request).toContain('original scope');
+  expect(request).toContain('scope corrected');
+  expect(request).toContain('compare again');
+  expect(JSON.stringify(chat)).toContain('Compare past sales using the corrected scope.');
+  expect(JSON.stringify(chat)).toContain('部分历史已省略');
+});
+
+it('advances only through the contiguous prefix that fits the summary request', async () => {
+  const model = summaryModel();
+  const onSummary = vi.fn();
+  const budget = createHistoryBudget(false, model, { onSummary });
+  const prompt: Parameters<typeof budget>[0]['prompt'] = [];
+  for (let i = 0; i < 10; i++) {
+    prompt.push(
+      { role: 'user', content: [{ type: 'text', text: `turn-${i}` }] },
+      { role: 'assistant', content: [{ type: 'text', text: '中'.repeat(2400) }] },
+    );
+  }
+  prompt.push({ role: 'user', content: [{ type: 'text', text: 'next' }] });
+  const output = await budget({ prompt });
+  const covered = onSummary.mock.calls[0][1];
+  expect(covered).toBeGreaterThan(0);
+  expect(covered).toBeLessThan(10);
+  expect(JSON.stringify(model.doGenerateCalls[0].prompt)).toContain('turn-0');
+  expect(JSON.stringify(model.doGenerateCalls[0].prompt)).not.toContain(`turn-${covered}`);
+  expect(output.slice(1)).toEqual(prompt.slice(covered * 2));
+});
+
+it('passes the original prompt through after a failed summary without retrying', async () => {
+  const model = new MockLanguageModelV4({
+    doGenerate: async () => {
+      throw new Error('Offline');
+    },
+  });
+  const budget = createHistoryBudget(true, model);
+  type Prompt = Parameters<typeof budget>[0]['prompt'];
+
+  const user = (text: string): Prompt[number] => ({ role: 'user', content: [{ type: 'text', text }] });
+  const history: Prompt = [
+    user('说明'.repeat(250) + '只统计华东'),
+    { role: 'assistant', content: [{ type: 'text', text: oversizedAnswer }] },
+  ];
+  const active: Prompt = [user('mapping'), user('继续比较')];
+  const delta = [...history, ...active];
+  expect(await budget({ prompt: delta })).toBe(delta);
+  expect(await budget({ prompt: delta })).toBe(delta);
+  expect(model.doGenerateCalls).toHaveLength(1);
+  const onSummary = vi.fn();
+  const retry = createHistoryBudget(true, model, {
+    previous: { summary: 'existing', partial: false },
+    onSummary,
+  });
+  const output = await retry({ prompt: delta });
+  expect(JSON.stringify(output[0])).toContain('existing');
+  expect(output.slice(1)).toEqual(delta);
+  expect(onSummary).not.toHaveBeenCalled();
+});
+
+it('propagates cancellation during summary generation', async () => {
+  const controller = new AbortController();
+  const model = new MockLanguageModelV4({
+    doGenerate: async ({ abortSignal }) => {
+      controller.abort(new Error('cancelled'));
+      throw abortSignal?.reason;
+    },
+  });
+  const budget = createHistoryBudget(false, model);
+  await expect(
+    budget({
+      prompt: [
+        { role: 'user', content: [{ type: 'text', text: 'earlier question' }] },
+        { role: 'assistant', content: [{ type: 'text', text: oversizedAnswer }] },
+        { role: 'user', content: [{ type: 'text', text: 'follow up' }] },
+      ],
+      abortSignal: controller.signal,
+    }),
+  ).rejects.toThrow('cancelled');
 });
 
 it('retries incomplete preparation and reuses only a fully prepared dataset', async () => {
@@ -285,6 +534,71 @@ async function conversationFixture(
   };
   return { db, repos, conversation, invoke, ask, create, dispose };
 }
+
+it('persists and advances a summary only on completed replies, without replacing original messages', async () => {
+  const model = summaryModel();
+  const prompts: string[] = [];
+  const { db, repos, ask, conversation } = await conversationFixture(async ({ messages, memory, onEnd }) => {
+    const id = messages.at(-1)!.id;
+    const budget = createHistoryBudget(false, model, memory);
+    const prompt: Parameters<typeof budget>[0]['prompt'] = messages.map((message) => ({
+      role: message.role === 'user' ? 'user' : 'assistant',
+      content: message.parts
+        .filter((part) => part.type === 'text')
+        .map(({ text }) => ({ type: 'text', text })),
+    }));
+    prompts.push(JSON.stringify(await budget({ prompt })));
+    const text = `answer-${id}` + (id === 'first' || id === 'third' ? oversizedAnswer : '');
+    await onEnd({
+      messages: [],
+      isContinuation: false,
+      isAborted: id === 'cancelled',
+      outcome: { status: 'completed' },
+      responseMessage: { id: `reply-${id}`, role: 'assistant', parts: [{ type: 'text', text }] },
+    });
+  });
+  try {
+    await ask('chat', 'first');
+    expect(repos.conversations.getSummary('chat')).toBeUndefined();
+    await ask('chat', 'second');
+    const saved = repos.conversations.getSummary('chat');
+    expect(saved).toMatchObject({ resumeMessageId: 'second', partial: false });
+    const reopened = await DBConnection.connect(dirname(db.database.connection.$client.name));
+    try {
+      expect(createRepositories(reopened).conversations.getSummary('chat')).toEqual(saved);
+    } finally {
+      reopened.close();
+    }
+    await ask('chat', 'third');
+    expect(model.doGenerateCalls).toHaveLength(1);
+    expect(prompts[2]).toContain(saved!.summary);
+    expect(prompts[2]).toContain('answer-second');
+    expect(prompts[2]).not.toContain('answer-first');
+    await ask('chat', 'cancelled');
+    expect(repos.conversations.getSummary('chat')).toEqual(saved);
+    await ask('chat', 'fourth');
+    const merge = JSON.stringify(model.doGenerateCalls.at(-1)?.prompt);
+    expect(merge).toContain(saved!.summary);
+    expect(merge).toContain('answer-second');
+    expect(merge).not.toContain('answer-third');
+    expect(merge).not.toContain('answer-first');
+    expect(prompts.at(-1)).toContain('answer-third' + oversizedAnswer);
+    expect(repos.conversations.getSummary('chat')?.resumeMessageId).toBe('third');
+    await ask('chat', 'fifth');
+    const next = JSON.stringify(model.doGenerateCalls.at(-1)?.prompt);
+    expect(next).toContain('answer-third' + oversizedAnswer);
+    expect(next).not.toContain('answer-second');
+    expect(repos.conversations.getSummary('chat')?.resumeMessageId).toBe('cancelled');
+    const originals = repos.messages.listByConversationId('chat');
+    expect(originals).toHaveLength(11);
+    expect(JSON.stringify(originals)).not.toContain(saved!.summary);
+    conversation.archive('chat');
+    conversation.purge(['chat']);
+    expect(repos.conversations.getSummary('chat')).toBeUndefined();
+  } finally {
+    db.close();
+  }
+});
 
 it('evicts only archived agents and recreates them on the next turn after restore', async () => {
   const { db, invoke, ask, create, dispose } = await conversationFixture();

@@ -21,6 +21,7 @@ import type { DBConnection } from '../../db/repository/db-connection';
 import { errorText, required } from '../../util';
 import type { ModelConfig } from '../model';
 import type { DatasetRow } from '../../db/schema/datasets';
+import type { ConversationSummary } from '../../db/schema';
 import { checkLocalFile, localFilePath } from '../../util/localFile';
 import log from '../../util/log';
 import { errorDetails } from '../../util/log';
@@ -311,8 +312,17 @@ export class AnalysisService {
       }
       controller.signal.throwIfAborted();
       const createdAt = new Date().toISOString();
+      let pendingSummary: ConversationSummary | undefined;
+      const context = buildModelContext(
+        this.getMessages(conversationId),
+        datasets,
+        this.repositories.conversations.getSummary(conversationId),
+        (summary) => {
+          pendingSummary = { conversationId, ...summary };
+        },
+      );
       const stream = await agent.stream({
-        messages: buildModelContext(this.getMessages(conversationId), datasets),
+        ...context,
         disabledMcpTools: datasets[0]?.extras?.disabledMcpTools,
         createdAt,
         agent: agentConfig,
@@ -342,6 +352,7 @@ export class AnalysisService {
                 createdAt,
                 updatedAt: new Date().toISOString(),
               });
+              if (completed && pendingSummary) this.repositories.conversations.saveSummary(pendingSummary);
               this.repositories.conversations.update(conversationId, { updatedAt: new Date().toISOString() });
             });
           }
