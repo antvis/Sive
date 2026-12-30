@@ -1,0 +1,64 @@
+src/renderer/components/SnippetCard/ShareDialog.tsx
+  s_80156b3ece64c3::t_292e648964b12f 126
+  s_80156b3ece64c3::t_6be2f4fc3f1dde 41,74-77,93,119-125,127-129
+src/renderer/pages/snippets/index.tsx
+  s_80156b3ece64c3::t_78ef884fc07593 41-50,78-85,113-130
+  s_80156b3ece64c3::t_017d386f764c4a 2,6-8,17,20-24,30-40,131-162,167,173,183-187
+src/renderer/pages/snippets/RunDialog.tsx
+  s_80156b3ece64c3::t_78ef884fc07593 25-226,273
+  s_80156b3ece64c3::t_5cd3f529a069b4 1-24,227-272,274
+src/main/db/schema/snippets.ts
+  s_80156b3ece64c3::t_4a01d5994a598e 2,19
+src/main/ipc/index.ts
+  s_80156b3ece64c3::t_8b45bda85f1c71 21,301-312
+src/main/services/snippet/index.ts
+  s_80156b3ece64c3::t_476d97b030f44b 2-6,14-15,25-179
+src/main/services/sql-collection/index.ts
+  s_80156b3ece64c3::t_22ebf32ff1c9c5 4-5,37,39
+src/main/util/query.ts
+  s_80156b3ece64c3::t_bfe44b18367e39 1-48
+src/preload/index.ts
+  s_80156b3ece64c3::t_6dcf254f72bc5a 82-83
+src/renderer/App.tsx
+  s_80156b3ece64c3::t_11b9022f3cc457 158
+src/renderer/pages/analysis/SqlCollectionResults.tsx
+  s_80156b3ece64c3::t_0b5a717113d2e0 10,16-17,22-23,27-32,38
+src/renderer/utils/table.ts
+  s_80156b3ece64c3::t_2a63aae9527dc2 3
+src/shared/advisor.ts
+  s_80156b3ece64c3::t_2c670468ded149 4,181
+src/shared/api.ts
+  s_80156b3ece64c3::t_b3fb3f99fc8205 13,262-263
+src/shared/i18n/en-US.ts
+  s_80156b3ece64c3::t_05a9fb832aecca 923-942
+src/shared/i18n/zh-CN.ts
+  s_80156b3ece64c3::t_60e4dc9bb3e28c 889-908
+src/shared/schema.ts
+  s_80156b3ece64c3::t_c98a6f40c85a3a 3,54
+src/shared/snippet-run.ts
+  s_80156b3ece64c3::t_28437278f0b936 1-45
+tests/main/services/snippet/index.test.ts
+  s_80156b3ece64c3::t_5f18235eff7885 1-2,11-18,38-44,109-177,181-185
+tests/renderer/advisor/index.test.ts
+  s_80156b3ece64c3::t_72c93529264ba9 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "d045f118b3647cc2108d4ab988921d1826d0dd26",
+  "prompts": {},
+  "sessions": {
+    "s_80156b3ece64c3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c5fb-f947-7a51-abeb-950f657a73af",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_292e648964b12f": 2,
+    "t_78ef884fc07593": 2
+  }
+}
