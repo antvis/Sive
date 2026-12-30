@@ -1,0 +1,22 @@
+src/renderer/pages/snippets/RunDialog.tsx
+  s_80156b3ece64c3::t_166379c640053f 107-108,112-113,119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "7cd523b5a97a32336c31eb5df084db49e5b70a1e",
+  "prompts": {},
+  "sessions": {
+    "s_80156b3ece64c3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c5fb-f947-7a51-abeb-950f657a73af",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_166379c640053f": 4
+  }
+}
