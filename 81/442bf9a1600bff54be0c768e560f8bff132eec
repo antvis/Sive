@@ -1,0 +1,133 @@
+src/main/ipc/index.ts
+  s_4638d1aaea8820::t_e4569d43998aeb 10,229-230
+  s_80156b3ece64c3::t_f124f8055d9a9f 11
+src/renderer/components/chat/tools/analyze.tsx
+  s_4638d1aaea8820::t_8c1ffa02657b4a 30,304,424
+  s_4638d1aaea8820::t_a2cb4bc31308d4 259-264
+src/main/db/repository/sql-collection-repo.ts
+  s_4638d1aaea8820::t_c6b9ed63dd494c 1,32-33,39,47-48
+  s_4638d1aaea8820::t_e98e720e49456a 34-38,40-46
+  s_4638d1aaea8820::t_a2cb4bc31308d4 57-62
+  s_4638d1aaea8820::t_75743144943580 49-50
+src/shared/i18n/en-US.ts
+  s_4638d1aaea8820::t_a2cb4bc31308d4 2-3,18-21
+  s_4638d1aaea8820::t_a8b96d49f93384 4-17,22
+src/main/util/ava.ts
+  s_4638d1aaea8820::t_a2cb4bc31308d4 21-27,29-36,41-43,45,47-56,59-74
+  s_4638d1aaea8820::t_c6b9ed63dd494c 44
+  s_4638d1aaea8820::t_0253512b1c47a6 6-9,14-20,28,37-40,46,57-58,75-83
+src/renderer/pages/analysis/SqlCollectionPanel.tsx
+  s_4638d1aaea8820::t_8c1ffa02657b4a 18-20,53-55,93,98-100,137-139,156,285,403,412-413,434
+  s_4638d1aaea8820::t_c6b9ed63dd494c 175-177
+  s_4638d1aaea8820::t_a2cb4bc31308d4 212-217,269-272,404-411,414-428
+src/shared/schema.ts
+  s_80156b3ece64c3::t_f124f8055d9a9f 6
+  s_4638d1aaea8820::t_c96fb7a46d8402 5,10
+tests/main/db/migrations.test.ts
+  s_4638d1aaea8820::t_c96fb7a46d8402 22-23,27,41
+src/shared/api.ts
+  s_4638d1aaea8820::t_a2cb4bc31308d4 232-234
+  s_80156b3ece64c3::t_f124f8055d9a9f 6
+src/main/db/schema/sql-collections.ts
+  s_4638d1aaea8820::t_c96fb7a46d8402 15-16
+src/main/ai/agent.ts
+  s_4638d1aaea8820::t_0253512b1c47a6 133
+tests/main/db/repository/snippet-repo.test.ts
+  s_4638d1aaea8820::t_c96fb7a46d8402 60
+src/main/db/migrations/index.ts
+  s_80156b3ece64c3::t_f124f8055d9a9f 7,15
+src/renderer/pages/analysis/SemanticEditor.tsx
+  s_4638d1aaea8820::t_a2cb4bc31308d4 11-16,29-41,44-50,55-60,67-77,82-91,97-102,104-108,110-125,127-131,133-157,159,161-165,167-175
+  s_4638d1aaea8820::t_f17bd18fce0272 25,27,43,51,63,80
+  s_4638d1aaea8820::t_8c1ffa02657b4a 1-10,17-24,26,28,42,52-54,61-62,64-66,78-79,81,92-96,103,109,126,132,158,160,166,176-179
+src/main/services/dataset/index.ts
+  s_4638d1aaea8820::t_0253512b1c47a6 15,554-555
+src/shared/i18n/zh-CN.ts
+  s_4638d1aaea8820::t_a8b96d49f93384 4-21
+tests/main/services/analysis.test.ts
+  s_4638d1aaea8820::t_07e9b343258033 450,455-456,462
+  s_4638d1aaea8820::t_e98e720e49456a 454,457-459
+  s_4638d1aaea8820::t_a2cb4bc31308d4 411-421,436-447,449,451-452,461,466-468,491,509,511
+  s_4638d1aaea8820::t_2745bafbeb25d5 16-18,410,422-435,448,453,460,463-465,469-470,494,510,512,521
+src/shared/analysis-memory.ts
+  s_4638d1aaea8820::t_a2cb4bc31308d4 8-12,20-25
+  s_4638d1aaea8820::t_c96fb7a46d8402 1-2,4-7,26-28
+  s_4638d1aaea8820::t_c6b9ed63dd494c 3
+  s_4638d1aaea8820::t_e98e720e49456a 13-19
+src/main/util/verified-examples.ts
+  s_4638d1aaea8820::t_e98e720e49456a 13-14,17-20
+  s_4638d1aaea8820::t_c6b9ed63dd494c 4,8-10,16,21,23-29,31-32
+  s_4638d1aaea8820::t_0253512b1c47a6 1-3,11,33-38
+  s_4638d1aaea8820::t_a2cb4bc31308d4 5-7
+  s_4638d1aaea8820::t_07e9b343258033 12,15,22,30
+src/main/db/migrations/0006-analysis-memory.ts
+  s_4638d1aaea8820::t_c96fb7a46d8402 1-2,9-11
+  s_4638d1aaea8820::t_8bd9f76e0ce287 4-8
+  s_80156b3ece64c3::t_f124f8055d9a9f 3
+src/renderer/pages/analysis/DatasetPanel.tsx
+  s_4638d1aaea8820::t_8c1ffa02657b4a 8,15,287,310,533
+  s_4638d1aaea8820::t_a2cb4bc31308d4 518-528,530-532
+src/renderer/components/ExampleReferences.tsx
+  s_4638d1aaea8820::t_a2cb4bc31308d4 10-15
+  s_4638d1aaea8820::t_8c1ffa02657b4a 1-9,16-18
+src/main/ai/tools.ts
+  s_4638d1aaea8820::t_0253512b1c47a6 17-18,33,107,145
+  s_4638d1aaea8820::t_a2cb4bc31308d4 108-110,139-142,158-166
+src/main/services/analysis/index.ts
+  s_4638d1aaea8820::t_a2cb4bc31308d4 325-332,334
+  s_4638d1aaea8820::t_0253512b1c47a6 4,339
+  s_4638d1aaea8820::t_c6b9ed63dd494c 333
+src/renderer/components/chat/tools/semantic.tsx
+  s_4638d1aaea8820::t_a2cb4bc31308d4 15-18,27-35,41-63,65
+  s_4638d1aaea8820::t_a8b96d49f93384 7,19-20,40,64
+src/shared/sql-collection.ts
+  s_4638d1aaea8820::t_c96fb7a46d8402 32
+src/main/services/sql-collection/index.ts
+  s_80156b3ece64c3::t_f124f8055d9a9f 21
+  s_4638d1aaea8820::t_0253512b1c47a6 95,126-127
+  s_4638d1aaea8820::t_c6b9ed63dd494c 118-119
+  s_4638d1aaea8820::t_a2cb4bc31308d4 92-94,116-117
+  s_4638d1aaea8820::t_e98e720e49456a 88-91,120-125
+src/shared/analysis-trace.ts
+  s_4638d1aaea8820::t_0253512b1c47a6 4,73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "81442bf9a1600bff54be0c768e560f8bff132eec",
+  "prompts": {},
+  "sessions": {
+    "s_4638d1aaea8820": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c57f-4377-7971-b4b7-fba366cba232",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    },
+    "s_80156b3ece64c3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c5fb-f947-7a51-abeb-950f657a73af",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lxfu1 <954055752@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0253512b1c47a6": 2,
+    "t_07e9b343258033": 2,
+    "t_2745bafbeb25d5": 2,
+    "t_5f5992264fc2e5": 2,
+    "t_8bd9f76e0ce287": 2,
+    "t_8c1ffa02657b4a": 2,
+    "t_a2cb4bc31308d4": 2,
+    "t_a8b96d49f93384": 2,
+    "t_c6b9ed63dd494c": 2,
+    "t_c96fb7a46d8402": 2,
+    "t_e4569d43998aeb": 2,
+    "t_e98e720e49456a": 2,
+    "t_f124f8055d9a9f": 2,
+    "t_f17bd18fce0272": 2
+  }
+}
