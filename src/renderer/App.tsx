@@ -155,7 +155,7 @@ function Workspace({ state, fallback }: { state: WorkspaceState | null; fallback
       {state && page === 'datasets' && (
         <DatasetsPage datasets={state.datasets} onAdd={() => setPage('welcome')} onOpen={openAnalysis} />
       )}
-      {state && page === 'snippets' && <SnippetsPage snippets={state.snippets} />}
+      {state && page === 'snippets' && <SnippetsPage snippets={state.snippets} datasets={state.datasets} />}
     </AppShell>
   );
 }

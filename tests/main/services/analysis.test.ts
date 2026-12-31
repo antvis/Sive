@@ -404,6 +404,75 @@ it('propagates cancellation during summary generation', async () => {
   ).rejects.toThrow('cancelled');
 });
 
+it('captures field bindings during visualization and keeps them out of the rendered chart and tool reply', async () => {
+  const fields = { category: 'country', value: 'score' };
+  const spec = {
+    type: 'column' as const,
+    data: [
+      { category: 'B', value: 2 },
+      { category: 'A', value: 1 },
+    ],
+  };
+  const answers = [
+    'column',
+    JSON.stringify({ ...spec, sourceFields: fields }),
+    JSON.stringify({ intent: 'Sales', title: 'Sales', tags: [], summary: 'Sales', metrics: [] }),
+  ];
+  const model = new MockLanguageModelV4({
+    doGenerate: (params) => summaryModel(answers.shift()).doGenerate(params),
+  });
+  const ava = new AVA({ llm: { model } });
+  const data = [
+    { country: 'A', score: 1, rank: 1 },
+    { country: 'B', score: 2, rank: 2 },
+  ];
+  const result = { query: 'Sales?', sql: 'SELECT * FROM data', data, schema: [], text: 'Sales' };
+  const { visualize } = createTools(
+    ava,
+    [
+      {
+        id: 'sales',
+        name: 'Sales',
+        sourceType: 'json',
+        sourceConfig: { type: 'json', options: { data } },
+        schema: { models: [] },
+        profile: { models: [] },
+        semantic: {},
+      },
+    ],
+    model,
+    'en-US',
+  );
+  const input = { analysisId: 'analysis' };
+  try {
+    const output = await visualize.execute(input, {
+      toolCallId: 'chart',
+      messages: [
+        {
+          role: 'tool',
+          content: [
+            {
+              type: 'tool-result',
+              toolName: 'analyze',
+              toolCallId: input.analysisId,
+              output: { type: 'json', value: { result } },
+            },
+          ],
+        },
+      ],
+    });
+    if (!output || Symbol.asyncIterator in output) throw new Error('Expected a chart');
+    expect(model.doGenerateCalls).toHaveLength(3);
+    expect(JSON.stringify(model.doGenerateCalls[1].prompt)).toContain('sourceFields');
+    expect(output.chartSource).toEqual({ sql: result.sql, fields });
+    expect(output.spec).toEqual(spec);
+    const reply = await visualize.toModelOutput!({ input, output, toolCallId: 'chart' });
+    expect(JSON.stringify(reply)).not.toMatch(/chartSource|sourceFields|SELECT/);
+  } finally {
+    await ava.dispose();
+  }
+});
+
 it('retries incomplete preparation and reuses only a fully prepared dataset', async () => {
   const model = new MockLanguageModelV4();
   const ava = new AVA({ llm: { model } });

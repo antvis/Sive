@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { adviseChart, type ChartData } from '../../../src/renderer/advisor';
+import type { ChartData } from '../../../src/shared/sql-chart';
+import { adviseChart } from '../../../src/renderer/advisor';
 
 function result(schema: ChartData['schema'], data: ChartData['data']): ChartData {
   return { schema, data };

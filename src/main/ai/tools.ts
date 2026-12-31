@@ -3,13 +3,20 @@ import { tool } from 'ai';
 import type { LanguageModel, Tool } from 'ai';
 import { z } from 'zod';
 import type { AnalysisStrategyConfig, AVA, DataSourceConfig as AvaSource } from '@antv/ava';
-import type { DataSourceConfig, DatasetSemantic, Profile, Schema } from '@shared/schema';
+import type {
+  DataSourceConfig,
+  DatasetSemantic,
+  Profile,
+  Schema,
+  SnippetVisualization,
+} from '@shared/schema';
 import { isAnalysisToolResult, preparationSteps, requireAnalysisResult } from '@shared/analysis-trace';
 import type { AnalysisProgress, AnalysisToolOutput, PreparationStep } from '@shared/analysis-trace';
 import { analysisStartSchema } from '@shared/api';
 import { datasetLabel } from '@shared/dataSource';
-import type { Preferences, SnippetContent } from '@shared/api';
+import type { Preferences } from '@shared/api';
 import { applyDatasetSemantic, createAnalysisTraceCollector } from '../util/ava';
+import { chartFields } from '../util/chartFields';
 import { errorText } from '../util/error';
 import { localFilePath } from '../util/localFile';
 import { getTextFromLastUserMessage } from '../util/message';
@@ -36,7 +43,7 @@ type AnalyzeInput = { query: string; dataId?: string };
 
 type AnalysisTools = {
   analyze: ExecutableTool<Tool<AnalyzeInput, AnalysisToolOutput | AnalysisProgress, ToolOptions>>;
-  visualize: ExecutableTool<Tool<{ analysisId: string; chartContext?: string }, SnippetContent | null>>;
+  visualize: ExecutableTool<Tool<{ analysisId: string; chartContext?: string }, SnippetVisualization | null>>;
 };
 
 function sourceSummary(dataset: ToolDataset, name: string) {
@@ -185,7 +192,10 @@ export function createTools(
           .optional()
           .describe('For follow-ups, describe what to keep from the previous chart. Omit for a new request.'),
       }),
-      async execute({ analysisId, chartContext }, { abortSignal, messages }): Promise<SnippetContent | null> {
+      async execute(
+        { analysisId, chartContext },
+        { abortSignal, messages },
+      ): Promise<SnippetVisualization | null> {
         const analysis = requireAnalysisResult(messages, analysisId);
         if (!analysis.data.length) return null;
 
@@ -194,6 +204,7 @@ export function createTools(
           `用户要求：${question}`,
           chartContext && `沿用的绘图要求：${chartContext}`,
           analysis.query !== question && `分析口径：${analysis.query}`,
+          '生成图表配置时，在 config 对象的顶层附带 sourceFields，记录每个数据字段直接取自哪一列，例如 {"category":"country","value":"score","group":"year"}。使用原始列名。直方图和水波图用 value，双轴图用 category 和从 0 开始的系列序号。无法直接对应则省略，不改变图表选择。',
         ]
           .filter(Boolean)
           .join('\n\n');
@@ -206,7 +217,10 @@ export function createTools(
           );
         }
 
-        const spec = visualization.config;
+        const config = visualization.config;
+        const spec = typeof config === 'string' ? config : { ...config };
+        const fields = chartFields(spec, analysis.data);
+        if (typeof spec !== 'string') delete spec.sourceFields;
         const title = (typeof spec !== 'string' && typeof spec.title === 'string' && spec.title) || question;
         const formatted = await generateSnippet({
           model,
@@ -223,6 +237,7 @@ export function createTools(
           title: formatted?.title ?? title,
           summary: formatted?.summary ?? analysis.text,
           spec,
+          chartSource: { sql: analysis.sql, fields },
           tags: formatted?.tags ?? [],
           metrics: formatted?.metrics ?? [],
         };
@@ -234,7 +249,7 @@ export function createTools(
             type: 'text',
             value: 'No chart was generated. If the linked analysis has no rows, report no matching data.',
           };
-        const { trace: _trace, ...content } = output;
+        const { trace: _trace, chartSource: _source, ...content } = output;
         return { type: 'json', value: JSON.parse(JSON.stringify(content)) };
       },
     }),

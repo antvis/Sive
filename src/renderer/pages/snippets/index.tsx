@@ -2,8 +2,12 @@ import { useI18n } from '../../i18n';
 import { LightbulbIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import type { SnippetQuery } from '@shared/snippet-run';
 import type { Snippet } from '@shared/schema';
+import type { DatasetSummary } from '@shared/api';
+import { RunDialog, CompareDialog, queryOptions } from './RunDialog';
 import { SnippetCard } from '../../components/SnippetCard';
+import { SqlQueryError } from '../../components/SqlQueryError';
 import { ShareDialog } from '../../components/SnippetCard/ShareDialog';
 import { WorkspacePage } from '../../components/WorkspacePage';
 import { Button } from '../../components/ui/button';
@@ -11,15 +15,42 @@ import { AlertDialog } from '../../components/ui/dialog';
 import { cn } from '../../lib/utils';
 import { errorMessage } from '../../utils';
 
-export function SnippetsPage({ snippets }: { snippets: Snippet[] }) {
+type SnippetDialog =
+  | { type: 'run'; snippet: Snippet; initialQuery?: SnippetQuery }
+  | { type: 'share' | 'compare' | 'delete'; snippet: Snippet };
+
+export function SnippetsPage({ snippets, datasets }: { snippets: Snippet[]; datasets: DatasetSummary[] }) {
   const i18n = useI18n();
-  const [deleting, setDeleting] = useState<Snippet | null>(null);
-  const [sharing, setSharing] = useState<Snippet | null>(null);
+  const [dialog, setDialog] = useState<SnippetDialog | null>(null);
   const [busy, setBusy] = useState(false);
   const [columnCount, setColumnCount] = useState(() =>
     window.matchMedia('(min-width: 1280px)').matches ? 2 : 1,
   );
   const visibleColumns = Math.min(columnCount, snippets.length);
+
+  const closeDialog = () => setDialog(null);
+
+  const refresh = async (snippet: Snippet) => {
+    try {
+      const query = snippet.trace?.execution?.query ?? (await window.workbench.snippetQuery(snippet.id));
+      if (!queryOptions(query, datasets).runnable || !snippet.question.trim() || !snippet.title.trim()) {
+        setDialog({ type: 'run', snippet, initialQuery: query });
+        toast.info(i18n('snippet.run.incomplete'));
+        return;
+      }
+      await window.workbench.snippetRun({
+        id: snippet.id,
+        title: snippet.title,
+        question: snippet.question,
+        updatedAt: snippet.updatedAt,
+        query,
+        preview: false,
+      });
+      toast.success(i18n('snippet.notifications.updated'));
+    } catch (cause) {
+      toast.error(<SqlQueryError message={errorMessage(cause)} />);
+    }
+  };
 
   useEffect(() => {
     const media = window.matchMedia('(min-width: 1280px)');
@@ -31,11 +62,11 @@ export function SnippetsPage({ snippets }: { snippets: Snippet[] }) {
   }, []);
 
   const remove = async () => {
-    if (!deleting || busy) return;
+    if (dialog?.type !== 'delete' || busy) return;
     setBusy(true);
     try {
-      await window.workbench.snippetRemove(deleting.id);
-      setDeleting(null);
+      await window.workbench.snippetRemove(dialog.snippet.id);
+      closeDialog();
       toast.success(i18n('snippet.notifications.deleted'));
     } catch (cause) {
       toast.error(errorMessage(cause));
@@ -73,20 +104,25 @@ export function SnippetsPage({ snippets }: { snippets: Snippet[] }) {
             <div key={column} className="flex min-w-0 flex-col gap-7">
               {snippets.map((snippet, index) =>
                 index % visibleColumns === column ? (
-                  <div key={snippet.id} className="min-w-0">
-                    <SnippetCard
-                      data={snippet}
-                      templateId={snippet.templateId}
-                      themeId={snippet.themeId}
-                      createdAt={snippet.createdAt}
-                      onUpdate={async (input) => {
-                        await window.workbench.snippetUpdate(snippet.id, input);
-                        toast.success(i18n('snippet.notifications.updated'));
-                      }}
-                      onDelete={() => setDeleting(snippet)}
-                      onShare={() => setSharing(snippet)}
-                    />
-                  </div>
+                  <SnippetCard
+                    key={snippet.id}
+                    data={snippet}
+                    templateId={snippet.templateId}
+                    themeId={snippet.themeId}
+                    createdAt={snippet.trace?.execution?.executedAt ?? snippet.createdAt}
+                    onUpdate={async (input) => {
+                      await window.workbench.snippetUpdate(snippet.id, input);
+                      toast.success(i18n('snippet.notifications.updated'));
+                    }}
+                    actions={{
+                      executedAt: snippet.trace?.execution?.executedAt,
+                      refresh: () => refresh(snippet),
+                      configure: () => setDialog({ type: 'run', snippet }),
+                      compare: () => setDialog({ type: 'compare', snippet }),
+                      remove: () => setDialog({ type: 'delete', snippet }),
+                      share: () => setDialog({ type: 'share', snippet }),
+                    }}
+                  />
                 ) : null,
               )}
             </div>
@@ -94,11 +130,22 @@ export function SnippetsPage({ snippets }: { snippets: Snippet[] }) {
         </div>
       )}
 
-      {sharing && <ShareDialog snippet={sharing} onClose={() => setSharing(null)} />}
+      {dialog?.type === 'share' && <ShareDialog snippet={dialog.snippet} onClose={closeDialog} />}
+      {dialog?.type === 'run' && (
+        <RunDialog
+          snippet={dialog.snippet}
+          initialQuery={dialog.initialQuery}
+          datasets={datasets}
+          onClose={closeDialog}
+        />
+      )}
+      {dialog?.type === 'compare' && (
+        <CompareDialog snippet={dialog.snippet} datasets={datasets} onClose={closeDialog} />
+      )}
 
       <AlertDialog
-        open={!!deleting}
-        onOpenChange={(open) => !busy && !open && setDeleting(null)}
+        open={dialog?.type === 'delete'}
+        onOpenChange={(open) => !busy && !open && closeDialog()}
         title={i18n('snippet.actions.delete')}
         description={i18n('snippet.deleteConfirmation')}
         cancel={<Button disabled={busy}>{i18n('common.actions.cancel')}</Button>}

@@ -2,6 +2,8 @@
 
 import type { AnalysisStrategyConfig, ChartConfig, DataSourceConfig as AvaSource } from '@antv/ava';
 import type { AnalysisTrace } from './analysis-trace';
+import type { SnippetQuery } from './snippet-run';
+import type { ChartSelection } from './sql-chart';
 
 export type { Profile, Schema } from '@antv/ava';
 
@@ -46,11 +48,32 @@ export type SnippetUpdateInput = Partial<Pick<SnippetContent, 'title' | 'summary
   themeId?: string | null;
 };
 
+type SnippetExecution = {
+  // Older saved executions may carry explicit SQL axes. Only the stored chart can supply them.
+  query: SnippetQuery & { chart?: ChartSelection };
+  // Original GPT-Vis point keys mapped to SQL column names across refreshes.
+  fields?: Record<string, string>;
+  executedAt: string;
+  previous: Pick<SnippetContent, 'question' | 'title' | 'spec' | 'summary' | 'metrics' | 'trace'> & {
+    at: string;
+    tags?: string[];
+    query?: SnippetQuery;
+  };
+};
+
+export type SnippetTrace = AnalysisTrace & {
+  // A null mapping marks a generated chart that cannot be replayed safely.
+  chartSource?: { sql?: string; fields: Record<string, string> | null };
+  execution?: SnippetExecution;
+};
+
+export type SnippetVisualization = SnippetContent & Pick<SnippetTrace, 'chartSource'>;
+
 export type Snippet = SnippetContent & {
   id: string;
   messageId: string;
   toolCallId: string | null;
-  trace: AnalysisTrace | null;
+  trace: SnippetTrace | null;
   templateId: string;
   themeId: string | null;
   createdAt: string;

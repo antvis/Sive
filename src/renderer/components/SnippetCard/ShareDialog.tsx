@@ -118,7 +118,7 @@ export function ShareDialog({ snippet, onClose }: { snippet: Snippet; onClose: (
               data={snippet}
               templateId={snippet.templateId}
               themeId={snippet.themeId}
-              createdAt={snippet.createdAt}
+              createdAt={snippet.trace?.execution?.executedAt ?? snippet.createdAt}
               mode="export"
             />
           </div>

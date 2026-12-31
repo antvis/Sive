@@ -10,6 +10,7 @@ import type {
   SqlCollection,
   SqlCollectionInput,
 } from './sql-collection';
+import type { SnippetQuery, SnippetRunInput } from './snippet-run';
 import type { GitHubDeviceAuthorization, GitHubRepositoryPage, GitHubRepositoryListInput } from './github';
 
 import type {
@@ -26,6 +27,8 @@ import type {
 } from './schema';
 
 export type { Snippet, SnippetContent, SnippetSaveInput, SnippetSpec, SnippetUpdateInput };
+
+export type SnippetRunResult = SqlCollectionResult & { originalChart: SnippetSpec | null; title?: string };
 
 export type DuckDBEngineConfig = Extract<EngineConfig, { type: 'duckdb' }>;
 
@@ -258,6 +261,8 @@ export type WorkbenchApi = {
     callback: (subscriptionId: string, messageId: string, chunk: AnalysisStreamChunk) => void,
   ): () => void;
   snippetSave(input: SnippetSaveInput): Promise<Snippet>;
+  snippetQuery(id: string): Promise<SnippetQuery>;
+  snippetRun(input: SnippetRunInput): Promise<SnippetRunResult>;
   snippetUpdate(snippetId: string, input: SnippetUpdateInput): Promise<void>;
   snippetRemove(snippetId: string): Promise<void>;
   snippetExport(input: SnippetExportInput): Promise<boolean>;

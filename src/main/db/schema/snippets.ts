@@ -1,6 +1,5 @@
 import { sql } from 'drizzle-orm';
-import type { AnalysisTrace } from '@shared/analysis-trace';
-import type { SnippetMetric, SnippetSpec } from '@shared/schema';
+import type { SnippetMetric, SnippetSpec, SnippetTrace } from '@shared/schema';
 import { index, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
 
 export const snippets = sqliteTable(
@@ -16,7 +15,7 @@ export const snippets = sqliteTable(
     toolCallId: text('tool_call_id'),
 
     // Snapshot of the analysis that produced the chart.
-    trace: text('trace', { mode: 'json' }).$type<AnalysisTrace>(),
+    trace: text('trace', { mode: 'json' }).$type<SnippetTrace>(),
 
     question: text('question').notNull(),
 
