@@ -1,12 +1,8 @@
 import { i18n } from '../../util/i18n';
 import { randomUUID } from 'node:crypto';
 import { AVA, type DataSourceConfig as AvaSource } from '@antv/ava';
-import {
-  SQL_COLLECTION_MAX_BYTES,
-  SQL_COLLECTION_MAX_ROWS,
-  sqlCollectionExecuteInputSchema,
-  sqlCollectionResultSchema,
-} from '@shared/sql-collection';
+import { sqlCollectionExecuteInputSchema } from '@shared/sql-collection';
+import { executeQuery } from '../../util/query';
 import type {
   SqlCollectionGenerateInput,
   SqlCollectionExecuteInput,
@@ -36,30 +32,11 @@ export class SqlCollectionService {
       i18n('errors.dataset.notFound'),
     );
     if (this.running.has(dataset.id)) throw new Error(i18n('errors.sqlCollection.running'));
-    const ava = new AVA({ llm: { model: 'query-only' }, engine: sourceEngine(dataset.sourceConfig, engine) });
     this.running.add(dataset.id);
     try {
-      const file = localFilePath(dataset.sourceConfig);
-      if (file) await checkLocalFile(file);
-      await ava.source(dataset.sourceConfig as AvaSource);
-      // AVA validates a single read-only statement and enforces engine execution limits.
-      const result = await ava.query(input.sql, {
-        maxRows: SQL_COLLECTION_MAX_ROWS,
-        maxResultBytes: SQL_COLLECTION_MAX_BYTES,
-      });
-      return sqlCollectionResultSchema.parse({
-        ...input,
-        executedAt: new Date().toISOString(),
-        schema: result.schema,
-        data: result.data,
-        truncated: result.truncated === true,
-      });
+      return await executeQuery([dataset], input.sql, engine);
     } finally {
-      try {
-        await ava.dispose();
-      } finally {
-        this.running.delete(dataset.id);
-      }
+      this.running.delete(dataset.id);
     }
   }
 

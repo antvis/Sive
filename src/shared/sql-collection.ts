@@ -4,9 +4,11 @@ export const SQL_COLLECTION_MAX_ROWS = 500;
 
 export const SQL_COLLECTION_MAX_BYTES = 1024 * 1024;
 
+export const SQL_MAX_LENGTH = 50000;
+
 export const sqlCollectionExecuteInputSchema = z.object({
   datasetId: z.string().min(1),
-  sql: z.string().trim().min(1).max(50000),
+  sql: z.string().trim().min(1).max(SQL_MAX_LENGTH),
 });
 
 export const sqlCollectionGenerateInputSchema = z.object({

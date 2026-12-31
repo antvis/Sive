@@ -1,6 +1,6 @@
 import type { Profile } from '@antv/ava';
 import { i18n } from '../i18n';
-import { numericValue } from './number';
+import { numericValue } from '@shared/number';
 
 export function tableValue(value: unknown): string {
   if (value == null) return '—';

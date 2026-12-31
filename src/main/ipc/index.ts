@@ -18,6 +18,7 @@ import type {
   SnippetExportInput,
   WorkspaceChanges,
 } from '@shared/api';
+import { snippetRunSchema } from '@shared/snippet-run';
 import { FILE_SOURCES } from '@shared/dataSource';
 import { analysisStartSchema } from '@shared/api';
 import { githubRepositoryListSchema, githubConnectionIdSchema } from '@shared/github';
@@ -295,6 +296,23 @@ export function registerIpc(
     const result = services.snippet.save(input);
     changed('snippets');
     return result;
+  });
+
+  ipcMain.handle('snippetQuery', (_event, id: unknown) =>
+    services.snippet.query(z.string().min(1).parse(id)),
+  );
+
+  ipcMain.handle('snippetRun', async (_event, value: unknown) => {
+    const input = snippetRunSchema.parse(value);
+    for (const id of input.query.datasetIds) await services.dataset.prepareOAuth(id);
+    const result = await services.snippet.run(input, services.settings.getPreferences().engine);
+    if (!input.preview) changed('snippets');
+    return result;
+  });
+
+  ipcMain.handle('snippetApplyPreview', (_event, previewId: unknown) => {
+    services.snippet.applyPreview(z.uuid().parse(previewId));
+    changed('snippets');
   });
 
   ipcMain.handle('snippetRemove', (_event, snippetId: string) => {

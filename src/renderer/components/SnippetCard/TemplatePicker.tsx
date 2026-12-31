@@ -177,7 +177,7 @@ export function TemplatePicker({
           size="icon-sm"
           aria-label={switchLabel}
           title={switchLabel}
-          className="text-black/50 dark:text-white/50"
+          disabled={disabled}
         >
           <Grid2X2Icon className="size-[14px]" aria-hidden />
         </Button>

@@ -10,10 +10,11 @@ import {
   SparklesIcon,
   Trash2Icon,
 } from 'lucide-react';
-import { SQL_COLLECTION_MAX_ROWS } from '@shared/sql-collection';
+import { SQL_COLLECTION_MAX_ROWS, SQL_MAX_LENGTH } from '@shared/sql-collection';
 import type { SqlCollectionResult, SqlCollection } from '@shared/sql-collection';
 import type { DatasetDetail } from '../../types';
 import { Button } from '../../components/ui/button';
+import { SqlQueryError } from '../../components/SqlQueryError';
 import { Input } from '../../components/ui/input';
 import { ResizeHandle } from '../../components/ui/resize-handle';
 import { Textarea } from '../../components/ui/textarea';
@@ -245,7 +246,7 @@ export function SqlCollectionPanel({ detail, table }: { detail: DatasetDetail; t
                   aria-label={i18n('sqlCollection.editor')}
                   value={sql}
                   disabled={busy}
-                  maxLength={50000}
+                  maxLength={SQL_MAX_LENGTH}
                   onChange={(event) => setSQL(event.target.value)}
                   onKeyDown={(event) => {
                     if (
@@ -400,12 +401,12 @@ export function SqlCollectionPanel({ detail, table }: { detail: DatasetDetail; t
         />
         <Panel minSize="25%" className="flex min-h-0 flex-col" style={{ overflow: 'hidden' }}>
           {error && (
-            <p
+            <div
               role="alert"
               className="m-0 max-h-full shrink-0 overflow-auto border-b p-4 text-sm text-danger"
             >
-              {error}
-            </p>
+              <SqlQueryError message={error} />
+            </div>
           )}
           {result ? (
             <SqlCollectionResults

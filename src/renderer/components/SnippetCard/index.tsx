@@ -1,10 +1,27 @@
 import { useI18n } from '../../i18n';
 import type { SnippetContent, SnippetUpdateInput } from '@shared/schema';
-import { PencilIcon, PinIcon, ShareIcon, Trash2Icon } from 'lucide-react';
+import {
+  Columns2Icon,
+  EllipsisIcon,
+  PencilIcon,
+  PinIcon,
+  RefreshCwIcon,
+  Settings2Icon,
+  ShareIcon,
+  Trash2Icon,
+} from 'lucide-react';
 import { useContext } from 'react';
 import { ChartThemeContext } from '../../theme';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
 import { TemplatePicker } from './TemplatePicker';
 import { resolveSnippetTheme, snippetLayouts, type SnippetLayoutId } from './layout-config';
 import { useSnippetCard } from './useSnippetCard';
@@ -21,8 +38,14 @@ export type SnippetCardProps = {
   saved?: boolean;
   onSave?: () => Promise<void>;
   onUpdate?: (input: SnippetUpdateInput) => Promise<void>;
-  onDelete?: () => void;
-  onShare?: () => void;
+  actions?: {
+    executedAt?: string;
+    refresh: () => Promise<void>;
+    compare: () => void;
+    configure: () => void;
+    share: () => void;
+    remove: () => void;
+  };
   mode?: 'view' | 'export';
 };
 
@@ -46,8 +69,7 @@ export function SnippetCard({
   saved,
   onSave,
   onUpdate,
-  onDelete,
-  onShare,
+  actions,
   mode = 'view',
 }: SnippetCardProps) {
   const i18n = useI18n();
@@ -56,8 +78,12 @@ export function SnippetCard({
   const theme = resolveSnippetTheme(layout, themeId);
   const Template = layoutComponents[layout.id];
   const card = useSnippetCard(data, layout.id, onUpdate, theme);
-  const { editing, busy, run, startEditing } = card;
-  const showActions = mode !== 'export' && !editing && (onSave || onUpdate || onDelete || onShare);
+  const { editing, busy, refreshing, run, startEditing } = card;
+  const showActions = mode !== 'export' && !editing && (onSave || actions);
+  const status = actions?.executedAt
+    ? new Date(actions.executedAt).toLocaleString(i18n.locale)
+    : i18n('snippet.snapshot');
+
   const saveLabel = saved
     ? i18n('snippet.status.saved')
     : busy
@@ -67,8 +93,7 @@ export function SnippetCard({
     <div
       className={cn(
         'group/snippet relative w-full min-w-0 [--accent:var(--client-accent)]',
-        showActions &&
-          (onUpdate || onDelete || onShare ? '[&>article>header]:pr-36' : '[&>article>header]:pr-8'),
+        showActions && (actions ? '[&>article>header]:pr-28' : '[&>article>header]:pr-8'),
       )}
     >
       <ChartThemeContext value={theme ?? appTheme}>
@@ -78,55 +103,87 @@ export function SnippetCard({
         <div
           role="group"
           aria-label={i18n('snippet.actions.groupLabel')}
-          className="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-1 opacity-0 group-focus-within/snippet:pointer-events-auto group-focus-within/snippet:opacity-100 group-hover/snippet:pointer-events-auto group-hover/snippet:opacity-100 has-[[data-state=open]]:pointer-events-auto has-[[data-state=open]]:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100 [&_button]:bg-surface [&_button]:text-ink [&_button]:shadow-sm [&_button]:ring-1 [&_button]:ring-ink/10"
+          className={cn(
+            'absolute top-3 right-3 z-10 flex items-center',
+            actions
+              ? 'rounded-lg bg-surface text-ink shadow-sm ring-1 ring-ink/10 [&_button]:text-ink/75 [&_button:hover]:text-ink'
+              : 'pointer-events-none opacity-0 group-focus-within/snippet:pointer-events-auto group-focus-within/snippet:opacity-100 group-hover/snippet:pointer-events-auto group-hover/snippet:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100 [&_button]:bg-surface [&_button]:shadow-sm [&_button]:ring-1 [&_button]:ring-ink/10',
+          )}
         >
-          {onUpdate && (
+          {actions && (
             <>
-              <TemplatePicker
-                layout={layout}
-                theme={theme}
-                themeId={theme?.id === themeId ? themeId : null}
-                disabled={busy}
-                onChange={(input) => void run(() => onUpdate(input))}
-              />
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={i18n('snippet.actions.edit')}
-                title={i18n('snippet.actions.edit')}
-                className="text-black/50 dark:text-white/50"
                 disabled={busy}
-                onClick={startEditing}
+                aria-label={i18n('snippet.run.refresh')}
+                aria-busy={refreshing}
+                title={i18n('snippet.run.refresh') + ' · ' + status}
+                onClick={() => void run(actions.refresh, 'refresh')}
               >
-                <PencilIcon className="size-[14px]" aria-hidden />
+                <RefreshCwIcon
+                  className={cn('size-[15px]', refreshing && 'motion-safe:animate-spin')}
+                  aria-hidden
+                />
               </Button>
+              {onUpdate && (
+                <TemplatePicker
+                  layout={layout}
+                  theme={theme}
+                  themeId={theme?.id === themeId ? themeId : null}
+                  disabled={busy}
+                  onChange={(input) => void run(() => onUpdate(input))}
+                />
+              )}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={busy}
+                    aria-label={i18n('common.actions.more')}
+                    title={i18n('common.actions.more')}
+                  >
+                    <EllipsisIcon className="size-4" aria-hidden />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-max min-w-44">
+                  <DropdownMenuLabel className="text-xs font-normal tabular-nums text-muted-foreground">
+                    {status}
+                  </DropdownMenuLabel>
+                  {actions.executedAt && (
+                    <DropdownMenuItem onSelect={actions.compare}>
+                      <Columns2Icon aria-hidden />
+                      {i18n('snippet.compare')}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onSelect={actions.configure}>
+                    <Settings2Icon aria-hidden />
+                    {i18n(actions.executedAt ? 'snippet.run.edit' : 'snippet.run.setup')}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {onUpdate && (
+                    <DropdownMenuItem onSelect={startEditing}>
+                      <PencilIcon aria-hidden />
+                      {i18n('snippet.actions.edit')}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onSelect={actions.share}>
+                    <ShareIcon aria-hidden />
+                    {i18n('snippet.export.title')}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    variant="destructive"
+                    className="text-danger focus:text-danger"
+                    onSelect={actions.remove}
+                  >
+                    <Trash2Icon aria-hidden />
+                    {i18n('snippet.actions.delete')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
-          )}
-          {onShare && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={i18n('snippet.export.title')}
-              title={i18n('snippet.export.title')}
-              className="text-black/50 dark:text-white/50"
-              disabled={busy}
-              onClick={onShare}
-            >
-              <ShareIcon className="size-[14px]" aria-hidden />
-            </Button>
-          )}
-          {onDelete && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={i18n('snippet.actions.delete')}
-              title={i18n('snippet.actions.delete')}
-              disabled={busy}
-              className="text-black/50 dark:text-white/50 hover:text-danger"
-              onClick={onDelete}
-            >
-              <Trash2Icon className="size-[14px]" aria-hidden />
-            </Button>
           )}
           {onSave && (
             <Button

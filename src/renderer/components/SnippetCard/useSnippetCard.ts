@@ -4,6 +4,24 @@ import type { ThemeSpec } from '@antv/gpt-vis';
 import type { SnippetContent, SnippetUpdateInput } from '@shared/schema';
 import { errorMessage } from '../../utils';
 
+// GPT-Vis abbreviates default labels to two decimals. Keep short decimal
+// measurements readable alongside the card metrics without changing stored options.
+export function displayChart(spec: SnippetContent['spec']) {
+  if (
+    typeof spec !== 'string' &&
+    (spec.type === 'column' || spec.type === 'bar') &&
+    spec.label === true &&
+    spec.data.every(
+      ({ value }) =>
+        typeof value === 'number' && Math.abs(value) < 1000 && Number(value.toFixed(6)) === value,
+    ) &&
+    spec.data.some(({ value }) => Number(value.toFixed(2)) !== value)
+  ) {
+    return { ...spec, label: { format: '.6~f' } };
+  }
+  return spec;
+}
+
 export function useSnippetCard(
   data: SnippetContent,
   templateId: string,
@@ -13,7 +31,7 @@ export function useSnippetCard(
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(data.title);
   const [summary, setSummary] = useState(data.summary);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<'save' | 'refresh' | null>(null);
   const [error, setError] = useState('');
   const titleId = useId();
   const summaryId = useId();
@@ -49,20 +67,13 @@ export function useSnippetCard(
       } as CSSProperties)
     : undefined;
   const subtitle = typeof data.spec !== 'string' ? data.spec.subtitle : undefined;
-  const chartSpec = useMemo(
-    () =>
-      typeof data.spec === 'string'
-        ? data.spec
-        : {
-            ...data.spec,
-            title: undefined,
-            subtitle: undefined,
-          },
-    [data.spec],
-  );
+  const chartSpec = useMemo(() => {
+    const spec = displayChart(data.spec);
+    return typeof spec === 'string' ? spec : { ...spec, title: undefined, subtitle: undefined };
+  }, [data.spec]);
 
-  const run = async (action: () => Promise<void>) => {
-    setBusy(true);
+  const run = async (action: () => Promise<void>, kind: 'save' | 'refresh' = 'save') => {
+    setPending(kind);
     setError('');
     try {
       await action();
@@ -71,7 +82,7 @@ export function useSnippetCard(
       setError(errorMessage(cause));
       return false;
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   };
 
@@ -100,7 +111,8 @@ export function useSnippetCard(
     setTitle,
     summary,
     setSummary,
-    busy,
+    busy: pending !== null,
+    refreshing: pending === 'refresh',
     error,
     titleId,
     summaryId,
