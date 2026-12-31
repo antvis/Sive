@@ -81,6 +81,7 @@ const api = {
   snippetSave: (input) => ipcRenderer.invoke('snippetSave', input),
   snippetQuery: (id) => ipcRenderer.invoke('snippetQuery', id),
   snippetRun: (input) => ipcRenderer.invoke('snippetRun', input),
+  snippetApplyPreview: (previewId) => ipcRenderer.invoke('snippetApplyPreview', previewId),
   snippetUpdate: (snippetId, input) => ipcRenderer.invoke('snippetUpdate', snippetId, input),
   snippetRemove: (snippetId) => ipcRenderer.invoke('snippetRemove', snippetId),
   snippetExport: (input) => ipcRenderer.invoke('snippetExport', input),

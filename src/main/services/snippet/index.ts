@@ -4,12 +4,14 @@ import type { DuckDBEngineConfig, SnippetRunResult } from '@shared/api';
 import {
   alignYearProjection,
   parameterNames,
+  plainSnippetText,
   type SnippetQuery,
   type SnippetRunInput,
 } from '@shared/snippet-run';
 import { SQL_MAX_LENGTH, type SqlCollectionResult } from '@shared/sql-collection';
 import type { Snippet, SnippetSaveInput, SnippetUpdateInput, SnippetVisualization } from '@shared/schema';
 import { i18n } from '../../util/i18n';
+import type { MessageRow, SnippetUpdate } from '../../db/schema';
 import type { Repositories } from '../../db/repository';
 import type { DBConnection } from '../../db/repository/db-connection';
 import { required } from '../../util/assert';
@@ -82,8 +84,27 @@ function queryTrace(
   };
 }
 
+type PendingRun = {
+  id: string;
+  updatedAt: string;
+  datasets: { id: string; updatedAt: string }[];
+  changes: SnippetUpdate;
+};
+
+function visualization(message: MessageRow, toolCallId: string | null) {
+  const part = message.parts.find((item) => item.type === 'tool-visualize' && item.toolCallId === toolCallId);
+  if (part?.type !== 'tool-visualize' || part.state !== 'output-available') return;
+  return {
+    analysisId: (part.input as { analysisId?: string } | undefined)?.analysisId,
+    output: part.output as SnippetVisualization | null,
+  };
+}
+
 export class SnippetService {
   private running = new Set<string>();
+
+  // The workspace has one run dialog. Keep only its latest savable result.
+  private preview?: { token: string; run: PendingRun; timer: NodeJS.Timeout };
 
   constructor(
     private database: DBConnection,
@@ -143,11 +164,52 @@ export class SnippetService {
     return { query: { datasetIds, sql, parameters: {} }, rows };
   }
 
+  private titleSource(current: Snippet, title: string) {
+    if (title !== current.title.trim()) return 'user';
+    if (current.trace?.titleSource) return current.trace.titleSource;
+
+    // Older cards didn't record edits. Compare with the original formatted card
+    // in the message, which can differ from the chart title even before edits.
+    const message = this.repositories.messages.get(current.messageId);
+    const generated = message && visualization(message, current.toolCallId)?.output?.title;
+    const spec = current.spec;
+    if (current.trace?.execution && typeof spec !== 'string' && plainSnippetText(title) === spec.title)
+      return 'generated';
+    return generated && generated !== current.title ? 'user' : 'generated';
+  }
+
+  private clearPreview() {
+    clearTimeout(this.preview?.timer);
+    this.preview = undefined;
+  }
+
+  applyPreview(token: string) {
+    if (!this.preview || this.preview.token !== token) throw new Error(i18n('snippet.run.previewExpired'));
+    const { run } = this.preview;
+    this.clearPreview();
+    this.persist(run);
+  }
+
+  private persist({ id, updatedAt, datasets, changes }: PendingRun) {
+    this.database.write(() => {
+      if (
+        this.repositories.snippets.get(id)?.updatedAt !== updatedAt ||
+        datasets.some(
+          (dataset) => this.repositories.datasets.get(dataset.id)?.updatedAt !== dataset.updatedAt,
+        )
+      ) {
+        throw new Error(i18n('snippet.run.conflict'));
+      }
+      this.repositories.snippets.update(id, changes);
+    });
+  }
+
   async run(input: SnippetRunInput, engine: DuckDBEngineConfig): Promise<SnippetRunResult> {
     const { id, query, updatedAt } = input;
     const current = required(this.repositories.snippets.get(id), i18n('errors.snippet.notFound'));
     if (this.running.has(id)) throw new Error(i18n('errors.sqlCollection.running'));
     if (current.updatedAt !== updatedAt) throw new Error(i18n('snippet.run.conflict'));
+    if (input.preview || this.preview?.run.id === id) this.clearPreview();
     const datasets = query.datasetIds.map((key) =>
       required(this.repositories.datasets.get(key), i18n('errors.dataset.notFound')),
     );
@@ -171,8 +233,10 @@ export class SnippetService {
         throw new Error(i18n('snippet.run.unmatched'));
       }
       const card = refreshCard(current, input, result, original);
+      const titleSource = this.titleSource(current, input.title);
+      if (titleSource === 'user') card.title = input.title;
       const output = { ...result, originalChart: card.spec, title: card.title };
-      if (input.preview) return output;
+      if (result.truncated) return output;
 
       // Keep a single comparison snapshot without nesting older executions in its trace.
       const previousTrace = current.trace ? { ...current.trace } : null;
@@ -191,19 +255,15 @@ export class SnippetService {
       const { datasetIds } = query;
       const start = { datasetIds, datasetName: datasets.map((d) => d.name).join(', ') };
       const trace = queryTrace(card.question, start, result, performance.now() - started);
-      this.database.write(() => {
-        if (
-          this.repositories.snippets.get(id)?.updatedAt !== updatedAt ||
-          datasets.some(
-            (dataset) => this.repositories.datasets.get(dataset.id)?.updatedAt !== dataset.updatedAt,
-          )
-        ) {
-          throw new Error(i18n('snippet.run.conflict'));
-        }
-        this.repositories.snippets.update(id, {
+      const run: PendingRun = {
+        id,
+        updatedAt,
+        datasets: datasets.map(({ id, updatedAt }) => ({ id, updatedAt })),
+        changes: {
           ...card,
           trace: {
             ...trace,
+            titleSource,
             execution: {
               query: { datasetIds, sql: template, parameters, chart: execution?.query.chart },
               fields: original.fields,
@@ -211,8 +271,16 @@ export class SnippetService {
               previous,
             },
           },
-        });
-      });
+        },
+      };
+      if (input.preview) {
+        this.clearPreview();
+        const token = randomUUID();
+        const timer = setTimeout(() => this.clearPreview(), 10 * 60_000).unref();
+        this.preview = { token, run, timer };
+        return { ...output, previewId: token };
+      }
+      this.persist(run);
       return output;
     } finally {
       this.running.delete(id);
@@ -229,13 +297,9 @@ export class SnippetService {
       if (existing) return existing;
 
       // Bind to the persisted tool call, never to field names supplied over IPC.
-      const part = message.parts.find(
-        (item) => item.type === 'tool-visualize' && item.toolCallId === input.toolCallId,
-      );
-      const chart = part?.type === 'tool-visualize' && part.state === 'output-available' ? part : undefined;
-      const output = chart?.output as SnippetVisualization | undefined;
-      const analysisId =
-        (chart?.input as { analysisId?: string } | undefined)?.analysisId ?? input.trace?.toolCallId;
+      const chart = visualization(message, input.toolCallId);
+      const output = chart?.output;
+      const analysisId = chart?.analysisId ?? input.trace?.toolCallId;
       const trace = analysisId
         ? (getAnalysisTraces(this.repositories.messages.listByConversationId(message.conversationId)).get(
             analysisId,
@@ -246,7 +310,10 @@ export class SnippetService {
         id: randomUUID(),
         messageId: input.messageId,
         toolCallId: input.toolCallId,
-        trace: trace && output?.chartSource ? { ...trace, chartSource: output.chartSource } : trace,
+        trace:
+          trace && output?.chartSource
+            ? { ...trace, chartSource: output.chartSource, titleSource: 'generated' }
+            : trace,
         question: input.question,
         intent: input.intent,
         title: input.title,
@@ -263,11 +330,15 @@ export class SnippetService {
 
   update(snippetId: string, input: SnippetUpdateInput) {
     this.database.write(() => {
-      required(this.repositories.snippets.get(snippetId), i18n('errors.snippet.notFound'));
+      const current = required(this.repositories.snippets.get(snippetId), i18n('errors.snippet.notFound'));
       const title = input.title?.trim();
       if (title === '') throw new Error(i18n('errors.snippetTitleRequired'));
       this.repositories.snippets.update(snippetId, {
         title,
+        trace:
+          title && title !== current.title && current.trace
+            ? { ...current.trace, titleSource: 'user' }
+            : undefined,
         summary: input.summary?.trim(),
         templateId: input.templateId,
         themeId: input.themeId,

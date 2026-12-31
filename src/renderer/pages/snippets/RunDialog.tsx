@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
-import { PlayIcon, RefreshCwIcon } from 'lucide-react';
+import { PlayIcon, SaveIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DatasetSummary, Snippet, SnippetRunResult } from '@shared/api';
 import { SQL_MAX_LENGTH } from '@shared/sql-collection';
@@ -68,7 +68,8 @@ export function RunDialog({
   const appTheme = useContext(ChartThemeContext);
   const layout = snippetLayouts.find((item) => item.id === snippet.templateId) ?? snippetLayouts[0];
   const theme = resolveSnippetTheme(layout, snippet.themeId) ?? appTheme;
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<'preview' | 'save'>();
+  const busy = !!pending;
   const [error, setError] = useState('');
   useEffect(() => {
     if (initialQuery) return;
@@ -89,29 +90,34 @@ export function RunDialog({
   const { sources, names, runnable } = queryOptions(query, datasets);
   const ready = runnable && !!title.trim() && !!question.trim();
 
-  const change = (patch: Partial<SnippetQuery>) => {
-    if (!query) return;
-    setQuery({ ...query, ...patch });
+  const invalidatePreview = () => {
     setResult(undefined);
     setError('');
   };
 
-  const run = async (preview: boolean) => {
+  const change = (patch: Partial<SnippetQuery>) => {
+    if (!query) return;
+    setQuery({ ...query, ...patch });
+    invalidatePreview();
+  };
+
+  const run = async (action: 'preview' | 'save') => {
     if (!query || !ready || busy) return;
     setError('');
-    setBusy(true);
+    setPending(action);
     try {
-      const next = await window.workbench.snippetRun({
-        id: snippet.id,
-        updatedAt: snippet.updatedAt,
-        title: editedTitle ?? snippet.title,
-        question,
-        query,
-        preview,
-      });
-      if (preview) {
+      if (action === 'preview') {
+        const next = await window.workbench.snippetRun({
+          id: snippet.id,
+          updatedAt: snippet.updatedAt,
+          title: editedTitle ?? snippet.title,
+          question,
+          query,
+          preview: true,
+        });
         setResult(next);
-      } else {
+      } else if (result?.previewId) {
+        await window.workbench.snippetApplyPreview(result.previewId);
         toast.success(i18n('snippet.notifications.updated'));
         onClose();
       }
@@ -119,7 +125,7 @@ export function RunDialog({
       setResult(undefined);
       setError(errorMessage(cause));
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   };
   return (
@@ -130,18 +136,18 @@ export function RunDialog({
       className="flex w-[960px] flex-col overflow-hidden"
       footer={
         <div className="flex items-center gap-2">
-          <Button size="lg" disabled={busy || !ready} onClick={() => void run(true)}>
+          <Button size="lg" disabled={busy || !ready} onClick={() => void run('preview')}>
             <PlayIcon size={16} aria-hidden />
-            {i18n('snippet.run.preview')}
+            {i18n(pending === 'preview' ? 'sqlCollection.running' : 'snippet.run.preview')}
           </Button>
           <Button
             variant="neutral"
             size="lg"
-            disabled={busy || !ready || !result?.originalChart || result.truncated}
-            onClick={() => void run(false)}
+            disabled={busy || !ready || !result?.previewId}
+            onClick={() => void run('save')}
           >
-            <RefreshCwIcon size={16} aria-hidden className={busy ? 'motion-safe:animate-spin' : ''} />
-            {i18n(busy ? 'sqlCollection.running' : 'snippet.run.apply')}
+            <SaveIcon size={16} aria-hidden />
+            {i18n(pending === 'save' ? 'common.status.saving' : 'snippet.run.apply')}
           </Button>
         </div>
       }
@@ -151,7 +157,14 @@ export function RunDialog({
           <fieldset disabled={busy} className="flex min-w-0 flex-col gap-3 text-sm md:pr-2 [&>*]:shrink-0">
             <label className="grid gap-1.5">
               {i18n('common.fields.title')}
-              <Input maxLength={4000} value={title} onChange={(e) => setTitle(e.target.value)} />
+              <Input
+                maxLength={4000}
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  invalidatePreview();
+                }}
+              />
             </label>
             <label className="grid gap-1.5">
               {i18n('snippet.run.question')}
@@ -159,7 +172,10 @@ export function RunDialog({
                 className="field-sizing-fixed min-h-16"
                 maxLength={16000}
                 value={question}
-                onChange={(e) => setQuestion(e.target.value)}
+                onChange={(e) => {
+                  setQuestion(e.target.value);
+                  invalidatePreview();
+                }}
               />
             </label>
             {query.datasetIds.map((id, index) => {

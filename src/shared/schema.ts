@@ -62,6 +62,7 @@ type SnippetExecution = {
 };
 
 export type SnippetTrace = AnalysisTrace & {
+  titleSource?: 'generated' | 'user';
   // A null mapping marks a generated chart that cannot be replayed safely.
   chartSource?: { sql?: string; fields: Record<string, string> | null };
   execution?: SnippetExecution;

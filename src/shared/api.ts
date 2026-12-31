@@ -28,7 +28,11 @@ import type {
 
 export type { Snippet, SnippetContent, SnippetSaveInput, SnippetSpec, SnippetUpdateInput };
 
-export type SnippetRunResult = SqlCollectionResult & { originalChart: SnippetSpec | null; title?: string };
+export type SnippetRunResult = SqlCollectionResult & {
+  originalChart: SnippetSpec | null;
+  title?: string;
+  previewId?: string;
+};
 
 export type DuckDBEngineConfig = Extract<EngineConfig, { type: 'duckdb' }>;
 
@@ -263,6 +267,7 @@ export type WorkbenchApi = {
   snippetSave(input: SnippetSaveInput): Promise<Snippet>;
   snippetQuery(id: string): Promise<SnippetQuery>;
   snippetRun(input: SnippetRunInput): Promise<SnippetRunResult>;
+  snippetApplyPreview(previewId: string): Promise<void>;
   snippetUpdate(snippetId: string, input: SnippetUpdateInput): Promise<void>;
   snippetRemove(snippetId: string): Promise<void>;
   snippetExport(input: SnippetExportInput): Promise<boolean>;

@@ -310,6 +310,11 @@ export function registerIpc(
     return result;
   });
 
+  ipcMain.handle('snippetApplyPreview', (_event, previewId: unknown) => {
+    services.snippet.applyPreview(z.uuid().parse(previewId));
+    changed('snippets');
+  });
+
   ipcMain.handle('snippetRemove', (_event, snippetId: string) => {
     services.snippet.remove(z.string().min(1).parse(snippetId));
     changed('snippets');

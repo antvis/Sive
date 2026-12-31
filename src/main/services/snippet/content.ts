@@ -83,11 +83,10 @@ export function refreshCard(
   const question = input.question === current.question ? updateYear(input.question) : input.question;
   const tags = current.tags.map(updateYear);
   const measure = typeof spec.axisYTitle === 'string' ? spec.axisYTitle : value || '';
-  const comparisonTitle =
-    typeof spec.title === 'string' && /高于|低于|相同|higher|lower|same/i.test(spec.title);
-  let chartTitle = typeof spec.title === 'string' ? updateYear(spec.title) : undefined;
-  // A previous comparison is no longer a valid headline when a group disappears.
-  if (comparisonTitle && measure) chartTitle = period + measure;
+  // Derive a fresh headline from the result. A previous conclusion may no longer hold.
+  const dimension = year ? group : typeof spec.axisXTitle === 'string' ? spec.axisXTitle : category;
+  const description = [dimension, measure].filter(Boolean).join(' · ');
+  let chartTitle = period + (description || i18n('snippet.run.resultTitle'));
   let comparison = '';
   let subtitle: string | undefined;
   let metrics: SnippetMetric[] = [];
@@ -133,7 +132,7 @@ export function refreshCard(
         comparison = gap.isZero()
           ? i18n('snippet.run.tied', [high.name, low.name])
           : i18n('snippet.run.difference', [high.name, low.name, gap.toFixed() + high.unit]);
-        if (comparisonTitle) {
+        if (measure) {
           chartTitle = i18n(gap.isZero() ? 'snippet.run.equal' : 'snippet.run.higher', [
             period,
             high.name,
@@ -153,14 +152,12 @@ export function refreshCard(
         .filter(Boolean)
         .join(' ')
     : i18n('snippet.run.summary', [data.length, data.length - skipped]);
-  const title =
-    input.title !== current.title
-      ? input.title
-      : comparisonTitle && chartTitle && plainSnippetText(current.title) === spec.title
-        ? chartTitle
-        : updateYear(input.title);
   const refreshed = { ...spec };
-  if (chartTitle) refreshed.title = plainSnippetText(chartTitle);
+  // Preserve unrelated chart labels, but clear a comparison even if a series disappeared.
+  if (typeof spec.title === 'string') {
+    refreshed.title =
+      data.length === 2 || oldPoints.length === 2 ? plainSnippetText(chartTitle) : updateYear(spec.title);
+  }
   if (spec.subtitle) refreshed.subtitle = subtitle ?? plainSnippetText(summary);
-  return { title, question, tags, metrics, summary, spec: refreshed };
+  return { title: chartTitle, question, tags, metrics, summary, spec: refreshed };
 }

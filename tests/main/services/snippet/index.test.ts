@@ -1,3 +1,4 @@
+import { AVA } from '@antv/ava';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { alignYearProjection } from '../../../../src/shared/snippet-run';
 import { DEFAULT_PREFERENCES } from '../../../../src/shared/api';
@@ -377,12 +378,12 @@ describe('SnippetService', () => {
   it('refreshes the full comparison card from the same rows as the preview, even if the winner changes', async () => {
     const repos = createRepositories(testDb.database);
     const sql = "SELECT '2015' AS 年份, country, score FROM data ORDER BY country DESC";
-    const title = '2015年乙得分高于甲';
+    const title = '2015年乙得分领先甲。';
     const spec = {
       type: 'column' as const,
       group: true,
       axisYTitle: '得分',
-      title,
+      title: '2015年乙得分领先甲',
       subtitle: '乙7.119，甲5.14',
       data: [
         { category: '2015', group: 'A', value: 5.14 },
@@ -446,7 +447,8 @@ describe('SnippetService', () => {
     };
     const preview = await service.run({ ...request, preview: true }, DEFAULT_PREFERENCES.engine);
     expect(service.list()[0].spec).toEqual(spec);
-    await service.run({ ...request, preview: false }, DEFAULT_PREFERENCES.engine);
+    expect(preview.title).toMatch(/2016.*甲.*高于.*乙/);
+    service.applyPreview(preview.previewId!);
     const card = service.list()[0];
     expect(card.spec).toEqual(preview.originalChart);
     expect(card.spec).toMatchObject({
@@ -464,6 +466,95 @@ describe('SnippetService', () => {
     expect(card.summary).toContain('1.859');
     expect(card.trace?.execution?.previous.spec).toEqual(spec);
     expect(service.query(saved.id).sql).toBe(sql.replace('2015', '2016'));
+    expect(card.trace?.titleSource).toBe('generated');
+
+    const latest = { ...request, updatedAt: card.updatedAt, title: card.title, preview: true };
+    const query = service.query(saved.id);
+    const tied = await service.run(
+      {
+        ...latest,
+        query: { ...query, sql: query.sql.replace('country, score', 'country, 1 AS score') },
+      },
+      DEFAULT_PREFERENCES.engine,
+    );
+    expect(tied.title).toContain('相同');
+    const single = await service.run(
+      {
+        ...latest,
+        query: { ...query, sql: query.sql + ' LIMIT 1' },
+      },
+      DEFAULT_PREFERENCES.engine,
+    );
+    expect(single.title).toContain('得分');
+    expect(single.title).not.toMatch(/领先|高于|相同/);
+    const custom = '我的对比看板';
+    service.update(saved.id, { title: custom });
+    expect(() => service.applyPreview(single.previewId!)).toThrow('已变更');
+    await service.run(
+      {
+        ...request,
+        updatedAt: service.list()[0].updatedAt,
+        query: service.query(saved.id),
+        title: custom,
+        preview: false,
+      },
+      DEFAULT_PREFERENCES.engine,
+    );
+    expect(service.list()[0]).toMatchObject({ title: custom, trace: { titleSource: 'user' } });
+  });
+
+  it('saves the exact preview once and rejects superseded previews and changed sources', async () => {
+    const repos = createRepositories(testDb.database);
+    const saved = service.save(input);
+    repos.datasets.insert({
+      id: 'sales',
+      name: 'Sales',
+      sourceType: 'json',
+      sourceConfig: { type: 'json', options: { data: [{ channel: 'A' }, { channel: 'B' }] } },
+      schema: { models: [] },
+      profile: { models: [] },
+      semantic: {},
+      createdAt: saved.createdAt,
+      updatedAt: saved.updatedAt,
+    });
+    const request = {
+      id: saved.id,
+      title: saved.title,
+      question: saved.question,
+      updatedAt: saved.updatedAt,
+      preview: true,
+      query: { ...service.query(saved.id), sql: 'SELECT channel AS category, random() AS value FROM data' },
+    };
+
+    const preview = () => service.run(request, DEFAULT_PREFERENCES.engine);
+    const truncated = await service.run(
+      {
+        ...request,
+        query: { ...request.query, sql: 'SELECT i AS category, i AS value FROM range(501) t(i)' },
+      },
+      DEFAULT_PREFERENCES.engine,
+    );
+    expect(truncated.truncated).toBe(true);
+    expect(truncated.previewId).toBeUndefined();
+    const stale = await preview();
+    repos.datasets.update('sales', { updatedAt: 'changed' });
+    expect(() => service.applyPreview(stale.previewId!)).toThrow('已变更');
+    expect(service.list()[0]).toEqual(saved);
+    const replaced = await preview();
+    const execute = vi.spyOn(AVA.prototype, 'query');
+    try {
+      const result = await preview();
+      expect(() => service.applyPreview(replaced.previewId!)).toThrow('已失效');
+      service.applyPreview(result.previewId!);
+      expect(execute).toHaveBeenCalledTimes(1);
+      const card = service.list()[0];
+      expect(card.spec).toEqual(result.originalChart);
+      expect(card.title).toEqual(result.title);
+      expect(card.trace?.execution?.executedAt).toBe(result.executedAt);
+      expect(() => service.applyPreview(result.previewId!)).toThrow('已失效');
+    } finally {
+      execute.mockRestore();
+    }
   });
 
   it('previews and reruns a parameterized chart on a replacement source without losing the previous result', async () => {
@@ -502,6 +593,7 @@ describe('SnippetService', () => {
     await run({ ...request, preview: false });
     const first = service.list()[0];
     expect(first.question).toBe('Online sales');
+    expect(first.trace?.titleSource).toBe('user');
     expect(first.trace?.execution?.previous.question).toBe(input.question);
     expect(first.trace?.execution?.previous.spec).toEqual(saved.spec);
     expect(first.metrics).toContainEqual({ label: 'amount', value: '12', unit: '' });
@@ -513,6 +605,7 @@ describe('SnippetService', () => {
       query: { ...query, datasetIds: ['replacement'] },
     });
     const second = service.list()[0];
+    expect(second.title).toBe('Sales');
     expect(second.trace?.execution?.previous.spec).toEqual(first.spec);
     expect(second.trace?.execution?.previous.trace).not.toHaveProperty('execution');
     expect(second.spec).toEqual({ ...input.spec, data: [{ category: '线上', value: 25 }] });
@@ -582,9 +675,15 @@ describe('SnippetService', () => {
     const saved = service.save(input);
     const edits = { title: '我的[销售额](metric_name)', summary: '收入为 [100万元](metric_value)。' };
     service.update(saved.id, { title: edits.title });
-    expect(service.list()[0]).toEqual({ ...saved, title: edits.title, updatedAt: expect.any(String) });
+    const renamed = {
+      ...saved,
+      title: edits.title,
+      trace: { ...saved.trace, titleSource: 'user' },
+      updatedAt: expect.any(String),
+    };
+    expect(service.list()[0]).toEqual(renamed);
     service.update(saved.id, { summary: edits.summary });
-    expect(service.list()[0]).toEqual({ ...saved, ...edits, updatedAt: expect.any(String) });
+    expect(service.list()[0]).toEqual({ ...renamed, summary: edits.summary });
   });
 
   it('updates the layout and theme independently without changing snippet content', () => {
